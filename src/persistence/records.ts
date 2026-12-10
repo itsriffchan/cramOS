@@ -2,6 +2,7 @@ import type { Attempt } from '../engine/attempt';
 import { scoreAttempt } from '../engine/attempt';
 import { evaluateResponse, validQuestionKey } from '../engine/answers';
 import { isSafeMediaPath, httpsUrl } from '../content/paths';
+import { validPracticeSnapshot } from '../engine/practice';
 
 export const guestOwner = 'guest:local';
 export interface AttemptV1 { storageVersion: 1; ownerKey: string; recordRevision: number; updatedAt: number; contentFormatVersion: '1.0.0'; attempt: Attempt }
@@ -13,8 +14,9 @@ export function freezeRecord<T>(value: T): T { if (value && typeof value === 'ob
 /** Never reinterpret an unknown engine or change a historical grade to fit current content. */
 export async function validateRecord(raw: unknown, ownerKey: string): Promise<AttemptV1> {
   const { default: validate } = await import('../content/generated/attempt.schema-validator.js');
-  if (!validate(raw)) throw new Error('Unsupported or damaged saved assessment.');
+  if (!validate(raw)) throw new Error('Unsupported or damaged saved study session.');
   const record = raw as AttemptV1, attempt = record.attempt, count = attempt.questions.length;
+  if (attempt.kind === 'practice-exam' ? !validPracticeSnapshot(attempt) : attempt.practice !== undefined) throw new Error('The saved practice selection is inconsistent.');
   if (record.ownerKey !== ownerKey || attempt.currentIndex >= count || attempt.committedCount > count) throw new Error('Invalid saved owner or question position.');
   const ids = attempt.questions.map(item => item.question.id);
   if (new Set(ids).size !== count || Object.keys(attempt.responses).some(id => !ids.includes(id)) || attempt.flags.some(id => !ids.includes(id)) || (!attempt.settings.allowFlag && attempt.flags.length)) throw new Error('Invalid saved answer references.');
@@ -36,7 +38,7 @@ export function checkRevision(previous: AttemptV1 | undefined, next: AttemptV1, 
   if (!previous) return;
   const before = previous.attempt, after = next.attempt;
   if (before.status !== 'active') throw new Error('A completed or abandoned session cannot be overwritten.');
-  for (const field of ['id', 'definitionId', 'definitionRevision', 'subjectId', 'year', 'title', 'engineVersion', 'selectionVersion', 'seed', 'settings', 'questions', 'startedAt'] as const) if (!same(before[field], after[field])) throw new Error('The saved snapshot cannot change.');
+  for (const field of ['kind', 'practice', 'id', 'definitionId', 'definitionRevision', 'subjectId', 'year', 'title', 'engineVersion', 'selectionVersion', 'seed', 'settings', 'questions', 'startedAt'] as const) if (!same(before[field], after[field])) throw new Error('The saved snapshot cannot change.');
   if (after.committedCount < before.committedCount || after.clock.elapsed < before.clock.elapsed || (before.clock.uncertain && !after.clock.uncertain)) throw new Error('Saved locks and elapsed time cannot move backward.');
   for (const item of before.questions.slice(0, before.committedCount)) if (!same(before.responses[item.question.id], after.responses[item.question.id])) throw new Error('A committed answer cannot change.');
 }

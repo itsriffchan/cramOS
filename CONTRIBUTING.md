@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The app includes year selection, light/dark appearance, desktop folders and bounded windows. Reviewer files open the reader with sections, examples, summaries, media, citations and self-checks. Assessments open setup and a working graded session; generated practice still shows a file overview. Reviewer positions/read marks and assessments now persist in IndexedDB; self-check answers remain visit-only. Do not open root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
+Open the local URL printed by Vite. The app includes year selection, light/dark appearance, desktop folders and bounded windows. Reviewer files open the reader with sections, examples, summaries, media, citations and self-checks. Assessments and generated practice open setup and the shared graded session. Practice setup loads its referenced banks for filter/count preview. Reviewer positions/read marks and both graded modes persist in IndexedDB; self-check answers remain visit-only. Do not open root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
 
 | Command | Purpose |
 | --- | --- |
@@ -71,6 +71,8 @@ For assessments, verify storage failure acknowledgement, full fixed-list resolut
 Assessment DOM tests use a minimal dialog open/close shim because JSDOM has no native implementation. They verify application actions, cancellation and focus restoration; they cannot verify modal focus trapping or background inertness. Real-browser keyboard/modal/visual acceptance remains required.
 
 Preview reviewer headings/reading width, all question controls, reveals and results through the real application once those steps are implemented. The standalone HTML is only a design preview: it cannot verify authored-bank loading, score correctness, timers or sync. Never claim a browser check or build passed merely because the planning checker succeeded.
+
+For practice changes, verify authored restrictions cannot be broadened, OR within topic/difficulty/type groups, AND across groups, all-tag matching, empty groups meaning any, stable canonical ID order and seeded sampling without replacement. Validate the entire bank before filtering: an invalid excluded question must still block setup. Check initial suggested counts versus explicitly requested counts, min/max/fractional/empty counts, zero matches, explicit smaller-count acceptance, retry/abort and no unrelated-bank fetch. Confirm both modes share the active limit, save/restore and scoring, and practice retakes preserve earlier results with a new seed.
 
 ## Durable progress workflow
 

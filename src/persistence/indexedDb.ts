@@ -59,7 +59,7 @@ export function createIndexedDbRepository(factory: IDBFactory | undefined = glob
         try {
           const records = scan.result as AttemptV1[], previous = records.find(item => item.attempt.id === record.attempt.id);
           checkRevision(previous, record, expected);
-          if (record.attempt.status === 'active' && records.some(item => item.attempt.id !== record.attempt.id && item.attempt.status === 'active')) throw new Error('Another assessment is active in this browser. Reload to resume it.');
+          if (record.attempt.status === 'active' && records.some(item => item.attempt.id !== record.attempt.id && item.attempt.status === 'active')) throw new Error('Another study session is active in this browser. Reload to resume it.');
           store.put(record);
         } catch (error) { conflict = error as Error; tx.abort(); }
       };

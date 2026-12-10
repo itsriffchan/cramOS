@@ -76,7 +76,7 @@ test('stale tabs cannot overwrite newer revisions or create another active attem
   assert.equal(stale.status().state, 'error'); assert.match(stale.status().message, /newer saved version/);
   assert.deepEqual((await repository.load(guestOwner)).attempts[0]!.attempt.responses[firstQuestion], answer);
   const record = structuredClone((await repository.load(guestOwner)).attempts[0]!) as AttemptV1; record.attempt.id = crypto.randomUUID(); record.recordRevision = 1;
-  await assert.rejects(() => repository.save(record, 0), /Another assessment is active/);
+  await assert.rejects(() => repository.save(record, 0), /Another study session is active/);
   assert.equal((await repository.load(guestOwner)).attempts.length, 1); sessions.dispose(); stale.dispose();
 });
 

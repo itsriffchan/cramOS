@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { createAttempt, transition, type Attempt, type AttemptAction, type ResolvedQuestion } from '../../engine/attempt';
 import { advanceClock, startClock, type ClockSample, type ElapsedClock } from '../../engine/timing';
-import type { Assessment, YearLevel } from '../../types/content';
+import type { Assessment, PracticeExam, YearLevel } from '../../types/content';
+import type { PracticeRequest } from '../../engine/practice';
 import type { ProgressRepository } from '../../persistence/repository';
 import { freezeRecord, guestOwner, type AttemptV1, type Quarantined, type ReadProgress } from '../../persistence/records';
 
@@ -88,12 +89,12 @@ export function createStudySessions(now: () => ClockSample = clockNow, repositor
     requestRetake: (id: string) => { retakes.add(id); },
     takeRetake: (id: string) => retakes.delete(id),
     elapsed,
-    async start(definition: Assessment, questions: ResolvedQuestion[], year: YearLevel, examMode: boolean) {
+    async start(definition: Assessment | PracticeExam, questions: ResolvedQuestion[], year: YearLevel, examMode: boolean, practice?: PracticeRequest) {
       if (active) throw new Error('Resume or abandon the active session first.');
       if (!canEdit()) return undefined;
       busy = true; state = memory ? 'memory' : 'saving'; emit();
       try {
-        const attempt = createAttempt(definition, questions, { id: crypto.randomUUID(), seed: crypto.randomUUID(), year, examMode, clock: startClock(now()) });
+        const attempt = createAttempt(definition, questions, { id: crypto.randomUUID(), seed: crypto.randomUUID(), year, examMode, clock: startClock(now()), ...(practice ? { practice } : {}) });
         await write(attempt); install(attempt); state = memory ? 'memory' : 'saved'; emit(); return attempt;
       } catch (error) { failure(error); return undefined; }
       finally { busy = false; emit(); }

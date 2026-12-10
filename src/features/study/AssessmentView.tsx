@@ -19,8 +19,9 @@ export function AssessmentView({ attempt, sessions, client }: { attempt: Attempt
   const incomplete = attempt.questions.filter(({ question: item }) => !evaluateResponse(item, responseFor(attempt, item)).complete).length;
   useLayoutEffect(() => { heading.current?.focus(); }, [question.id]);
   const enabled = sessions.canEdit();
+  const label = attempt.kind === 'practice-exam' ? 'practice exam' : 'assessment';
   const move = async (index: number) => { if (!await sessions.commit(attempt.id, { type: 'navigate', index })) setError('Your place did not change. Resolve the save issue before continuing.'); else setError(''); };
-  return <section class="assessment-runner" aria-label="Active assessment">
+  return <section class="assessment-runner" aria-label={`Active ${label}`}>
     <div class="study-topline"><span class="study-mode">{forward ? 'Exam mode · forward only' : 'Free navigation'}</span><ElapsedTimer attempt={attempt} sessions={sessions} /></div>
     <p class="memory-notice">Closing this window keeps the session running. Check progress saving before leaving.</p>
     <nav class="question-navigator" aria-label="Question navigation">{attempt.questions.map(({ question: item }, index) => {
@@ -37,11 +38,11 @@ export function AssessmentView({ attempt, sessions, client }: { attempt: Attempt
     {error && <p role="alert">{error}</p>}
     <div class="study-actions">{!forward && <button disabled={!enabled || attempt.currentIndex === 0} onClick={() => void move(attempt.currentIndex - 1)}>Previous</button>}
       {attempt.currentIndex < attempt.questions.length - 1 && <button disabled={!enabled || (!attempt.settings.allowSkip && !complete)} onClick={() => { if (forward) setConfirm('next'); else void move(attempt.currentIndex + 1); }}>{forward ? 'Commit and next' : 'Next'}</button>}
-      <button class="primary" disabled={!enabled} onClick={() => setConfirm('submit')}>Submit assessment</button>
+      <button class="primary" disabled={!enabled} onClick={() => setConfirm('submit')}>Submit {label}</button>
     </div>
     {!complete && !attempt.settings.allowSkip && <p class="muted">Complete this answer to continue, or submit early.</p>}
     {forward && <p class="muted">Confirming Next locks this answer. Flags are for review after submission.</p>}
-    {confirm && <ConfirmDialog title={confirm === 'next' ? 'Lock this answer and continue?' : 'Submit this assessment?'} confirm={confirm === 'next' ? 'Lock and continue' : 'Confirm submission'} onCancel={() => setConfirm(null)} onConfirm={() => { const action = confirm === 'next' ? 'commit-next' : 'submit'; setConfirm(null); void sessions.commit(attempt.id, { type: action }); }}>
+    {confirm && <ConfirmDialog title={confirm === 'next' ? 'Lock this answer and continue?' : `Submit this ${label}?`} confirm={confirm === 'next' ? 'Lock and continue' : 'Confirm submission'} onCancel={() => setConfirm(null)} onConfirm={() => { const action = confirm === 'next' ? 'commit-next' : 'submit'; setConfirm(null); void sessions.commit(attempt.id, { type: action }); }}>
       {confirm === 'next' ? <p>{complete ? 'You cannot return to this question or change its answer.' : 'This answer is unanswered or incomplete and will earn zero points. You cannot return to it.'}</p> : <><p>{incomplete} unanswered or incomplete {incomplete === 1 ? 'question' : 'questions'} will earn zero points.</p><p>Submission is final. You can review answers and explanations afterward.</p></>}
     </ConfirmDialog>}
   </section>;

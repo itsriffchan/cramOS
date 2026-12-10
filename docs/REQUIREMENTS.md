@@ -1,6 +1,6 @@
 # CramOS requirements
 
-Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments and durable guest saving are implemented locally. Generated practice and accounts remain planned; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
+Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest saving are implemented locally. Optional accounts remain planned; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
 
 ## Decisions and open items
 

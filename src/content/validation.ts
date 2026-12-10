@@ -8,6 +8,7 @@ import bankSchema from '../../schemas/question-bank.schema.json';
 import definitionSchema from '../../schemas/study-definition.schema.json';
 import type { ContentDocument, ContentEntry, ContentFile, ContentIssue, Media, Question, Source, Subject } from '../types/content';
 import { httpsUrl, isSafeMediaPath } from './paths';
+import { matchesFilters } from '../engine/practice';
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 for (const schema of [common, subjectSchema, reviewerSchema, bankSchema, definitionSchema]) ajv.addSchema(schema);
@@ -201,12 +202,7 @@ export function validateContent(files: ContentFile[], mediaPaths: ReadonlySet<st
       references(file, '/selection/filters/tags', selection.filters.tags, new Set(pool.flatMap(question => question.tags ?? [])));
       const { min, max, default: defaultCount } = selection.count;
       if (!(min <= defaultCount && defaultCount <= max)) issue(file, '/selection/count', 'COUNT_RANGE', 'Expected 1 <= min <= default <= max <= 50.');
-      const filters = selection.filters;
-      const eligible = pool.filter(question =>
-        (!filters.topicIds.length || question.topicIds.some(id => filters.topicIds.includes(id))) &&
-        (!filters.difficulties.length || filters.difficulties.includes(question.difficulty)) &&
-        (!filters.questionTypes.length || filters.questionTypes.includes(question.type)) &&
-        filters.tags.every(tag => (question.tags ?? []).includes(tag)));
+      const eligible = pool.filter(question => matchesFilters(question, selection.filters));
       if (eligible.length < min) issue(file, '/selection/filters', 'INSUFFICIENT_POOL', `Only ${eligible.length} eligible questions; add questions or lower the minimum ${min}.`);
       if (doc.settings.questionOrder !== 'shuffled') issue(file, '/settings/questionOrder', 'GENERATED_ORDER', 'Generated practice exams require shuffled order.');
     }

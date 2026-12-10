@@ -159,7 +159,7 @@ test('closing during bank loading aborts startup and cannot create a late active
   await mount(data, fetcher); const user = actions();
   await user.click(screen.getByRole('button', { name: 'Start assessment' }));
   await waitFor(() => assert(requested)); await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' })); release!();
-  route('#/year/1/continue'); assert(await screen.findByRole('heading', { name: 'No active assessment' }));
+  route('#/year/1/continue'); assert(await screen.findByRole('heading', { name: 'No active study session' }));
   route('#/year/1/assessment/sample-assessment'); await screen.findByRole('button', { name: 'Start assessment' });
 });
 

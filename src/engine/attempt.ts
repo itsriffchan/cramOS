@@ -1,11 +1,14 @@
-import type { Assessment, Question, QuestionResponse, Source, StudySettings, YearLevel } from '../types/content';
+import type { Assessment, PracticeExam, Question, QuestionResponse, Source, StudySettings, YearLevel } from '../types/content';
 import { emptyResponse, evaluateResponse, validQuestionKey } from './answers';
 import { selectionVersion, shuffled } from './selection';
 import type { ElapsedClock } from './timing';
+import { generatePractice, type PracticeRequest, type PracticeSnapshot } from './practice';
 
 export interface ResolvedQuestion { question: Question; sources: Source[]; bankId: string; bankRevision: number }
 export interface Score { earned: number; total: number; percent: number; passed: boolean; items: { id: string; complete: boolean; correct: boolean; earned: number; total: number }[] }
 export interface Attempt {
+  /** Absent on legacy fixed assessments; never infer mode from a title. */
+  kind?: 'assessment' | 'practice-exam'; practice?: PracticeSnapshot;
   id: string; definitionId: string; definitionRevision: number; title: string; subjectId: string; year: YearLevel;
   engineVersion: '1'; selectionVersion: string; seed: string; settings: StudySettings;
   questions: ResolvedQuestion[]; responses: Record<string, QuestionResponse>; flags: string[];
@@ -33,16 +36,19 @@ export function scoreAttempt(attempt: Pick<Attempt, 'questions' | 'responses' | 
   const percent = earned / total * 100;
   return { items, earned, total, percent, passed: percent >= attempt.settings.scoring.passingPercent };
 }
-export function createAttempt(definition: Assessment, resolved: ResolvedQuestion[], options: { id: string; seed: string; year: YearLevel; examMode: boolean; clock: ElapsedClock }): Attempt {
+export function createAttempt(definition: Assessment | PracticeExam, resolved: ResolvedQuestion[], options: { id: string; seed: string; year: YearLevel; examMode: boolean; clock: ElapsedClock; practice?: PracticeRequest }): Attempt {
   const ids = resolved.map(item => item.question.id);
-  if (!ids.length || ids.length > 200 || new Set(ids).size !== ids.length || ids.length !== definition.selection.questionIds.length || ids.some((id, index) => id !== definition.selection.questionIds[index])) throw new Error('The full authored question list is required.');
+  if (definition.kind === 'assessment' && (!ids.length || ids.length > 200 || new Set(ids).size !== ids.length || ids.length !== definition.selection.questionIds.length || ids.some((id, index) => id !== definition.selection.questionIds[index]))) throw new Error('The full authored question list is required.');
+  if (definition.kind === 'assessment' && options.practice) throw new Error('A fixed assessment cannot use generated selection.');
   if (resolved.some(({ question }) => !validQuestionKey(question) || !Number.isSafeInteger(question.points) || question.points < 1)) throw new Error('Invalid question key or points.');
   if (!Number.isFinite(definition.settings.scoring.passingPercent) || definition.settings.scoring.passingPercent < 0 || definition.settings.scoring.passingPercent > 100) throw new Error('Invalid passing threshold.');
-  const snapshot = structuredClone(resolved);
+  if (definition.kind === 'practice-exam' && !options.practice) throw new Error('Choose practice filters and a question count.');
+  const generated = definition.kind === 'practice-exam' && options.practice ? generatePractice(definition, resolved, options.practice, options.seed) : undefined;
+  const snapshot = structuredClone(generated?.selected ?? resolved);
   for (const { question } of snapshot) if (definition.settings.shuffleChoices && (question.type === 'single-choice' || question.type === 'multi-choice')) question.choices = shuffled(question.choices, `${options.seed}/choices/${question.id}`);
   const settings = structuredClone(definition.settings);
   if (options.examMode && settings.allowExamMode) settings.navigation = 'forward-only';
-  const attempt: Attempt = { id: options.id, definitionId: definition.id, definitionRevision: definition.revision, title: definition.title, subjectId: definition.subjectId, year: options.year,
+  const attempt: Attempt = { kind: definition.kind, ...(generated ? { practice: generated.practice } : {}), id: options.id, definitionId: definition.id, definitionRevision: definition.revision, title: definition.title, subjectId: definition.subjectId, year: options.year,
     engineVersion: '1', selectionVersion, seed: options.seed, settings, questions: settings.questionOrder === 'shuffled' ? shuffled(snapshot, `${options.seed}/questions`) : snapshot,
     responses: {}, flags: [], currentIndex: 0, committedCount: 0, status: 'active', startedAt: options.clock.last.wall, clock: options.clock };
   scoreAttempt(attempt); // Reject overflow before opening a session.

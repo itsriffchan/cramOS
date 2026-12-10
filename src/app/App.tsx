@@ -26,7 +26,9 @@ export function App({ client: injectedClient, repository }: { client?: ContentCl
     void studySessions.initialize().then(() => { if (mounted) setLoaded(studySessions.status().loaded); });
     const flush = () => { void studySessions.flush(); }, checkpoint = () => { void studySessions.checkpoint(); };
     window.addEventListener('pagehide', checkpoint); document.addEventListener('visibilitychange', checkpoint); document.addEventListener('focusout', flush);
-    return () => { mounted = false; stop(); checkpoint(); window.removeEventListener('pagehide', checkpoint); document.removeEventListener('visibilitychange', checkpoint); document.removeEventListener('focusout', flush); };
+    // pagehide owns clock checkpoints. Unmount only flushes existing drafts, so it cannot
+    // create a late clock-only revision after a replacement App has already loaded.
+    return () => { mounted = false; stop(); flush(); window.removeEventListener('pagehide', checkpoint); document.removeEventListener('visibilitychange', checkpoint); document.removeEventListener('focusout', flush); };
   }, [studySessions]);
   const [route, setRoute] = useState(() => parseRoute(location.hash));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');

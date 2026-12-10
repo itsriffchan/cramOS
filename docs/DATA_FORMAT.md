@@ -1,6 +1,6 @@
 # CramOS data format
 
-Authored-content contract v1.0.0. The five authored-content schemas and build-time validator are implemented; private attempt storage remains proposed. This document is the contract authority; [requirements](REQUIREMENTS.md) define the user behavior and [architecture](ARCHITECTURE.md) defines boundaries. Authored JSON and private learner records are separate stores. All five examples below are materialized in `content/` and checked for exact agreement with this document; they are not actual curriculum content.
+Authored-content contract v1.0.0. The five authored-content schemas and build-time validator are implemented; private guest attempt storage and generated practice are implemented. This document is the contract authority; [requirements](REQUIREMENTS.md) define the user behavior and [architecture](ARCHITECTURE.md) defines boundaries. Authored JSON and private learner records are separate stores. All five examples below are materialized in `content/` and checked for exact agreement with this document; they are not actual curriculum content.
 
 ## Conventions and relationships
 
@@ -238,7 +238,7 @@ Required: common header, `kind` (`assessment` or `practice-exam`), `subjectId`, 
 | Fixed | `strategy: "fixed"`, `questionIds` (1–200 unique same-subject IDs). Only for assessment. No bank/filter/count fields |
 | Generated | `strategy: "generated"`, `bankIds` (nonempty unique same-subject references), `filters`, `count`. Only for practice exam |
 
-`filters` requires arrays `topicIds`, `difficulties`, `questionTypes`, `tags`; each is a unique set with empty meaning any. Difficulties/types use enums above. Include candidate if it matches at least one topic, at least one difficulty, at least one type and **all** listed tags. Empty dimensions impose no restriction. UI may narrow within the definition's eligible set, never broaden beyond authored nonempty filters. Deduplicate candidates by ID before sampling. Unused/unknown filters produce an author validation error instead of disappearing silently.
+`filters` requires arrays `topicIds`, `difficulties`, `questionTypes`, `tags`; each is a unique set with empty meaning any. Difficulties/types use enums above. Include candidate if it matches at least one topic, at least one difficulty, at least one type and **all** listed tags. Empty dimensions impose no restriction. UI may narrow within the definition's eligible set, never broaden beyond authored nonempty filters. These rules are implemented in the shared pure practice predicate used by author validation and the runtime engine. Deduplicate candidates by ID before sampling. Unused/unknown filters produce an author validation error instead of disappearing silently.
 
 `count` requires `min`, `max`, `default` integers with 1 ≤ min ≤ default ≤ max ≤ 50. At setup suggested count = min(default, eligible) if at least min eligible; invalid when fewer than min. If the user explicitly requests too many, show a smaller-count choice and require confirmation before starting. Example has four candidates and default four. No repeats to fill a count. Generated seed is stored on the attempt, not authored JSON.
 
@@ -366,6 +366,10 @@ The implemented private format is `AttemptV1`, validated by `schemas/attempt.sch
 | `attempt.status`, `startedAt`, `endedAt` | active/submitted/abandoned; start timestamp, end timestamp only for closed records; closed records cannot change |
 | `attempt.clock` | Last wall/monotonic sample, nonnegative elapsed milliseconds and sticky uncertainty flag; monotonic origin is reset across visits and only wall delta crosses reload |
 | `attempt.result` | Present only after submission: earned/available points, unrounded percentage, pass boolean and per-item completeness/correctness/points. Verify against the original snapshot; never silently replace the grade |
+
+Step 6 extends the same storage-version-1 envelope with optional `attempt.kind` and `attempt.practice`. New attempts record kind as assessment or practice-exam; legacy fixed records with no kind are still accepted as assessments without adding fields or rewriting history. Practice kind requires practice metadata; fixed/legacy kind rejects that metadata.
+
+Practice metadata contains learner `filters`, `authoredFilters`, `requestedCount`, authored `countRange`, referenced `banks` (IDs/revisions), and canonical `eligibleIds`. The actual selected questions/choice arrays still live in `attempt.questions`; full unselected bank content is not copied into the private snapshot. Canonical IDs use code-point order. With the stored seed, `/sample` shuffles eligible IDs and takes the requested count, and `/questions` supplies final order. Restore verifies exact count/range, unique ordered candidates, selected bank revisions, authored/learner filter matches and replayed selected order; it never fetches newer banks to regenerate a saved session. This metadata and kind cannot change across revisions. Grading engine/version and the existing ordering version remain unchanged.
 
 Response union remains single-choice choiceId/null, multi-choice choiceIds, fill-blanks values of strings, or dropdown values of option IDs/null. Exact rules are unchanged. Immutable fields, committed answers, elapsed time and uncertainty cannot move backward across saved revisions. Submission writes the final result/status/prefix together; failed writes cannot advance or reveal a result.
 

@@ -101,7 +101,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions }
     }
   };
   const savedFile = fileIds.study?.startsWith('attempt:') ? studySessions.find(fileIds.study.slice(8)) : undefined;
-  const savedResource = useMemo<ContentResource | undefined>(() => savedFile ? { id: savedFile.definitionId, kind: 'assessment', title: savedFile.title, revision: savedFile.definitionRevision, subjectId: savedFile.subjectId, tags: [], url: '' } : undefined, [savedFile?.id]);
+  const savedResource = useMemo<ContentResource | undefined>(() => savedFile ? { id: savedFile.definitionId, kind: savedFile.kind ?? 'assessment', title: savedFile.title, revision: savedFile.definitionRevision, subjectId: savedFile.subjectId, tags: [], url: '' } : undefined, [savedFile?.id]);
   const resourceFor = (id: WindowId): ContentResource | undefined => {
     if (id === 'explorer') return undefined;
     if (id === 'study' && fileIds.study?.startsWith('attempt:')) {

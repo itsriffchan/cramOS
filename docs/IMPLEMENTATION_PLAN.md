@@ -8,7 +8,7 @@ Implement in the order below; finish and check each step before starting the nex
 
 ## 1. Application and authored-content foundation
 
-Status: complete locally, 11 December 2026. Foundation verification is recorded below; current implementation work is recorded in step 5.
+Status: complete locally, 11 December 2026. Foundation verification is recorded below; current implementation work is recorded in step 6.
 
 - Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
 - Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
@@ -65,7 +65,7 @@ Verified: `npm run check` (72 passing tests plus strict typecheck, planning chec
 
 ## 5. Guest persistence and first complete study slice
 
-Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. Step 6 (generated practice exams) is next.
+Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. The generated-practice extension is recorded in step 6.
 
 Finalize `AttemptV1` and `schemas/attempt.schema.json`. Add IndexedDB repositories/migrations, immutable snapshots, autosave, one-active-attempt rules, reviewer read position and storage failure/recovery/export UI. Preserve sequence, choice order, flags, locked prefix and elapsed time across reload/Back/close. Verify corruption/quota failure, submit atomicity and content revision changes. Covers CR-009 and completes the guest slice from requirements.
 
@@ -79,7 +79,15 @@ Verified: `npm run check` (90 tests, strict TypeScript, authored content and pla
 
 ## 6. Generated practice exams
 
+Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. Step 7 requires the account/provider decisions below before integration.
+
 Add topic/difficulty/type/tag filters, count bounds and insufficient-pool handling, using the shared engine and existing banks. Generate seeded samples without replacement; retakes may overlap but never repeat within an attempt. Exercise forward-only mode, save/resume and results for generated attempts. Complete CR-004 and practice-mode parity.
+
+Delivered: practice setup with topic/difficulty/type/tag filters, exact count bounds, initial count suggestions, zero/insufficient pool states and an explicit smaller-count action. Entire referenced banks validate before filtering, with source/topic/key/Markdown checks and retry/abort. Authored restrictions always intersect learner choices. Pure canonical seeded sampling has no repeats and shares the existing question ordering, choice IDs and engine.
+
+Both kinds use the same renderer, scoring, flags, elapsed timing, optional forward-only mode, one-active-session limit, durable saving, results and recovery. Retakes retain previous results and use a fresh seed. Saved practice selection metadata captures kind, filters, count, bank revisions and canonical eligible IDs; validators replay selected order without reloading banks. Legacy assessment records without kind remain unchanged and valid. Same-definition retakes cannot bypass an active session, and abandoned saved history opens without fetching its definition. App unmount flushes existing drafts without creating a late clock-only revision; pagehide/visibility checkpoints remain.
+
+Verified: `npm run check` (107 passing tests plus planning/content checks and strict TypeScript), `npm run build`, and HTTP smoke checks of the dev app and production preview under `/cramos/`. All 15 JavaScript chunks, the practice definition/count bounds and its referenced sample bank resolved; the test-only IndexedDB simulator is absent from built assets. Practice tests cover canonical 1,000-question sampling, filter intersection/all-tag semantics, duplicate/count/invalid-bank rejection, exact scoring for all four controls, explicit count reduction, zero/minimum bounds, retry/abort, forward-only reload without banks, retake/history/active guards, immutable practice metadata, recovery round trips and legacy fixed-record compatibility. After the final minimum-pool guard, the seven practice engine tests passed again. Production entry JavaScript is 76.83 kB / 26.61 kB gzip; lazy study view is 17.98 kB / 6.32 kB gzip; CSS is 26.30 kB / 6.49 kB gzip; the on-demand private validator is 161.29 kB / 12.02 kB gzip. No new dependency was added. Bundle sizes and simulated DOM/IndexedDB checks do not establish real-device responsiveness or native browser conformance. No commit/push/deployment was performed for this step.
 
 ## 7. Optional accounts and sync
 

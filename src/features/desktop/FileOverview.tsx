@@ -16,8 +16,8 @@ export function FileOverview({ client, resource, year, onOpened, manifest, sessi
   useEffect(() => {
     const controller = new AbortController();
     setState({});
-    if (resource.kind === 'assessment') {
-      void import('../study/StudyWindow').then(module => { if (!controller.signal.aborted) { setState({ Study: module.StudyWindow }); onOpened(resource.id); } }).catch(() => { if (!controller.signal.aborted) setState({ error: 'The assessment could not be opened. Please try again.' }); });
+    if (resource.kind === 'assessment' || resource.kind === 'practice-exam') {
+      void import('../study/StudyWindow').then(module => { if (!controller.signal.aborted) { setState({ Study: module.StudyWindow }); onOpened(resource.id); } }).catch(() => { if (!controller.signal.aborted) setState({ error: 'The study session could not be opened. Please try again.' }); });
       return () => controller.abort();
     }
     void client.document(resource, controller.signal).then(async document => {
@@ -31,9 +31,6 @@ export function FileOverview({ client, resource, year, onOpened, manifest, sessi
     {state.error ? <div class="empty-state" role="alert"><Icon name="info" /><h3>This file couldn't be opened</h3><p>{state.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>
       : state.Study ? <state.Study client={client} resource={resource} manifest={manifest} year={year} sessions={studySessions} {...(attemptId ? { attemptId } : {})} />
       : !state.document ? <p role="status">Opening study file…</p>
-      : <>{state.document.kind !== 'reviewer' && <><p class="eyebrow">Practice exam · File overview</p><h3>{state.document.title}</h3>{state.document.description && <p>{state.document.description}</p>}</>}
-        {state.document.kind === 'reviewer' && state.Reader ? <state.Reader key={`${state.document.id}@${state.document.revision}`} reviewer={state.document} resource={resource} manifest={manifest} client={client} sessions={sessions} />
-          : state.document.kind === 'practice-exam' ? <><dl class="file-facts"><div><dt>Selection</dt><dd>Assembled from your selected topics</dd></div><div><dt>Time</dt><dd>Elapsed time · no countdown</dd></div><div><dt>Answer review</dt><dd>After submission</dd></div><div><dt>Passing threshold</dt><dd>{state.document.settings.scoring.passingPercent}%</dd></div></dl><div class="sample-banner"><Icon name="check" /><p>Generated practice exams are coming in a later step. You can try a fixed assessment now.</p></div></> : null}
-      </>}
+      : state.document.kind === 'reviewer' && state.Reader ? <state.Reader key={`${state.document.id}@${state.document.revision}`} reviewer={state.document} resource={resource} manifest={manifest} client={client} sessions={sessions} /> : null}
   </article>;
 }
