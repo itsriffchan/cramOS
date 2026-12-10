@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/reviewer.schema.json",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+    },
+    "revision": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+    },
+    "kind": {
+      "const": "reviewer"
+    },
+    "subjectId": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+    },
+    "topicIds": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/source"
+      },
+      "minItems": 0
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "heading": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "type": {
+                  "enum": [
+                    "text",
+                    "example",
+                    "summary"
+                  ]
+                },
+                "body": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "heading": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "sourceIds": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                "media": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/media"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "selfCheckQuestionIds": {
+            "type": "array",
+            "items": {
+              "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "heading",
+          "blocks"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "revision",
+    "title",
+    "kind",
+    "subjectId",
+    "topicIds",
+    "sections"
+  ],
+  "additionalProperties": false
+}

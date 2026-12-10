@@ -1,0 +1,26 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "subject",
+  "id": "sample-study-skills",
+  "revision": 1,
+  "title": "Sample subject — content TBA",
+  "description": "Fictional fixture, not an approved curriculum subject.",
+  "yearLevels": [
+    1,
+    2,
+    3
+  ],
+  "tags": [
+    "sample"
+  ],
+  "topics": [
+    {
+      "id": "sample-recall",
+      "title": "Retrieval"
+    },
+    {
+      "id": "sample-planning",
+      "title": "Planning"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # CramOS data format
 
-Contract proposal v1.0.0. Implementation and executable schemas are pending. This document is the contract authority; [requirements](REQUIREMENTS.md) define the user behavior and [architecture](ARCHITECTURE.md) defines boundaries. Authored JSON and private learner records are separate stores. All five examples below form one self-contained fixture; they are not actual curriculum content.
+Authored-content contract v1.0.0. The five authored-content schemas and build-time validator are implemented; private attempt storage remains proposed. This document is the contract authority; [requirements](REQUIREMENTS.md) define the user behavior and [architecture](ARCHITECTURE.md) defines boundaries. Authored JSON and private learner records are separate stores. All five examples below are materialized in `content/` and checked for exact agreement with this document; they are not actual curriculum content.
 
 ## Conventions and relationships
 
@@ -257,11 +257,11 @@ When `allowSkip` is false, require a complete response before Next; wrong comple
 }
 ```
 
-## Planned schemas and validation
+## Schemas and validation
 
-No schema files are created in this planning phase. During the first implementation milestone add JSON Schema Draft 2020-12 files at exactly these paths:
+Five JSON Schema Draft 2020-12 files now exist at the authored-content paths below. `schemas/attempt.schema.json` remains planned for implementation step 5; it must not be claimed as available before the storage contract is finalized.
 
-| Planned file | Validation responsibility |
+| File | Validation responsibility |
 | --- | --- |
 | `schemas/common.schema.json` | `$defs`: headers, IDs, restricted version enum, sources, media, settings, filters; reusable definitions via `$ref` |
 | `schemas/subject.schema.json` | Subject and Topic shapes, nonempty year/topic arrays, year enum |
@@ -273,6 +273,8 @@ No schema files are created in this planning phase. During the first implementat
 Each schema uses a stable URI `$id` under `https://cramos.invalid/schemas/v1/` (identifier only, not an existing domain/service), defines every required/type/enum/bound above and rejects extras. Use `uniqueItems` for primitive sets. Cross-field/cross-file rules that JSON Schema cannot express belong in a semantic validation pass: global IDs, source/topic/choice references, normalized answer duplicates, same-subject constraints, count inequalities, fixed/generated pairing, all referenced files/media, unsafe Markdown, supported source permissions, heading order and invalid response state. Validate source media paths inside the content directory after resolution. Do not claim JSON Schema alone validates semantics.
 
 Validation pipeline: parse with duplicate-key detection → structural schemas → index IDs → resolve relationships → check semantic invariants → sanitize/render preview. Validate all content before build and again when loading remote content. Emit all useful errors together, for example:
+
+Current commands are `npm run validate:content` and `npm run build:content`. Build-time validation includes the stages through semantic invariants, plus safe supported-Markdown checks and media existence/path checks. Runtime remote-content validation is step 2 and actual sanitized rendering is step 3. The manifest contains subject metadata and resource URLs, with no question keys; per-document hashed files contain the complete authored content, including inspectable answers. Resource URLs are relative to the application base, supporting a repository subpath. Generated output lives in ignored `public/content/`; it is not author-edited source. Validation failures leave the last generated manifest untouched; content files are written before switching the manifest.
 
 ```text
 content/banks/sample-bank.json#/questions/1/correctChoiceIds/0

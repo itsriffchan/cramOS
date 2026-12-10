@@ -1,0 +1,147 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "question-bank",
+  "id": "sample-bank",
+  "revision": 1,
+  "title": "Sample routine questions",
+  "subjectId": "sample-study-skills",
+  "sources": [
+    {
+      "id": "sample-bank-source",
+      "title": "CramOS sample routine",
+      "attribution": "CramOS planning fixture",
+      "license": "Project-original example; release license pending",
+      "permission": "original",
+      "locator": "Reviewer: A small study routine"
+    }
+  ],
+  "questions": [
+    {
+      "id": "sample-q-recall",
+      "type": "single-choice",
+      "topicIds": [
+        "sample-recall"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "What follows reading and closing a section in the sample routine?",
+      "choices": [
+        {
+          "id": "recall",
+          "text": "Recall its main idea"
+        },
+        {
+          "id": "discard",
+          "text": "Discard all notes"
+        }
+      ],
+      "correctChoiceId": "recall",
+      "points": 1,
+      "explanation": "The sample routine asks you to recall the main idea after closing the section.",
+      "sourceIds": [
+        "sample-bank-source"
+      ]
+    },
+    {
+      "id": "sample-q-tools",
+      "type": "multi-choice",
+      "topicIds": [
+        "sample-planning"
+      ],
+      "difficulty": "medium",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Select both tools named in the sample routine.",
+      "choices": [
+        {
+          "id": "notebook",
+          "text": "Notebook"
+        },
+        {
+          "id": "calendar",
+          "text": "Calendar"
+        },
+        {
+          "id": "compass",
+          "text": "Compass"
+        }
+      ],
+      "correctChoiceIds": [
+        "notebook",
+        "calendar"
+      ],
+      "points": 1,
+      "explanation": "The summary names a notebook and a calendar. Both are needed for credit.",
+      "sourceIds": [
+        "sample-bank-source"
+      ]
+    },
+    {
+      "id": "sample-q-day",
+      "type": "fill-blanks",
+      "topicIds": [
+        "sample-planning"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Name the day of the return visit in the example.",
+      "blanks": [
+        {
+          "id": "return-day",
+          "label": "Return visit day",
+          "acceptedAnswers": [
+            "Tuesday"
+          ],
+          "normalization": {
+            "trim": true,
+            "caseSensitive": false
+          }
+        }
+      ],
+      "points": 1,
+      "explanation": "Tuesday is the return day in the example. Capitalization and surrounding whitespace do not matter here.",
+      "sourceIds": [
+        "sample-bank-source"
+      ]
+    },
+    {
+      "id": "sample-q-sequence",
+      "type": "dropdown",
+      "topicIds": [
+        "sample-recall"
+      ],
+      "difficulty": "medium",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Complete the sample sequence: read, then choose the next step.",
+      "slots": [
+        {
+          "id": "next-step",
+          "label": "Step after reading",
+          "options": [
+            {
+              "id": "recall-step",
+              "text": "Recall"
+            },
+            {
+              "id": "finish-step",
+              "text": "Finish forever"
+            }
+          ],
+          "correctOptionId": "recall-step"
+        }
+      ],
+      "points": 1,
+      "explanation": "The sequence is read, recall, revisit.",
+      "sourceIds": [
+        "sample-bank-source"
+      ]
+    }
+  ]
+}

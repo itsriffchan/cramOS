@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/study-definition.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": "1.0.0"
+        },
+        "id": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+        },
+        "kind": {
+          "const": "assessment"
+        },
+        "subjectId": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "selection": {
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "const": "fixed"
+            },
+            "questionIds": {
+              "type": "array",
+              "items": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "strategy",
+            "questionIds"
+          ],
+          "additionalProperties": false
+        },
+        "settings": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/settings"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "id",
+        "revision",
+        "title",
+        "kind",
+        "subjectId",
+        "selection",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": "1.0.0"
+        },
+        "id": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+        },
+        "kind": {
+          "const": "practice-exam"
+        },
+        "subjectId": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "selection": {
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "const": "generated"
+            },
+            "bankIds": {
+              "type": "array",
+              "items": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "filters": {
+              "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/filters"
+            },
+            "count": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                },
+                "default": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
+              "required": [
+                "min",
+                "max",
+                "default"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "strategy",
+            "bankIds",
+            "filters",
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        "settings": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/settings"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "id",
+        "revision",
+        "title",
+        "kind",
+        "subjectId",
+        "selection",
+        "settings"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

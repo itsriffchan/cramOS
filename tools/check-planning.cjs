@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const files = [
   'docs/REQUIREMENTS.md', 'docs/DESIGN.md', 'docs/DATA_FORMAT.md',
-  'docs/ARCHITECTURE.md', 'AGENTS.md', 'CONTRIBUTING.md'
+  'docs/ARCHITECTURE.md', 'docs/IMPLEMENTATION_PLAN.md', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md'
 ];
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 let linkCount = 0;
@@ -199,4 +199,4 @@ scripts.forEach((script, index) => new vm.Script(script[1], {filename:`mockup/in
 for (const year of [1, 2, 3]) assert(html.includes(`data-year="${year}"`));
 assert(html.includes('prefers-reduced-motion'));
 console.log(`PASS: ${files.length} Markdown files, ${linkCount} local links, five JSON examples, ${questions.size} questions/all four types, resolved fixture references, HTML IDs and inline JavaScript syntax.`);
-console.log('Not checked: browser rendering, interactive behavior, accessibility conformance, production schemas, auth/sync, application build or performance.');
+console.log('Not checked by this planning checker: browser rendering, interactive behavior, accessibility conformance, schema execution, auth/sync, application build or performance.');

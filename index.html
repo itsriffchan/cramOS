@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="CramOS — your study desktop for reviewers, assessments and practice.">
+    <title>CramOS — your study space</title>
+    <script>
+      try {
+        if (localStorage.getItem('cramos-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch { /* Appearance remains usable with storage blocked. */ }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>CramOS needs JavaScript to open your study workspace.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

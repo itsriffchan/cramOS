@@ -1,6 +1,6 @@
 # Contributing to CramOS
 
-CramOS is currently a planning repository with a static desktop mockup. Read the [requirements](docs/REQUIREMENTS.md), [design](docs/DESIGN.md), [JSON contract](docs/DATA_FORMAT.md) and [architecture](docs/ARCHITECTURE.md). Developers and study-content authors share the same contract; a visual change must not quietly change grading or answer-reveal rules.
+CramOS has a runnable Preact/TypeScript/Vite foundation, authored sample content and a static desktop design reference. Read the [implementation plan](docs/IMPLEMENTATION_PLAN.md), [requirements](docs/REQUIREMENTS.md), [design](docs/DESIGN.md), [JSON contract](docs/DATA_FORMAT.md) and [architecture](docs/ARCHITECTURE.md). Developers and study-content authors share the same contract; a visual change must not quietly change grading or answer-reveal rules.
 
 ## Prerequisites and current setup
 
@@ -8,15 +8,27 @@ For the mockup, use a desktop browser and open `mockup/index.html` directly. It 
 
 Use **Dark mode** in the chooser or desktop header to preview the optional dark appearance. Light is the default; only the theme preference is remembered in browser storage when available. For visual changes, check both themes across explorer, study controls, results and dialogs, including focus and selection states. Theme switching must preserve the current study view and responses.
 
-Node is available in the current workspace. From the repository root, run the existing planning check:
+Use Node 24.14.1 from `.nvmrc` (or a newer compatible Node 24 patch). From the repository root:
 
 ```sh
-node tools/check-planning.cjs
+npm ci
+npm run dev
 ```
 
-That checks local Markdown targets, embedded JSON fixture structure/references and selected invariants, and JavaScript syntax in the mockup. It does not render the page or replace future schema validation, application tests or an accessibility audit.
+Open the local URL printed by Vite. The initial app has year selection, a subject-empty state and appearance switching; desktop folders, real content rendering, scoring and progress follow the later implementation steps. Do not open the root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
 
-Application initialization is pending: there is no `package.json`, lockfile or application source. Install, dev server, content validation, typecheck, lint, test, build and production preview commands are **not available yet**. After an implementation request, initialize the proposed Preact/TypeScript/Vite stack, choose a compatible Node LTS, pin it, commit the lockfile, verify scripts, and update this file plus AGENTS. Do not install into the planning repository just to preview the HTML.
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Planning checks, strict typecheck, content validation and all current tests |
+| `npm run check:planning` | Markdown targets, documentation fixtures and mockup script syntax |
+| `npm run typecheck` | Application, scripts and tests under strict TypeScript |
+| `npm run validate:content` | Strict JSON, authored schemas, semantic references, Markdown/media checks |
+| `npm test` | Content acceptance/rejection and deterministic build/failure cases |
+| `npm run build:content` | Validate and generate hashed content plus a manifest |
+| `npm run build` | Typecheck, generate valid content and build the app into `dist/` |
+| `npm run preview` | Serve an existing production build locally |
+
+On Windows PowerShell, use `npm.cmd` in place of `npm` if execution policy blocks `npm.ps1`. No lint or browser-test script is configured yet. `npm run dev` builds content on startup: after changing authored JSON, rerun `npm run build:content` (or restart dev) before previewing generated files. Do not edit generated `public/content/` or `dist/`; both are ignored. The app does not consume the manifest until the library step. CI is configured to run `npm ci`, `npm run check` and `npm run build`; a local pass does not mean GitHub CI has run.
 
 ## Development workflow
 
@@ -26,9 +38,9 @@ Consult the architecture's contributor recipes before adding modules. New produc
 
 ## Study-content authoring
 
-The following directories are planned, not currently populated. Until implementation, edit the fixture examples in DATA_FORMAT if proposing a contract change.
+These directories now hold the five sample documents from DATA_FORMAT. Add authored files here, and keep documented examples synchronized with the fixture files when changing their contracts.
 
-| Task | Future path and process |
+| Task | Path and process |
 | --- | --- |
 | Add a subject | `content/subjects/<id>.json`: title, yearLevels 1–3 and stable topic IDs. Actual subject names need owner confirmation |
 | Add a reviewer | `content/reviewers/<id>.json`: ordered sections, examples and summary; link existing same-subject self-check IDs |
@@ -45,9 +57,9 @@ Only contribute material you have permission to distribute. Record creator, sour
 
 ## Validation and preview
 
-During implementation, add the six planned schemas and semantic validator specified in DATA_FORMAT. Authoring checks must catch duplicate IDs/JSON keys, broken subject/topic/question/source references, invalid keys, unsafe Markdown/media paths, conflicting settings and unsupported versions. Errors should identify file, JSON pointer and fix. Update verified commands here when that tooling exists.
+The five authored-content schemas and semantic validator are implemented. Run `npm run validate:content`; errors identify a file, JSON pointer and corrective message. It catches duplicate IDs/JSON keys, broken subject/topic/question/source references, invalid answer keys, unsupported Markdown/media paths, conflicting settings and unsupported versions. The private attempt schema and runtime remote-content validation remain later steps. Restricted-Markdown author validation does not replace a safe renderer: rendering and sanitization are step 3.
 
-Preview reviewer headings/reading width, all question controls, reveals and results through the real application once available. The present HTML is only a design preview: it cannot verify authored-bank loading, score correctness, timers or sync. Never claim a schema, browser check or build passed merely because the planning checker succeeded.
+Preview reviewer headings/reading width, all question controls, reveals and results through the real application once those steps are implemented. The standalone HTML is only a design preview: it cannot verify authored-bank loading, score correctness, timers or sync. Never claim a browser check or build passed merely because the planning checker succeeded.
 
 ## Accessibility and relevant checks
 
@@ -55,7 +67,7 @@ Preview reviewer headings/reading width, all question controls, reveals and resu
 - Study behavior: appropriate scoring cases for all four types, exact-set multi-choice, normalized blank answers, stable IDs under shuffle, filter/count bounds and deterministic resume.
 - Navigation/timing: free edits versus committed forward-only prefix; Back/reload/close cannot unlock; elapsed time includes absence and never becomes a countdown; confirmation before submit with blanks.
 - Persistence/accounts: quota/corruption and save-failure states; guest/account isolation, opt-in import, two-device revisions and conflicts; no cross-user access. Account provider must be chosen before testing actual sync.
-- Content-only changes: schema/reference validation once implemented, accurate sources, independent answer review and rendered preview. Run relevant build checks when available; do not rerun unrelated suites without reason.
+- Content-only changes: schema/reference validation, accurate sources, independent answer review and rendered preview once the reader exists. Run relevant build checks; do not rerun unrelated suites without reason.
 
 Desktop is the current layout scope. Do preserve browser zoom, scrolling and accessible controls. Phone/tablet design and full offline availability remain future features.
 

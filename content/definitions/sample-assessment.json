@@ -1,0 +1,40 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "assessment",
+  "id": "sample-assessment",
+  "revision": 1,
+  "title": "Study routine assessment",
+  "description": "A curated sample set.",
+  "subjectId": "sample-study-skills",
+  "selection": {
+    "strategy": "fixed",
+    "questionIds": [
+      "sample-q-recall",
+      "sample-q-tools",
+      "sample-q-day",
+      "sample-q-sequence"
+    ]
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "authored",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  }
+}

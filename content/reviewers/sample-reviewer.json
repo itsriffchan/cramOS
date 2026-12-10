@@ -1,0 +1,76 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-reviewer",
+  "revision": 1,
+  "title": "A small study routine",
+  "subjectId": "sample-study-skills",
+  "topicIds": [
+    "sample-recall",
+    "sample-planning"
+  ],
+  "sources": [
+    {
+      "id": "sample-reviewer-source",
+      "title": "CramOS sample routine",
+      "attribution": "CramOS planning fixture",
+      "license": "Project-original example; release license pending",
+      "permission": "original"
+    }
+  ],
+  "sections": [
+    {
+      "id": "routine-read",
+      "heading": "Read, close, recall",
+      "blocks": [
+        {
+          "id": "recall-intro",
+          "type": "text",
+          "body": "In this sample routine, read one section, close it, and recall its main idea.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        },
+        {
+          "id": "recall-example",
+          "type": "example",
+          "heading": "Try a prompt",
+          "body": "Write one sentence answering: **What was the main idea?**",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-q-recall"
+      ]
+    },
+    {
+      "id": "routine-plan",
+      "heading": "Plan a return visit",
+      "blocks": [
+        {
+          "id": "plan-example",
+          "type": "example",
+          "body": "The example return visit is on Tuesday.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        },
+        {
+          "id": "plan-summary",
+          "type": "summary",
+          "body": "The sample sequence is **read → recall → revisit**. Tools used here are a notebook and a calendar.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-q-tools",
+        "sample-q-day",
+        "sample-q-sequence"
+      ]
+    }
+  ]
+}

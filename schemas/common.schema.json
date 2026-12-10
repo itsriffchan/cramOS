@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/common.schema.json",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "integer": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "attribution": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "license": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "permission": {
+          "enum": [
+            "original",
+            "licensed",
+            "public-domain",
+            "permission-granted"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://\\S+$"
+        },
+        "locator": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "attribution",
+        "license",
+        "permission"
+      ],
+      "additionalProperties": false
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "image"
+        },
+        "src": {
+          "type": "string",
+          "pattern": "^/content/media/\\S+$"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "decorative": {
+          "type": "boolean"
+        },
+        "sourceId": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "width": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+        },
+        "height": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+        },
+        "caption": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "src",
+        "alt",
+        "decorative",
+        "sourceId",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "filters": {
+      "type": "object",
+      "properties": {
+        "topicIds": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "difficulties": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "questionTypes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "single-choice",
+              "multi-choice",
+              "fill-blanks",
+              "dropdown"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "tags": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+        }
+      },
+      "required": [
+        "topicIds",
+        "difficulties",
+        "questionTypes",
+        "tags"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "presentation": {
+          "const": "single"
+        },
+        "questionOrder": {
+          "enum": [
+            "authored",
+            "shuffled"
+          ]
+        },
+        "shuffleChoices": {
+          "type": "boolean"
+        },
+        "navigation": {
+          "enum": [
+            "free",
+            "forward-only"
+          ]
+        },
+        "allowExamMode": {
+          "type": "boolean"
+        },
+        "allowSkip": {
+          "type": "boolean"
+        },
+        "allowFlag": {
+          "type": "boolean"
+        },
+        "timing": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "elapsed"
+            },
+            "pauseAllowed": {
+              "const": false
+            }
+          },
+          "required": [
+            "mode",
+            "pauseAllowed"
+          ],
+          "additionalProperties": false
+        },
+        "reveal": {
+          "type": "object",
+          "properties": {
+            "answers": {
+              "const": "after-submit"
+            },
+            "explanations": {
+              "const": "after-submit"
+            }
+          },
+          "required": [
+            "answers",
+            "explanations"
+          ],
+          "additionalProperties": false
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "const": "all-or-nothing"
+            },
+            "passingPercent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "method",
+            "passingPercent"
+          ],
+          "additionalProperties": false
+        },
+        "retakes": {
+          "const": "unlimited"
+        }
+      },
+      "required": [
+        "presentation",
+        "questionOrder",
+        "shuffleChoices",
+        "navigation",
+        "allowExamMode",
+        "allowSkip",
+        "allowFlag",
+        "timing",
+        "reveal",
+        "scoring",
+        "retakes"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

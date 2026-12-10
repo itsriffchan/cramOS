@@ -1,0 +1,50 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "practice-exam",
+  "id": "sample-practice",
+  "revision": 1,
+  "title": "Build a study routine practice exam",
+  "description": "A sample generated quiz, using the same approved bank.",
+  "subjectId": "sample-study-skills",
+  "selection": {
+    "strategy": "generated",
+    "bankIds": [
+      "sample-bank"
+    ],
+    "filters": {
+      "topicIds": [],
+      "difficulties": [],
+      "questionTypes": [],
+      "tags": [
+        "sample"
+      ]
+    },
+    "count": {
+      "min": 1,
+      "max": 50,
+      "default": 4
+    }
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "shuffled",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "cramos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=24.14.1 <25" },
+  "scripts": {
+    "dev": "npm run build:content && vite --host 127.0.0.1",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "build:content": "tsx scripts/build-content.ts",
+    "check:planning": "node tools/check-planning.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/content/*.test.ts",
+    "check": "npm run check:planning && npm run typecheck && npm run validate:content && npm test",
+    "build": "npm run typecheck && npm run build:content && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": { "preact": "11.3.0" },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "jsonc-parser": "3.3.1",
+    "marked": "18.4.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}

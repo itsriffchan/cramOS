@@ -1,0 +1,62 @@
+# CramOS implementation plan
+
+Start: 11 December 2026. Product authority: [requirements](REQUIREMENTS.md), [design](DESIGN.md), [data format](DATA_FORMAT.md), [architecture](ARCHITECTURE.md). Keep the approved [mockup](../mockup/index.html) as a visual reference throughout implementation.
+
+## Delivery rules
+
+Implement in the order below; finish and check each step before starting the next. Keep each commit focused on one feature or coherent fix, including its related docs and checks. This plan does not authorize publishing, provisioning accounts or choosing real subjects. Use the clearly labeled sample subject until real content is supplied. Phone/tablet layout and offline content caching remain future work.
+
+## 1. Application and authored-content foundation
+
+Status: complete locally, 11 December 2026. Step 2 is next.
+
+- Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
+- Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
+- Materialize the five data-contract examples into authored JSON files. Add the five authored-content schemas (including shared definitions), structural and semantic validation, and diagnostics containing file, JSON pointer and fix.
+- Detect duplicate JSON keys/IDs, broken references, invalid answer IDs, normalized duplicate blank keys, unsafe Markdown/media paths and incompatible settings.
+- Generate a lightweight manifest and content-addressed files only after validation. Do not import question banks into the application shell.
+- Provide reproducible dev, typecheck, content validation, test and build commands; update contributor/agent guidance and add CI.
+
+Done when: clean dependency install, planning checks, typecheck, valid/invalid content tests and production build pass; sample JSON matches the documentation; a local HTTP smoke check serves the app and generated content. Browser visual/accessibility/performance claims require actual browser checks and are not implied by a successful build.
+
+Private attempt storage/schema and runtime remote-content validation belong to their corresponding later steps, not to the authored-content CLI delivered here.
+
+Verified: clean `npm ci`; `npm run check` (planning/link checks, strict typecheck, five-document validation, 18 passing tests); `npm run build`; both dev and production-preview HTTP smoke checks serving the entry, manifest and all five resources. Initial production output: 16.48 kB JavaScript / 6.91 kB gzip, and 4.29 kB CSS / 1.59 kB gzip. These are foundation-only sizes, not complete-product performance results. CI is configured but has not run on GitHub for this change. Browser-rendered visual, keyboard and screen-reader checks were not performed; no accessibility conformance claim is made.
+
+## 2. Desktop, library and navigation
+
+Migrate the approved year chooser, original wallpaper/icons, taskbar, Start launcher and explorer into cohesive Preact components. Add guarded hash routes, manifest-driven year/subject folders, scoped search/sorting, breadcrumbs, empty/loading/error states and bounded window lifecycle. Share theme state; no essential drag requirement. Lazy-load subject content. Verify keyboard focus restoration, theme persistence, Back/deep links, zero matching subjects and repeated open/close behavior. Covers CR-001, CR-002, CR-014, CR-016.
+
+Done when: each year opens its own library and content routes resolve using the generated manifest; the real UI matches the mockup in both themes at desktop sizes and remains operable with keyboard/zoom. Add remote-content structural validation before exposing fetched JSON as trusted data.
+
+## 3. Reviewer experience
+
+Implement sanitized restricted Markdown, ordered sections, summaries/examples, structured accessible media, section navigation and self-checks. Reuse question renderers when available without writing graded attempts. Add explicit read completion through the persistence port introduced in step 5; until then do not claim durable read progress. Verify safe links, heading hierarchy, source attribution and reveal/reset behavior. Covers CR-003 and part of CR-012.
+
+## 4. Shared study engine and assessment flow
+
+Implement pure scoring, completeness, deterministic selection/order, elapsed timing and guarded state transitions. Support single choice, multiple choice, fill blanks and dropdowns. Build fixed assessments, setup summaries, free navigation, flags, forward-only confirmations, unanswered submission and results/missed review. Keep answers/explanations hidden until submission. Add meaningful scoring, shuffle, clock-anomaly and transition tests. Covers CR-004–008.
+
+Done when: the sample assessment can be completed and reviewed with exact scoring for every type; committed responses cannot be edited through any UI/URL transition. No durable-resume claim until step 5.
+
+## 5. Guest persistence and first complete study slice
+
+Finalize `AttemptV1` and `schemas/attempt.schema.json`. Add IndexedDB repositories/migrations, immutable snapshots, autosave, one-active-attempt rules, reviewer read position and storage failure/recovery/export UI. Preserve sequence, choice order, flags, locked prefix and elapsed time across reload/Back/close. Verify corruption/quota failure, submit atomicity and content revision changes. Covers CR-009 and completes the guest slice from requirements.
+
+Done when: chooser → subject → reviewer/assessment → saved resume → submitted result works across reload without changing grades or navigation rules.
+
+## 6. Generated practice exams
+
+Add topic/difficulty/type/tag filters, count bounds and insufficient-pool handling, using the shared engine and existing banks. Generate seeded samples without replacement; retakes may overlap but never repeat within an attempt. Exercise forward-only mode, save/resume and results for generated attempts. Complete CR-004 and practice-mode parity.
+
+## 7. Optional accounts and sync
+
+Before service integration, resolve provider, hosting, sign-in method, retention and account-removal policy with the user. Add optional authentication, owner isolation, guest import choice, conditional revisions, idempotent writes and explicit conflict resolution. Verify two accounts/devices, lost connectivity, conflicting active attempts and sign-out namespace boundaries. Guest use remains complete. Covers CR-010.
+
+## 8. Release checks and real content
+
+Obtain authorized subject/content lists and verify answers/sources. Complete keyboard/screen-reader/contrast checks, both themes, documented desktop browser/device coverage, bundle analysis and measured performance/memory budgets. Confirm invalid content blocks deployment and remote ownership rules are enforced. Choose hosting and release only with the user's deployment instruction. Covers CR-011–014 and the remaining release acceptance criteria.
+
+## Deferred decisions
+
+Real subjects/topic volume, account provider/retention, hosting/domain and public release licensing remain open. They do not block step 1. Phone/tablet layouts, PWA/offline banks, rich authoring, AI-written questions and proctoring require separate scope.

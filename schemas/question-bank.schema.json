@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/question-bank.schema.json",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+    },
+    "revision": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+    },
+    "kind": {
+      "const": "question-bank"
+    },
+    "subjectId": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/source"
+      },
+      "minItems": 0
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "topicIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "difficulty": {
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "points": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+              },
+              "explanation": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "tags": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/media"
+                },
+                "minItems": 0
+              },
+              "type": {
+                "const": "single-choice"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/choice"
+                },
+                "minItems": 2
+              },
+              "correctChoiceId": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "topicIds",
+              "difficulty",
+              "prompt",
+              "points",
+              "explanation",
+              "sourceIds",
+              "choices",
+              "correctChoiceId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "topicIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "difficulty": {
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "points": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+              },
+              "explanation": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "tags": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/media"
+                },
+                "minItems": 0
+              },
+              "type": {
+                "const": "multi-choice"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/choice"
+                },
+                "minItems": 2
+              },
+              "correctChoiceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "topicIds",
+              "difficulty",
+              "prompt",
+              "points",
+              "explanation",
+              "sourceIds",
+              "choices",
+              "correctChoiceIds"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "topicIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "difficulty": {
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "points": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+              },
+              "explanation": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "tags": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/media"
+                },
+                "minItems": 0
+              },
+              "type": {
+                "const": "fill-blanks"
+              },
+              "blanks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                    },
+                    "label": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "acceptedAnswers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "normalization": {
+                      "type": "object",
+                      "properties": {
+                        "trim": {
+                          "type": "boolean"
+                        },
+                        "caseSensitive": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "trim",
+                        "caseSensitive"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "acceptedAnswers",
+                    "normalization"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "topicIds",
+              "difficulty",
+              "prompt",
+              "points",
+              "explanation",
+              "sourceIds",
+              "blanks"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "topicIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "difficulty": {
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "points": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+              },
+              "explanation": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "tags": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/media"
+                },
+                "minItems": 0
+              },
+              "type": {
+                "const": "dropdown"
+              },
+              "slots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                    },
+                    "label": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/choice"
+                      },
+                      "minItems": 2
+                    },
+                    "correctOptionId": {
+                      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "options",
+                    "correctOptionId"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "topicIds",
+              "difficulty",
+              "prompt",
+              "points",
+              "explanation",
+              "sourceIds",
+              "slots"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "revision",
+    "title",
+    "kind",
+    "subjectId",
+    "sources",
+    "questions"
+  ],
+  "additionalProperties": false
+}

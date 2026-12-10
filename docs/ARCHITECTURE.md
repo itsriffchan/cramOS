@@ -1,6 +1,6 @@
 # CramOS architecture
 
-Status: proposed architecture, not initialized application code. Read [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current files are the six planning documents, a static HTML mockup and a planning consistency checker. `src/`, `content/`, `schemas/`, `package.json` and production services do not exist yet.
+Status: app and authored-content foundation initialized. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes the Preact entry shell, theme/empty-year view, strict content types, five authored schemas, five sample JSON documents, validation/content build scripts and tests. Desktop/study features, runtime remote-content validation, private attempt storage and production services remain later steps.
 
 ## Technology recommendation
 
@@ -10,16 +10,16 @@ The desktop is an interactive application with shared window, attempt and naviga
 
 Use static hosting/CDN for versioned content and compiled assets; provider and domain remain undecided. Optional accounts require a managed identity service and private progress API/store with per-user authorization. Keep that behind adapters so the guest experience has no network dependency beyond loading content. No bespoke application server is required for content browsing; account sync is a real service, not localStorage pretending to be a server. Provider selection and privacy policy are launch prerequisites, not reasons to invent credentials or deploy infrastructure during planning.
 
-Recommended tooling for implementation: npm with committed lockfile; current compatible Node LTS pinned at initialization; JSON Schema validator supporting Draft 2020-12; Vitest for pure engine tests and Playwright for the critical browser flows. No package versions or working application commands are claimed before initialization.
+Tooling now uses npm with a pinned lockfile, Node 24.14.1, Preact 11.3.0, TypeScript 7.0.2 and Vite 8.4.2. Ajv 8.20.0 handles Draft 2020-12 schemas, jsonc-parser rejects duplicate keys/invalid JSON, and marked tokenizes author Markdown for validation. The content test suite uses Node's test runner through tsx, avoiding a separate test framework at this stage. Add browser tests when the desktop/study flows exist. Official implementation references: [Preact](https://preactjs.com/guide/v11/getting-started/), [Vite](https://vite.dev/guide/), [Ajv](https://ajv.js.org/json-schema.html).
 
 ## Proposed repository map
 
-Only the docs, root guidance, mockup and planning checker paths below exist now. The rest is the target layout, not a promise of generated files.
+This remains the target layout: only the foundation modules listed in the status paragraph exist now; the desktop, engine, persistence and account modules are planned. Actual current content plumbing is `src/content/validation.ts`, `scripts/content-files.ts`, `scripts/validate-content.ts` and `scripts/build-content.ts`. No empty future feature stubs are created.
 
 ```text
 CramOS/
-├── index.html                       # Future Vite entry
-├── package.json / package-lock.json  # Future toolchain and verified scripts
+├── index.html                       # Existing Vite entry
+├── package.json / package-lock.json  # Existing toolchain and locked dependencies
 ├── src/
 │   ├── main.tsx                     # Mount app, global error boundary
 │   ├── app/
@@ -66,8 +66,8 @@ CramOS/
 │   ├── banks/                      # Shared question banks
 │   ├── definitions/                # Assessment and generated practice JSON
 │   └── media/                      # Original/licensed images + attribution manifest
-├── schemas/                        # Six planned schemas in DATA_FORMAT.md
-├── scripts/                        # Future validate-content/build-content scripts
+├── schemas/                        # Five authored schemas; private attempt schema later
+├── scripts/                        # Existing content discovery/validation/build scripts
 ├── public/content/                 # Generated manifest/versioned bundles; do not edit
 ├── tests/
 │   ├── engine/                     # Scoring, selection, transitions, timing
@@ -138,17 +138,23 @@ Measure at 1280×800 and 1440×900 when tools permit, on an agreed ordinary lapt
 
 ## Implementation sequence and decisions
 
-1. Review planning defaults and static mockup. Confirm subject list and account/hosting constraints; mobile stays future.
-2. Initialize Preact/TypeScript/Vite; pin versions, lockfile and runtime; implement schemas/validator with the five fixture documents. Verify and document actual commands.
-3. First vertical slice from requirements: year chooser → explorer → sample reviewer → single-choice assessment → results, with guest save/resume and keyboard controls.
-4. Complete all four types, generated selection, forward-only guards, immutable snapshots, elapsed timing and recovery states. Measure bundle and interaction budgets.
-5. Select account service and implement optional sign-in/sync, namespace isolation, import and conflict handling. Verify with two devices/accounts and simulated disconnection.
-6. Add authorized real content, complete accessibility/content review and release checks. Only then call the MVP ready. Future work: responsive phone/tablet layout and offline content availability.
+Follow the detailed [implementation plan](IMPLEMENTATION_PLAN.md) as the active sequence:
+
+1. App and authored-content foundation (complete locally).
+2. Desktop, manifest-driven library, routes and window lifecycle.
+3. Reviewer and safe content rendering.
+4. Shared study engine and fixed assessments with all four question types.
+5. Private attempt schema and guest persistence, completing the durable guest study slice.
+6. Generated practice exam setup using the shared engine.
+7. Optional accounts and sync after provider/privacy decisions.
+8. Authorized real content, accessibility/performance checks and release preparation.
+
+The complete MVP still requires every applicable requirement; successful initialization alone is not product completion. Phone/tablet layouts and offline content caching remain future work.
 
 Key decisions: one shared engine; source JSON separate from progress; no mandatory account; no secret-answer or secure-exam claims; elapsed timer only; static deployment plus private sync service; original assets; a thin desktop metaphor that never obstructs studying.
 
 ## Commands and verification status
 
-Available now: open `mockup/index.html` directly in a desktop browser, and run `node tools/check-planning.cjs` with Node. The checker validates Markdown paths, the five JSON fixture relationships and selected contract invariants, plus inline script syntax. It is not the future schema validator, browser UI test, accessibility audit or app build.
+Available now: `npm ci`, `npm run dev`, `npm run check`, `npm run build` and `npm run preview`. See [CONTRIBUTING](../CONTRIBUTING.md) for individual commands and Windows `npm.cmd` use. `npm run check` runs planning/link checks, typecheck, the schema/semantic validator and the current content tests. The planning checker still validates document paths, the five JSON fixture relationships and mockup script syntax; it does not replace the content validator or browser checks. The existing static mockup can still be opened directly.
 
-Application setup/dev/typecheck/lint/content-validation/test/build/preview scripts are **pending** because there is no package manifest. Do not run invented `npm run` commands or claim a production build passed. Future initialization must supply verified scripts and replace pending status in both root guides. Browser visual verification of this planning mockup was blocked by unavailable browser integration/unsupported Windows URL enforcement; it must be done before claiming visual approval.
+No lint/browser-test script exists yet. CI is configured for dependency install, aggregate checks and production build, but is not claimed to have run on GitHub. Full keyboard, screen-reader and performance acceptance remains for the corresponding feature/release steps. Browser visual verification was blocked by unavailable browser integration/unsupported Windows URL enforcement; HTTP smoke checks and bundle sizes alone do not establish visual correctness or responsiveness.

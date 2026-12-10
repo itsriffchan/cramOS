@@ -1,0 +1,294 @@
+:root {
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+  --text:#20283f;
+  --muted:#526078;
+  --surface:#ffffff80;
+  --border:#ffffffc9;
+  --focus:#3156b7;
+  --background:radial-gradient(ellipse at 18% 18%,#f5f3ff,transparent 52%),radial-gradient(ellipse at 85% 85%,#c7dcf3,transparent 60%),#dfe4f7;
+  background:var(--background);
+  color:var(--text)
+}
+
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --text:#e8ecf7;
+  --muted:#b5bed4;
+  --surface:#202a3fcc;
+  --border:#52607a;
+  --focus:#b3c7ff;
+  --background:radial-gradient(ellipse at 18% 18%,#292b49,transparent 52%),radial-gradient(ellipse at 85% 85%,#183247,transparent 60%),#121829
+}
+
+* {
+  box-sizing:border-box
+}
+
+body {
+  margin:0
+}
+
+button {
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  min-height:44px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--surface);
+  padding:10px 16px
+}
+
+button:hover {
+  filter:brightness(.97)
+}
+
+:root[data-theme=dark] button:hover {
+  filter:brightness(1.15)
+}
+
+button:focus-visible,a:focus-visible,h1:focus {
+  outline:3px solid var(--focus);
+  outline-offset:5px
+}
+
+.workspace {
+  min-width:900px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding:26px 42px
+}
+
+.app-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:20px;
+  font-weight:650
+}
+
+.brand-mark {
+  color:var(--focus);
+  font-size:28px
+}
+
+.brand-caption {
+  font-size:12px;
+  font-weight:400;
+  color:var(--muted);
+  margin-left:8px
+}
+
+.header-actions {
+  display:flex;
+  gap:8px
+}
+
+.header-actions button {
+  font-size:13px;
+  background:transparent;
+  border-color:transparent
+}
+
+.header-actions button[aria-pressed=true] {
+  background:var(--surface);
+  border-color:var(--border)
+}
+
+.chooser {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:56px 0 70px;
+  text-align:center
+}
+
+.eyebrow {
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-weight:650;
+  color:var(--muted)
+}
+
+h1 {
+  font-size:clamp(36px,3.5vw,49px);
+  font-weight:550;
+  letter-spacing:-2px;
+  line-height:1.18;
+  margin:16px 0
+}
+
+.intro {
+  font-size:16px;
+  color:var(--muted);
+  margin:0
+}
+
+.year-row {
+  display:flex;
+  justify-content:center;
+  gap:25px;
+  margin:46px 0 30px
+}
+
+.year-card {
+  width:205px;
+  padding:17px;
+  border-radius:20px;
+  background:var(--surface);
+  box-shadow:0 8px 24px #404a7b06;
+  transition:transform .15s
+}
+
+.year-card:hover {
+  transform:translateY(-5px);
+  filter:none
+}
+
+.year-card strong {
+  display:block;
+  font-size:17px;
+  font-weight:600;
+  margin:16px 0 3px
+}
+
+.subtitle {
+  display:block;
+  font-size:12px;
+  color:var(--muted)
+}
+
+.avatar {
+  height:151px;
+  border-radius:12px;
+  position:relative;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(140deg,#d5dafa,#bcc7f2)
+}
+
+.year-2 .avatar {
+  background:linear-gradient(140deg,#fae5d6,#f1cbb7)
+}
+
+.year-3 .avatar {
+  background:linear-gradient(140deg,#d7eee4,#aed6cc)
+}
+
+.year-number {
+  position:absolute;
+  top:10px;
+  left:13px;
+  font-size:11px;
+  font-weight:600;
+  color:#334265
+}
+
+.sculpture {
+  display:block;
+  width:94px;
+  height:94px
+}
+
+.flower {
+  background:linear-gradient(120deg,#f7f8ff,#a5aee0);
+  border-radius:30% 70% 35% 65%;
+  transform:rotate(-25deg);
+  box-shadow:8px 11px 20px #7482bd50
+}
+
+.loop {
+  border:23px solid #fff4e9;
+  border-left-color:#da9b81;
+  border-bottom-color:#e7af96;
+  border-radius:32px;
+  transform:rotate(28deg);
+  box-shadow:8px 11px 20px #ba7c6640
+}
+
+.orb {
+  border-radius:50%;
+  background:repeating-radial-gradient(ellipse at 30% 25%,#ecfff6 0,#cae7d9 7px,#82b5a3 9px,#d6f4e5 13px);
+  box-shadow:9px 14px 20px #487e7040;
+  transform:rotate(-25deg)
+}
+
+.guest-note,footer {
+  font-size:12px;
+  color:var(--muted)
+}
+
+footer {
+  padding:12px 0
+}
+
+.subject-panel {
+  margin:auto;
+  width:750px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:40px
+}
+
+.subject-panel p:not(.eyebrow) {
+  color:var(--muted);
+  line-height:1.7;
+  max-width:60ch
+}
+
+.subject-panel button {
+  margin-top:20px
+}
+
+.skip-link {
+  position:absolute;
+  left:20px;
+  top:-100px;
+  background:var(--surface);
+  color:var(--text);
+  padding:12px;
+  z-index:10
+}
+
+.skip-link:focus {
+  top:10px
+}
+
+:root[data-theme=dark] .avatar {
+  background:linear-gradient(140deg,#3b4774,#29365a)
+}
+
+:root[data-theme=dark] .year-2 .avatar {
+  background:linear-gradient(140deg,#694c4b,#4c3844)
+}
+
+:root[data-theme=dark] .year-3 .avatar {
+  background:linear-gradient(140deg,#30574f,#24433f)
+}
+
+:root[data-theme=dark] .year-number {
+  color:#e8ecf7
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    transition:none!important
+  }
+  .year-card:hover {
+    transform:none
+  }
+}

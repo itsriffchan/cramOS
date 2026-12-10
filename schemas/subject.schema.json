@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/subject.schema.json",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+    },
+    "revision": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+    },
+    "kind": {
+      "const": "subject"
+    },
+    "yearLevels": {
+      "type": "array",
+      "items": {
+        "enum": [
+          1,
+          2,
+          3
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "revision",
+    "title",
+    "kind",
+    "yearLevels",
+    "topics"
+  ],
+  "additionalProperties": false
+}
