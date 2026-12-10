@@ -7,6 +7,7 @@ export type Route =
   | { type: 'chooser' }
   | { type: 'library'; year: YearLevel; subjectId: string | null; collection: Collection | null }
   | { type: 'content'; year: YearLevel | null; kind: ContentKind; id: string }
+  | { type: 'saved'; year: YearLevel; id: string }
   | { type: 'utility'; year: YearLevel; view: 'continue' | 'guide' }
   | { type: 'invalid'; message: string };
 const validId = (id: string) => /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id);
@@ -15,6 +16,7 @@ const isKind = (text: string): text is ContentKind => ['reviewer', 'assessment',
 export const yearHome = (year: YearLevel) => `#/year/${year}`;
 export const subjectUrl = (year: YearLevel, subjectId: string, collection?: Collection) => `${yearHome(year)}/subject/${subjectId}${collection ? `/${collection}` : ''}`;
 export const contentUrl = (year: YearLevel, kind: ContentKind, id: string) => `${yearHome(year)}/${kind}/${id}`;
+export const savedUrl = (year: YearLevel, id: string) => `${yearHome(year)}/attempt/${id}`;
 
 export function parseRoute(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return { type: 'chooser' };
@@ -24,6 +26,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 2 && isKind(parts[0]!) && validId(parts[1]!)) return { type: 'content', year: null, kind: parts[0]!, id: parts[1]! };
   if (parts[0] !== 'year' || !isYear(parts[1] ?? '')) return { type: 'invalid', message: 'This page or saved session could not be found.' };
   const year = Number(parts[1]) as YearLevel;
+  if (parts.length === 4 && parts[2] === 'attempt' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(parts[3]!)) return { type: 'saved', year, id: parts[3]! };
   if (parts.length === 2) return { type: 'library', year, subjectId: null, collection: null };
   if (parts.length === 3 && (parts[2] === 'guide' || parts[2] === 'continue')) return { type: 'utility', year, view: parts[2] };
   if (parts.length === 4 && isKind(parts[2]!) && validId(parts[3]!)) return { type: 'content', year, kind: parts[2]!, id: parts[3]! };

@@ -5,7 +5,7 @@ import standaloneCode from 'ajv/dist/standalone/index.js';
 import { projectRoot } from './content-files';
 
 const ajv = new Ajv2020({ strict: true, allErrors: true, code: { source: true, esm: true } });
-const names = ['common', 'subject', 'reviewer', 'question-bank', 'study-definition', 'manifest'];
+const names = ['common', 'subject', 'reviewer', 'question-bank', 'study-definition', 'manifest', 'attempt'];
 for (const name of names) ajv.addSchema(JSON.parse(await readFile(path.join(projectRoot, `schemas/${name}.schema.json`), 'utf8')));
 const destination = path.join(projectRoot, 'src/content/generated');
 await mkdir(destination, { recursive: true });
@@ -25,4 +25,4 @@ for (const name of names.filter(name => name !== 'common')) {
   const header = [...imports].map(([module, identifier]) => `import ${identifier} from '${module}.js';`).join('\n');
   await writeFile(path.join(destination, `${name}.schema-validator.js`), `// Generated; edit schemas/ and rerun npm run generate:validators.\n${header}\n${code}\n`);
 }
-console.log('Generated five standalone browser validators; Ajv compiler stays build-only.');
+console.log('Generated six standalone browser validators; Ajv compiler stays build-only.');

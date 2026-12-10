@@ -46,7 +46,7 @@ test('section navigation preserves the route and focuses the section heading; re
   const mark = screen.getByRole('button', { name: 'Mark as read' });
   assert.equal(mark.getAttribute('aria-pressed'), 'false');
   await user.click(mark); assert.equal(mark.getAttribute('aria-pressed'), 'true');
-  assert(screen.getByText('Marked as read for this visit.'));
+  assert(screen.getByText('Marked as read.'));
 });
 
 test('section observers retain visible headings across partial notifications and disconnect on close', async () => {
@@ -120,7 +120,7 @@ test('multiple choice, blanks and dropdown self-checks use their exact controls 
   assert(within(dropdownCard).getByText('That’s right.'));
 });
 
-test('read state and self-check response survive close/reopen for the visit, and reload starts fresh', async () => {
+test('read mark persists across reload; self-check response survives close/reopen only for the visit', async () => {
   await mountReader(); const user = actions();
   await user.click(screen.getByRole('button', { name: 'Mark as read' }));
   await user.click(within(section('Read, close, recall')).getByRole('button', { name: 'Open self-checks' }));
@@ -130,8 +130,9 @@ test('read state and self-check response survive close/reopen for the visit, and
   const radio = await screen.findByRole('radio', { name: 'Recall its main idea' });
   assert((radio as HTMLInputElement).checked);
   assert.equal(screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-pressed'), 'true');
+  await waitFor(() => assert(screen.getByText('Saved on this browser.')));
   cleanup(); await mountReader();
-  assert.equal(screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-pressed'), 'false');
+  assert.equal(screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-pressed'), 'true');
   assert.equal(screen.queryByRole('radio'), null);
 });
 

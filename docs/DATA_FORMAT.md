@@ -318,7 +318,7 @@ When `allowSkip` is false, require a complete response before Next; wrong comple
 
 ## Schemas and validation
 
-Five authored-content JSON Schema Draft 2020-12 files plus the generated-manifest schema now exist. `schemas/attempt.schema.json` remains planned for implementation step 5; it must not be claimed as available before the storage contract is finalized.
+Five authored-content JSON Schema Draft 2020-12 files, the generated-manifest schema and private `schemas/attempt.schema.json` now exist. The private schema is paired with semantic snapshot/response/result and transition checks; it is not published as a learner record.
 
 | File | Validation responsibility |
 | --- | --- |
@@ -351,27 +351,27 @@ Errors identify path, JSON pointer, ID and fix; warnings distinguish editorial c
 
 Step 4 also generates optional `questionBankIds` on assessment manifest resources: a nonempty unique array of same-subject bank IDs resolved from the full authored fixed question list. It is invalid on other resource kinds. This index carries no answer keys and loads banks only on explicit Start. A missing index, unavailable question, duplicate selected ID, invalid answer key/topic/source/media or unsupported Markdown blocks the entire assessment; counts are never silently reduced. Published definition and bank JSON contracts are unchanged.
 
-The current visit-only `engine/attempt.ts` object is an internal frozen engine snapshot, not finalized durable storage. It includes selected questions in actual display order (and shuffled choices in actual choice order), bank/source/settings snapshots, definition revision, engine/selection versions, seed, responses, flags, current/committed indices, timestamp-derived clock and an immutable result after submit. App memory retains one active session and the latest session for up to 20 definitions; a new visit starts empty. Optional JSON downloads use `format: cramos-visit-export`, version 1, for records only. No importer or reload recovery is available. The following durable/private contract remains step 5.
-
-Never put learner progress into authored JSON or a public content directory. Proposed `AttemptV1` record:
+The implemented private format is `AttemptV1`, validated by `schemas/attempt.schema.json` plus semantic guards in `src/persistence/records.ts`. It is never published in the content manifest. The envelope deliberately nests the existing engine snapshot rather than duplicating its fields at the top level.
 
 | Field | Contract |
 | --- | --- |
-| `storageVersion`, `attemptId`, `ownerKey`, `recordRevision` | Storage version 1; UUID; guest-device namespace or authenticated user key; monotonically increasing revision |
-| `definitionId`, `definitionRevision`, `subjectId`, `yearLevel` | References plus selected year context; year ∈ subject.yearLevels |
-| `snapshot` | Immutable full selected question/source/media metadata and settings, bank revisions, definition metadata, content version, `engineVersion`, `selectionAlgorithmVersion`; sufficient to reproduce scoring |
-| `seed`, `questionOrder`, `choiceOrders` | Seed string; ordered question IDs; per-question ordered choice IDs; persisted once, never reshuffled on resume |
-| `filters`, `requestedCount`, `navigation` | Resolved filters/count for generated attempts, null for fixed; effective navigation including exam-mode choice |
-| `responses`, `flags` | Question-ID map to typed response, unique flagged question IDs |
-| `currentIndex`, `committedCount` | Zero-based current question and locked prefix length. In forward-only active state currentIndex = committedCount; 0 ≤ committedCount < question count |
-| `status` | `active`, `submitted`, `abandoned`; no submitted → active transition |
-| `startedAt`, `updatedAt`, `submittedAt`, `elapsedMs`, `clockUncertain` | UTC timestamps, submittedAt nullable; nonnegative elapsed duration; clock anomaly indicator |
-| `result` | Null until submit, then earned/available points, unrounded percentage, pass boolean and per-question scoring |
-| `sync` | Optional remote revision and pending/failed/synced/conflict state; never contains authentication tokens |
+| `storageVersion`, `contentFormatVersion` | Exactly 1 and 1.0.0; unknown versions block resume |
+| `ownerKey` | `guest:local` currently; reserved `account:<id>` namespaces are separate and do not implement authentication |
+| `recordRevision`, `updatedAt` | Positive safe revision, incremented with expected-revision writes; wall-clock update timestamp |
+| `attempt.id`, `definitionId`, `definitionRevision`, `title`, `subjectId`, `year` | UUID v4; original definition metadata and year 1?3 |
+| `attempt.engineVersion`, `selectionVersion`, `seed` | Known scoring engine 1; fnv1a-mulberry32-fisher-yates-v1; Web Crypto seed |
+| `attempt.questions`, `settings` | Frozen full selected questions, sources/media metadata, bank IDs/revisions and effective settings; question array is actual display order and choice arrays preserve actual shuffled order |
+| `attempt.responses`, `flags` | Typed question-ID response map and unique selected IDs; reject unknown IDs or malformed answer values |
+| `attempt.currentIndex`, `committedCount` | Zero-based current position and locked prefix. Active forward-only index equals prefix; free mode prefix is zero; submitted prefix equals question count |
+| `attempt.status`, `startedAt`, `endedAt` | active/submitted/abandoned; start timestamp, end timestamp only for closed records; closed records cannot change |
+| `attempt.clock` | Last wall/monotonic sample, nonnegative elapsed milliseconds and sticky uncertainty flag; monotonic origin is reset across visits and only wall delta crosses reload |
+| `attempt.result` | Present only after submission: earned/available points, unrounded percentage, pass boolean and per-item completeness/correctness/points. Verify against the original snapshot; never silently replace the grade |
 
-Response tagged union: `{type:"single-choice",choiceId:string|null}`, `{type:"multi-choice",choiceIds:string[]}`, `{type:"fill-blanks",values:{blankId:string}}`, `{type:"dropdown",values:{slotId:string|null}}`. Braced map keys above are dynamic IDs, not literal field names. JSON examples for authored content are complete; this private table is a proposed storage contract, to be finalized alongside executable persistence schemas. Ignore no unknown IDs. Enforce that responses belong to the selected question and that immutable fields/committed responses cannot mutate across revisions. Submitted attempts have `committedCount` equal to total questions (including unseen blanks); abandon preserves the prefix and has no result.
+Response union remains single-choice choiceId/null, multi-choice choiceIds, fill-blanks values of strings, or dropdown values of option IDs/null. Exact rules are unchanged. Immutable fields, committed answers, elapsed time and uncertainty cannot move backward across saved revisions. Submission writes the final result/status/prefix together; failed writes cannot advance or reveal a result.
 
-Reviewer progress: storageVersion, ownerKey, reviewerId/revision, sectionId, scroll offset, read flag, updatedAt. Self-check answers may stay session-local; reset does not affect scored history. Window bounds and explorer sort are device settings, not learner achievement.
+Reviewer progress: storageVersion 1, ownerKey, reviewerId/revision, sectionId/null, nonnegative scrollOffset, explicit read boolean and updatedAt. Revision changes start a separate reading record. Self-check drafts/reveal locks stay visit-local and do not create graded history. Window/theme preferences remain device settings.
+
+Recovery exports use format cramos-recovery, storageVersion 1, ownerKey, attempts (AttemptV1 envelopes), reading, and quarantine (owner/key/reason/raw). Imports validate the entire file before a transaction; new IDs restore with local revision 1, identical snapshots deduplicate, different copies never overwrite, and multiple active sessions block the import. Existing reading records are retained. Isolated recovery archives are preserved too. The previous version-1 cramos-visit-export migrates by wrapping its unchanged known engine snapshot. Unknown versions/engines and inconsistent snapshots remain blocked and exportable. UI imports accept JSON files up to 10 MB.
 
 Answer-reveal controls only govern the interface. A client-only website ships answer keys that users can inspect in network responses, source or storage. Optional accounts and forward-only mode do not make those keys secret. True secure examinations require a separate server-enforced product.
 

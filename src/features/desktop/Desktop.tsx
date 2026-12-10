@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { ContentManifest, YearLevel } from '../../types/content';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ContentManifest, ContentResource, YearLevel } from '../../types/content';
 import type { ContentClient } from '../../content/loader';
 import { routeError, yearHome, type Collection, type Route } from '../../app/routes';
 import { WindowFrame } from '../../ui/WindowFrame';
@@ -53,11 +53,15 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions }
     return () => controller.abort();
   }, [client, retry]);
 
-  const error = catalog.value ? routeError(route, catalog.value) : null;
+  const saved = route.type === 'saved' ? studySessions.find(route.id) : undefined;
+  const manifest = catalog.value ?? (saved ? { formatVersion: '1.0.0' as const, subjects: [], resources: [] } : undefined);
+  const error = route.type === 'saved' && (!saved || saved.year !== route.year) ? 'This saved session is unavailable in your workspace.' : manifest ? routeError(route, manifest) : null;
   useLayoutEffect(() => {
-    if (!catalog.value || error) return;
-    if (route.type === 'content') {
-      const resource = catalog.value.resources.find(resource => resource.id === route.id)!;
+    if (!manifest || error) return;
+    if (route.type === 'saved' && saved) {
+      setFileIds(previous => ({ ...previous, study: `attempt:${saved.id}` })); show('study');
+    } else if (route.type === 'content') {
+      const resource = manifest.resources.find(resource => resource.id === route.id)!;
       const id = route.kind === 'reviewer' ? 'reader' : 'study';
       if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) openers.current[id] = document.activeElement;
       setFileIds(previous => ({ ...previous, [id]: resource.id }));
@@ -96,19 +100,27 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions }
       });
     }
   };
-  const resourceFor = (id: WindowId) => id === 'explorer' ? undefined : catalog.value?.resources.find(resource => resource.id === fileIds[id]);
+  const savedFile = fileIds.study?.startsWith('attempt:') ? studySessions.find(fileIds.study.slice(8)) : undefined;
+  const savedResource = useMemo<ContentResource | undefined>(() => savedFile ? { id: savedFile.definitionId, kind: 'assessment', title: savedFile.title, revision: savedFile.definitionRevision, subjectId: savedFile.subjectId, tags: [], url: '' } : undefined, [savedFile?.id]);
+  const resourceFor = (id: WindowId): ContentResource | undefined => {
+    if (id === 'explorer') return undefined;
+    if (id === 'study' && fileIds.study?.startsWith('attempt:')) {
+      return savedResource;
+    }
+    return manifest?.resources.find(resource => resource.id === fileIds[id]);
+  };
   const titleFor = (id: WindowId) => id === 'explorer' ? 'File explorer' : resourceFor(id)?.title ?? 'Study file';
   const focus = windows.order.at(-1);
   return <section class="desktop-stage" aria-label={`${yearTitle(year)} desktop`}>
     <h1 id="main-heading" class="sr-only" tabIndex={-1}>{yearTitle(year)} study desktop</h1>
     <nav class="desktop-shortcuts" aria-label="Desktop shortcuts"><a id="subjects-shortcut" href={yearHome(year)} onClick={event => { if (location.hash === yearHome(year)) { event.preventDefault(); show('explorer'); } }}><Icon name="folder" /><span>Subjects</span></a><a href={`${yearHome(year)}/continue`}><Icon name="book" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="spark" /><span>Study guide</span></a></nav>
     <div class="wallpaper-note" aria-hidden="true"><p>A little progress.<br />A little more you.</p><small>YOUR SPACE TO FIGURE THINGS OUT</small></div>
-    {!catalog.value || error ? <section class="library-notice" aria-label="Library status">{catalog.error || error ? <><Icon name="info" /><h2>Let's find your place</h2><p role="alert">{catalog.error ?? error}</p>{catalog.error && <button onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload library</button>}<a class="button" href={yearHome(year)}>Back to subjects</a><a class="button" href="#/">Choose a year</a></> : <p role="status">Opening your study library…</p>}</section>
+    {!manifest || error ? <section class="library-notice" aria-label="Library status">{catalog.error || error ? <><Icon name="info" /><h2>Let's find your place</h2><p role="alert">{catalog.error ?? error}</p>{catalog.error && <button onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload library</button>}<a class="button" href={yearHome(year)}>Back to subjects</a><a class="button" href="#/">Choose a year</a></> : <p role="status">Opening your study library…</p>}</section>
       : windowIds.map(id => {
         const state = windows.items[id]; const resource = resourceFor(id);
         if (!state.open || state.minimized || (id !== 'explorer' && !resource)) return null;
         return <WindowFrame key={id} id={id} title={titleFor(id)} icon={id === 'explorer' ? 'folder' : id === 'reader' ? 'book' : 'check'} state={state} focused={focus === id} level={windows.order.indexOf(id)} focusTicket={focusRequest.id === id ? focusRequest.ticket : 0} onAction={action}>
-          {id === 'explorer' ? <Explorer manifest={catalog.value!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={resource!.id} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={catalog.value!} sessions={sessions} studySessions={studySessions} />}
+          {id === 'explorer' ? <Explorer manifest={manifest!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={`${resource!.id}:${fileIds[id]}`} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={manifest!} sessions={sessions} studySessions={studySessions} {...(id === 'study' && fileIds.study?.startsWith('attempt:') ? { attemptId: fileIds.study.slice(8) } : {})} />}
         </WindowFrame>;
       })}
     {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} workspace</p><a id="start-subjects" class="button" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" />Open subjects</a><a class="button" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="book" />Study guide</a><a class="button" href="#/">Switch year</a><button onClick={() => { setStartOpen(false); onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.'); }}>About optional sign-in</button></section>}

@@ -105,12 +105,12 @@ test('elapsed time includes absence, never decreases and flags divergent clocks 
 test('visit store enforces one active session, timers do not notify desktop subscribers, retakes do not mutate results', async () => {
   const { definition, questions } = await sample(); let wall = 1000; const sessions = createStudySessions(() => ({ wall, monotonic: wall })); let notifications = 0;
   const unsubscribe = sessions.subscribe(() => notifications++);
-  const first = sessions.start(definition, questions, 1, true); assert.equal(notifications, 1);
-  wall += 60_000; assert.equal(sessions.elapsed(first).elapsed, 60_000); assert.equal(notifications, 1); assert.equal(sessions.active()!.status, 'active');
-  assert.throws(() => sessions.start(definition, questions, 2, false), /active session/);
-  const submitted = sessions.dispatch(first.id, { type: 'submit' }); assert.equal(submitted.clock.elapsed, 60_000);
-  const second = sessions.start(definition, questions, 2, false); assert.notEqual(second.id, submitted.id); assert.equal(submitted.status, 'submitted'); assert.equal(submitted.result!.earned, 0);
-  assert.throws(() => sessions.dispatch(first.id, { type: 'submit' })); sessions.dispatch(second.id, { type: 'abandon' }); assert.equal(sessions.active(), undefined); unsubscribe();
+  const first = (await sessions.start(definition, questions, 1, true))!; const beforeTick = notifications;
+  wall += 60_000; assert.equal(sessions.elapsed(first).elapsed, 60_000); assert.equal(notifications, beforeTick); assert.equal(sessions.active()!.status, 'active');
+  await assert.rejects(() => sessions.start(definition, questions, 2, false), /active session/);
+  await sessions.commit(first.id, { type: 'submit' }); const submitted = sessions.latest(definition.id)!; assert.equal(submitted.clock.elapsed, 60_000);
+  const second = (await sessions.start(definition, questions, 2, false))!; assert.notEqual(second.id, submitted.id); assert.equal(submitted.status, 'submitted'); assert.equal(submitted.result!.earned, 0);
+  assert.throws(() => sessions.dispatch(first.id, { type: 'submit' })); await sessions.commit(second.id, { type: 'abandon' }); assert.equal(sessions.active(), undefined); unsubscribe();
   assert.equal(createStudySessions().latest(definition.id), undefined);
 });
 

@@ -11,18 +11,30 @@ import { Wallpaper } from '../ui/Wallpaper';
 import { contentUrl, parseRoute, yearHome } from './routes';
 import { createReviewerSessions } from '../features/reviewers/session';
 import { createStudySessions } from '../features/study/session';
+import { createIndexedDbRepository } from '../persistence/indexedDb';
+import type { ProgressRepository } from '../persistence/repository';
+import { ProgressNotice } from '../ui/ProgressNotice';
 
-export function App({ client: injectedClient }: { client?: ContentClient }) {
+export function App({ client: injectedClient, repository }: { client?: ContentClient; repository?: ProgressRepository }) {
   const [client] = useState(() => injectedClient ?? createContentClient(new URL(import.meta.env?.BASE_URL ?? './', location.href).href));
-  const [sessions] = useState(createReviewerSessions);
-  const [studySessions] = useState(createStudySessions);
+  const [studySessions] = useState(() => createStudySessions(undefined, repository ?? createIndexedDbRepository()));
+  const [sessions] = useState(() => createReviewerSessions(studySessions));
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    const stop = studySessions.subscribe(() => { if (mounted && studySessions.status().loaded) setLoaded(true); });
+    void studySessions.initialize().then(() => { if (mounted) setLoaded(studySessions.status().loaded); });
+    const flush = () => { void studySessions.flush(); }, checkpoint = () => { void studySessions.checkpoint(); };
+    window.addEventListener('pagehide', checkpoint); document.addEventListener('visibilitychange', checkpoint); document.addEventListener('focusout', flush);
+    return () => { mounted = false; stop(); checkpoint(); window.removeEventListener('pagehide', checkpoint); document.removeEventListener('visibilitychange', checkpoint); document.removeEventListener('focusout', flush); };
+  }, [studySessions]);
   const [route, setRoute] = useState(() => parseRoute(location.hash));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   const [lastYear, setLastYear] = useState<YearLevel | null>(() => { const value = preference.read('cramos-last-year'); return value === 1 || value === 2 || value === 3 ? value : null; });
   useEffect(() => { const listener = () => setRoute(parseRoute(location.hash)); window.addEventListener('hashchange', listener); return () => window.removeEventListener('hashchange', listener); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('cramos-theme', theme); } catch { /* Session-only appearance. */ } }, [theme]);
-  const year = route.type === 'library' || route.type === 'utility' || route.type === 'content' ? route.year : null;
+  const year = route.type === 'library' || route.type === 'utility' || route.type === 'content' || route.type === 'saved' ? route.year : null;
   useEffect(() => { if (year) { setLastYear(year); preference.write('cramos-last-year', year); } }, [year]);
   useEffect(() => { document.title = year ? `CramOS — ${yearTitle(year)} workspace` : 'CramOS — your study space'; }, [year]);
   const onInfo = (title: string, text: string) => setInfo({ title, text });
@@ -34,12 +46,13 @@ export function App({ client: injectedClient }: { client?: ContentClient }) {
     if (href?.startsWith('#/') && href === location.hash && (!anchor?.target || anchor.target === '_self')) { event.preventDefault(); setRoute(parseRoute(href)); }
   }}><Wallpaper />
     <a class="skip-link" href="#main-heading" onClick={event => { event.preventDefault(); (document.querySelector<HTMLElement>('.window.focused h2') ?? document.getElementById('main-heading'))?.focus(); }}>Skip to main content</a>
-    <header class="app-header"><Brand caption={year ? yearTitle(year) : 'your study desktop'} /><div class="header-actions">
+    <header class="app-header"><Brand caption={year ? yearTitle(year) : 'your study desktop'} /><ProgressNotice sessions={studySessions} /><div class="header-actions">
       <button aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name="moon" />Dark mode</button>
       {year && <a class="button quiet" href="#/">Switch year</a>}
       <button onClick={() => onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.')}><Icon name="user" />{year ? 'Guest' : 'Optional sign in'}</button>
     </div></header>
     {route.type === 'invalid' ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Let's find your place</h1><p role="alert">{route.message}</p><a class="button" href="#/">Choose a year</a></section>
+      : year && !loaded ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Your saved study space</h1><p>Opening browser progress. Use Retry if storage is unavailable.</p></section>
       : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} sessions={sessions} studySessions={studySessions} />
       : <><YearChooser lastYear={lastYear} pending={route.type === 'content'} onChoose={year => { location.hash = route.type === 'content' ? contentUrl(year, route.kind, route.id) : yearHome(year); }} /><footer class="entry-footer"><span>One workspace. A little more focus.</span><span>Guest workspace · sample content</span></footer></>}
     {info && <InfoDialog title={info.title} text={info.text} onClose={() => setInfo(null)} />}

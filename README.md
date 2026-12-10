@@ -2,7 +2,7 @@
 
 A Windows 11 inspired study desktop for first- to third-year students: reviewers, curated assessments and generated practice exams, with light/dark appearance and optional account sync planned.
 
-The foundation, desktop/library, reviewer and fixed assessments are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Generated practice exams remain file overviews until step 6. Real subjects remain TBA. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
+The foundation, desktop/library, reviewer, fixed assessments and durable guest progress are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Generated practice exams remain file overviews until step 6. Real subjects remain TBA. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
 
 Use Node 24.14.1 from `.nvmrc`, then:
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked. Choose a year → sample subject → Reviewers → A small study routine. Use section navigation, Mark as read, and Open self-checks to try all four question types. Reveal shows the answer/explanation and locks that check until Reset. Read marks, section position and self-checks are temporary for the current visit, including close/reopen; reloads clear them. Dark mode and window controls remain available. Open `mockup/index.html` directly for the original visual reference.
+Open the local URL Vite prints. On Windows PowerShell, use `npm.cmd` if `npm.ps1` is blocked. Choose a year → sample subject → Reviewers → A small study routine. Use section navigation, Mark as read, and Open self-checks to try all four question types. Reveal shows the answer/explanation and locks that check until Reset. Read marks and reading position save on this browser; self-check answers remain temporary for the current visit. Clearing a read mark requires confirmation. Dark mode and window controls remain available. Open `mockup/index.html` directly for the original visual reference.
 
 ```sh
 npm run check
@@ -19,10 +19,12 @@ npm run build
 npm run preview
 ```
 
-To try an assessment: choose a year → sample subject → Assessments → Study routine assessment. Choose optional exam mode, acknowledge visit-only progress, then Start. Next in exam mode requires confirmation and permanently locks the previous answer. Submit confirms unanswered/incomplete questions and reveals scores, answers, explanations and sources. Continue studying reopens the active session, including after closing its window or switching years. Only one assessment can be active at once.
+To try an assessment: choose a year → sample subject → Assessments → Study routine assessment. Choose optional exam mode, then Start. Next in exam mode requires confirmation and permanently locks the previous answer. Submit confirms unanswered/incomplete questions and reveals scores, answers, explanations and sources. Continue studying reopens the active session, including after closing its window or switching years. Only one assessment can be active at once.
 
-Assessment state and results are also visit-only: reload/browser close clears them. Setup requires acknowledgement before starting; no save success is claimed. Download session snapshot exports a JSON copy for your records, with no import/resume support yet. Durable storage and reload recovery are step 5. Retakes start fresh; the visit store retains the latest session for up to 20 definitions, including the active session.
+Answers, order, flags, committed answers, elapsed time and results save in IndexedDB on this browser. Wait for Saved before leaving; free text saves after at most 250 ms of inactivity, with a flush on blur. Continue studying lists the active session and submitted/abandoned history. Saved links open the original snapshot even when the definition changes or disappears. Retakes keep previous results.
 
-`check` includes strict TypeScript, authored JSON validation, documentation checks, loader/route/window tests, engine tests and reader/assessment/desktop DOM interactions. `build` validates content before generating `dist/`. Browser visual, native dialog, screen-reader and layout acceptance remain pending; DOM checks are not a browser audit. Generated content/validators and dependencies are ignored by Git; publish a complete production build, not individual source JSON files.
+Open progress saving in the header to export recovery JSON. Continue studying accepts recovery imports, including older visit exports. Conflicting copies never overwrite newer saves. Storage failures offer Retry or explicitly acknowledged temporary use; export before leaving temporary mode. Damaged/unsupported records are isolated with export and per-record reset. Browser data can be cleared or evicted, and a pending write may not finish if the browser is forcibly closed. Optional account sync and full offline content caching remain future work.
+
+`check` includes strict TypeScript, authored JSON validation, documentation checks, loader/route/window tests, engine/IndexedDB transaction tests and reader/assessment/recovery/desktop DOM interactions. `build` validates content before generating `dist/`. Browser visual, native dialog, screen-reader and layout acceptance remain pending; DOM checks are not a browser audit. Generated content/validators and dependencies are ignored by Git; publish a complete production build, not individual source JSON files.
 
 Authoring format: [DATA_FORMAT](docs/DATA_FORMAT.md). Setup and contribution workflow: [CONTRIBUTING](CONTRIBUTING.md). Keep each commit focused on one feature or coherent fix, with its related docs and checks.

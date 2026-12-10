@@ -4,6 +4,7 @@ import './styles/app.css';
 import './styles/desktop.css';
 import './styles/reviewer.css';
 import './styles/study.css';
+import './styles/progress.css';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('CramOS application root is missing.');

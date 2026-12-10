@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/attempt.schema.json",
+  "type": "object",
+  "properties": {
+    "storageVersion": {
+      "const": 1
+    },
+    "ownerKey": {
+      "type": "string",
+      "pattern": "^(guest:local|account:[a-zA-Z0-9_-]+)$"
+    },
+    "recordRevision": {
+      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+    },
+    "updatedAt": {
+      "type": "number"
+    },
+    "contentFormatVersion": {
+      "const": "1.0.0"
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "definitionId": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "definitionRevision": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subjectId": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+        },
+        "year": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "engineVersion": {
+          "const": "1"
+        },
+        "selectionVersion": {
+          "const": "fnv1a-mulberry32-fisher-yates-v1"
+        },
+        "seed": {
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/settings"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "$ref": "https://cramos.invalid/schemas/v1/question-bank.schema.json#/properties/questions/items"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/source"
+                }
+              },
+              "bankId": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+              },
+              "bankRevision": {
+                "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+              }
+            },
+            "required": [
+              "question",
+              "sources",
+              "bankId",
+              "bankRevision"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "responses": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "single-choice"
+                  },
+                  "choiceId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "choiceId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "multi-choice"
+                  },
+                  "choiceIds": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "type",
+                  "choiceIds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "fill-blanks"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "dropdown"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "currentIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "committedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "active",
+            "submitted",
+            "abandoned"
+          ]
+        },
+        "startedAt": {
+          "type": "number"
+        },
+        "endedAt": {
+          "type": "number"
+        },
+        "clock": {
+          "type": "object",
+          "properties": {
+            "last": {
+              "type": "object",
+              "properties": {
+                "wall": {
+                  "type": "number"
+                },
+                "monotonic": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "wall",
+                "monotonic"
+              ],
+              "additionalProperties": false
+            },
+            "elapsed": {
+              "type": "number",
+              "minimum": 0
+            },
+            "uncertain": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "last",
+            "elapsed",
+            "uncertain"
+          ],
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "earned": {
+              "type": "number",
+              "minimum": 0
+            },
+            "total": {
+              "type": "number",
+              "minimum": 0
+            },
+            "percent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "correct": {
+                    "type": "boolean"
+                  },
+                  "earned": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "complete",
+                  "correct",
+                  "earned",
+                  "total"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "earned",
+            "total",
+            "percent",
+            "passed",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "definitionId",
+        "definitionRevision",
+        "title",
+        "subjectId",
+        "year",
+        "engineVersion",
+        "selectionVersion",
+        "seed",
+        "settings",
+        "questions",
+        "responses",
+        "flags",
+        "currentIndex",
+        "committedCount",
+        "status",
+        "startedAt",
+        "clock"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "storageVersion",
+    "ownerKey",
+    "recordRevision",
+    "updatedAt",
+    "contentFormatVersion",
+    "attempt"
+  ],
+  "additionalProperties": false
+}

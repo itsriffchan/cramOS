@@ -15,7 +15,7 @@ export function Results({ attempt, client, onRetake }: { attempt: Attempt; clien
   return <section class="study-results" aria-label="Assessment results"><h3 ref={heading} tabIndex={-1}>Assessment complete</h3>
     <p role="status" class="score-summary">{result.earned} / {result.total} points · {result.percent.toFixed(1)}% · {result.passed ? 'Passed' : 'Below passing threshold'}</p>
     <p>Passing threshold: {attempt.settings.scoring.passingPercent}%. Elapsed time: {elapsedText(attempt.clock.elapsed)}.{attempt.clock.uncertain && ' Timing uncertain due to a device clock change or disagreement.'}</p>
-    <p class="memory-notice">Visit-only result · reload clears it. Retakes create a new session.</p><button onClick={onRetake}>Retake assessment</button>
+    <p class="memory-notice">This result keeps its original questions and scoring. Retakes create a separate session. Check progress saving before leaving.</p><button onClick={onRetake}>Retake assessment</button>
     <label class="review-filter">Review questions <select value={filter} onChange={event => setFilter(event.currentTarget.value)}><option value="all">All questions</option><option value="missed">Missed questions</option><option value="flagged">Flagged questions</option></select></label>
     {!visible.length && <p>No questions match this review filter.</p>}
     {visible.map(({ question, sources }) => { const score = result.items.find(item => item.id === question.id)!; return <article class="result-question" key={question.id}>

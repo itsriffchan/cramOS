@@ -8,7 +8,7 @@ Implement in the order below; finish and check each step before starting the nex
 
 ## 1. Application and authored-content foundation
 
-Status: complete locally, 11 December 2026. Foundation verification is recorded below; current implementation work is recorded in step 4.
+Status: complete locally, 11 December 2026. Foundation verification is recorded below; current implementation work is recorded in step 5.
 
 - Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
 - Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
@@ -51,7 +51,7 @@ Verified: `npm run check` (55 passing tests plus planning/content validation and
 
 ## 4. Shared study engine and assessment flow
 
-Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader/native modal acceptance remains pending because the browser connection is unavailable. Step 5 is the next implementation feature.
+Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader/native modal acceptance remains pending because the browser connection is unavailable. The durable extension is recorded in step 5.
 
 Implement pure scoring, completeness, deterministic selection/order, elapsed timing and guarded state transitions. Support single choice, multiple choice, fill blanks and dropdowns. Build fixed assessments, setup summaries, free navigation, flags, forward-only confirmations, unanswered submission and results/missed review. Keep answers/explanations hidden until submission. Add meaningful scoring, shuffle, clock-anomaly and transition tests. Covers CR-004–008.
 
@@ -65,9 +65,17 @@ Verified: `npm run check` (72 passing tests plus strict typecheck, planning chec
 
 ## 5. Guest persistence and first complete study slice
 
+Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. Step 6 (generated practice exams) is next.
+
 Finalize `AttemptV1` and `schemas/attempt.schema.json`. Add IndexedDB repositories/migrations, immutable snapshots, autosave, one-active-attempt rules, reviewer read position and storage failure/recovery/export UI. Preserve sequence, choice order, flags, locked prefix and elapsed time across reload/Back/close. Verify corruption/quota failure, submit atomicity and content revision changes. Covers CR-009 and completes the guest slice from requirements.
 
 Done when: chooser → subject → reviewer/assessment → saved resume → submitted result works across reload without changing grades or navigation rules.
+
+Delivered: executable AttemptV1 schema and semantic guards, owner-scoped IndexedDB version-1 initialization, transaction-completion save states, debounced draft autosave, guarded critical saves, revision conflict rejection, one active attempt per owner, immutable history/snapshots, durable reading position/read marks and confirmed read reset. Owned saved routes reopen snapshots independently of current definitions. Reload restores question/choice order, responses, flags, locked prefix and elapsed time; lifecycle checkpoints preserve timing uncertainty.
+
+Recovery includes Retry, explicitly acknowledged temporary use, JSON export/import, legacy visit-export migration, corrupt/future record quarantine and per-record reset. Failed moves retain the original; conflicting imports never overwrite another copy. Retakes preserve earlier results. Forced browser termination before Saved can lose pending writes; cloud sync and offline content caching remain later scope. Current history hydration is not a large-history memory optimization.
+
+Verified: `npm run check` (90 tests, strict TypeScript, authored content and planning checks), `npm run build`, and local dev/production HTTP smoke checks including `/cramos/`. After the final recovery guards, all 18 persistence/recovery tests passed again. Coverage includes actual simulated IndexedDB quota aborts, critical-write atomicity, reload ordering/locks/elapsed, clock checkpoints, stale-tab CAS and active conflicts, owner isolation, corrupt/future records, failed quarantine migration, legacy import, file-picker recovery, atomic restore rollback, retained recovery archives, separate retake history, removed-content resume, and durable read/scroll state. Production entry JavaScript is 73.10 kB / 25.44 kB gzip; CSS is 25.67 kB / 6.36 kB gzip; the on-demand attempt validator is 139.29 kB / 10.63 kB gzip. The test-only fake-indexeddb dependency is excluded from built assets; no runtime dependency was added. These are bundle sizes and simulated IndexedDB/DOM checks, not real-device performance or browser conformance results. No commit/push/deployment was performed.
 
 ## 6. Generated practice exams
 

@@ -35,7 +35,7 @@ export function validateManifestRelations(manifest: ContentManifest): boolean {
   return manifest.subjects.every(subject => manifest.resources.some(resource => resource.kind === 'subject' && resource.id === subject.id));
 }
 
-async function parse(text: string): Promise<unknown> {
+export async function parseJson(text: string): Promise<unknown> {
   const { parseTree } = await import('jsonc-parser');
   const errors: import('jsonc-parser').ParseError[] = [];
   const tree = parseTree(text, errors, { disallowComments: true, allowTrailingComma: false, allowEmptyContent: false });
@@ -64,7 +64,7 @@ export function createContentClient(baseUrl: string, fetcher: typeof fetch = fet
     if (location.origin !== base.origin || !location.pathname.startsWith(base.pathname)) throw new Error('This file is outside the study library.');
     const response = await fetcher(location, { signal, credentials: 'same-origin' });
     if (!response.ok) throw new Error(`The study library is unavailable (${response.status}). Please try again.`);
-    const value = await parse(await response.text());
+    const value = await parseJson(await response.text());
     signal.throwIfAborted();
     if (!validator(value)) throw new Error('This file uses an invalid or unsupported content format. Please reload the library.');
     return value;

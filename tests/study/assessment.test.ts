@@ -28,7 +28,6 @@ async function mount(data?: Awaited<ReturnType<typeof fixture>>, fetcher?: typeo
 async function start(examMode = false) {
   const user = actions();
   if (examMode) await user.click(screen.getByRole('checkbox', { name: /Exam mode/ }));
-  await user.click(screen.getByRole('checkbox', { name: /I understand/ }));
   await user.click(screen.getByRole('button', { name: 'Start assessment' }));
   await screen.findByRole('group', { name: /What follows reading/ }); return user;
 }
@@ -38,11 +37,10 @@ async function submit(user: ReturnType<typeof actions>) {
   await screen.findByRole('heading', { name: 'Assessment complete' });
 }
 
-test('setup requires a visit-only acknowledgement and loads no question bank before Start', async () => {
-  const data = await mount(); const user = actions();
-  assert((screen.getByRole('button', { name: 'Start assessment' }) as HTMLButtonElement).disabled);
-  assert(screen.getByText('Progress is not being saved yet.')); assert(!data.requested.some(url => url.includes('sample-bank.')));
-  await user.click(screen.getByRole('button', { name: 'Start assessment' })); assert(!data.requested.some(url => url.includes('sample-bank.')));
+test('setup enables browser saving and loads no question bank before Start', async () => {
+  const data = await mount();
+  assert(!(screen.getByRole('button', { name: 'Start assessment' }) as HTMLButtonElement).disabled);
+  assert(screen.getByText(/Answers save on this browser/)); assert(!data.requested.some(url => url.includes('sample-bank.')));
   await start(); assert.equal(data.requested.filter(url => url.includes('sample-bank.')).length, 1);
   assert.equal(screen.queryByRole('heading', { name: 'Explanation' }), null);
   assert.equal(screen.queryByText('The sample routine asks you to recall the main idea after closing the section.'), null);
@@ -52,14 +50,14 @@ test('four controls, free navigation, flags and post-submit review produce an ex
   await mount(); const user = await start();
   await user.click(screen.getByRole('radio', { name: 'Recall its main idea' }));
   await user.click(screen.getByRole('button', { name: 'Next' }));
-  await user.click(screen.getByRole('checkbox', { name: 'Notebook' })); await user.click(screen.getByRole('checkbox', { name: 'Calendar' }));
+  await user.click(await screen.findByRole('checkbox', { name: 'Notebook' })); await user.click(screen.getByRole('checkbox', { name: 'Calendar' }));
   await user.click(screen.getByRole('button', { name: 'Flag for review' }));
   await user.click(screen.getByRole('button', { name: 'Next' }));
-  await user.type(screen.getByRole('textbox', { name: 'Return visit day' }), ' tuesday ');
+  await user.type(await screen.findByRole('textbox', { name: 'Return visit day' }), ' tuesday ');
   await user.click(screen.getByRole('button', { name: 'Next' }));
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Step after reading' }), 'finish-step');
+  await user.selectOptions(await screen.findByRole('combobox', { name: 'Step after reading' }), 'finish-step');
   await user.click(screen.getByRole('button', { name: /^Question 2,/ }));
-  assert((screen.getByRole('checkbox', { name: 'Notebook' }) as HTMLInputElement).checked);
+  assert(((await screen.findByRole('checkbox', { name: 'Notebook' })) as HTMLInputElement).checked);
   assert.equal(screen.getByRole('button', { name: 'Unflag question' }).getAttribute('aria-pressed'), 'true');
   await submit(user);
   assert(within(screen.getByRole('region', { name: 'Assessment results' })).getByRole('status').textContent?.includes('3 / 4 points · 75.0% · Passed'));
@@ -89,11 +87,11 @@ test('forward-only cancel preserves editability; confirmed Next, close, Back and
   await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' }));
   route('#/year/2/continue');
   await user.click(await screen.findByRole('link', { name: 'Resume active assessment' }));
-  await screen.findByRole('heading', { name: 'Question 2' }); assert.equal(location.hash, '#/year/1/assessment/sample-assessment');
+  await screen.findByRole('heading', { name: 'Question 2' }); assert.match(location.hash, /^#\/year\/1\/(assessment|attempt)\//);
   await user.click(screen.getByRole('link', { name: 'Back to folder' }));
   await waitFor(() => assert(location.hash.endsWith('/assessments')));
   dom.window.history.back();
-  await waitFor(() => assert.equal(location.hash, '#/year/1/assessment/sample-assessment'));
+  await waitFor(() => assert.match(location.hash, /^#\/year\/1\/(assessment|attempt)\//));
   assert(screen.getByRole('heading', { name: 'Question 2' }));
   route('#/year/1'); route('#/year/1/assessment/sample-assessment');
   await screen.findByRole('heading', { name: 'Question 2' });
@@ -113,7 +111,7 @@ test('unanswered forward commits and early submission require explicit confirmat
   await submit(user); assert(within(screen.getByRole('region', { name: 'Assessment results' })).getByRole('status').textContent?.includes('0 / 4 points · 0.0%'));
 });
 
-test('reopening uses the session snapshot without network access; a new App visit starts clean', async () => {
+test('reopening uses the snapshot without network access; a new App restores saved answers', async () => {
   const data = await fixture(); let offline = false;
   const fetcher: typeof fetch = (input, options) => offline ? Promise.resolve(new Response('offline', { status: 503 })) : data.fetcher(input, options);
   const view = await mount(data, fetcher); const user = await start();
@@ -123,8 +121,9 @@ test('reopening uses the session snapshot without network access; a new App visi
   await user.click(screen.getByRole('button', { name: 'Show Study routine assessment' }));
   assert((await screen.findByRole('radio', { name: 'Recall its main idea' }) as HTMLInputElement).checked);
   assert.deepEqual(screen.getAllByRole('radio').map(element => element.textContent || (element as HTMLInputElement).value), order);
-  view.unmount(); offline = false; await mount(data);
-  assert((screen.getByRole('button', { name: 'Start assessment' }) as HTMLButtonElement).disabled);
+  view.unmount(); offline = false;
+  render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher) }));
+  assert((await screen.findByRole('radio', { name: 'Recall its main idea' }) as HTMLInputElement).checked);
 });
 
 test('one active assessment must be resumed or explicitly abandoned before another starts', async () => {
@@ -145,7 +144,7 @@ test('bank request failure blocks start and offers retry; submitted retakes star
   const data = await fixture(); let fail = true;
   const fetcher: typeof fetch = (input, options) => fail && String(input).includes('sample-bank.') ? Promise.resolve(new Response('offline', { status: 503 })) : data.fetcher(input, options);
   await mount(data, fetcher); const user = actions();
-  await user.click(screen.getByRole('checkbox', { name: /I understand/ })); await user.click(screen.getByRole('button', { name: 'Start assessment' }));
+  await user.click(screen.getByRole('button', { name: 'Start assessment' }));
   assert(await screen.findByRole('alert')); assert.equal(screen.queryByRole('region', { name: 'Active assessment' }), null);
   fail = false; await user.click(screen.getByRole('button', { name: 'Reload assessment' })); await screen.findByRole('button', { name: 'Start assessment' });
   await user.click(screen.getByRole('button', { name: 'Start assessment' })); await screen.findByRole('radio', { name: 'Recall its main idea' });
@@ -158,7 +157,7 @@ test('closing during bank loading aborts startup and cannot create a late active
   const data = await fixture(); let release: (() => void) | undefined; let requested = false;
   const fetcher: typeof fetch = async (input, options) => { if (String(input).includes('sample-bank.')) { requested = true; await new Promise<void>(resolve => { release = resolve; }); } return data.fetcher(input, options); };
   await mount(data, fetcher); const user = actions();
-  await user.click(screen.getByRole('checkbox', { name: /I understand/ })); await user.click(screen.getByRole('button', { name: 'Start assessment' }));
+  await user.click(screen.getByRole('button', { name: 'Start assessment' }));
   await waitFor(() => assert(requested)); await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' })); release!();
   route('#/year/1/continue'); assert(await screen.findByRole('heading', { name: 'No active assessment' }));
   route('#/year/1/assessment/sample-assessment'); await screen.findByRole('button', { name: 'Start assessment' });
@@ -178,8 +177,8 @@ test('closing the study window clears its timer interval; download captures the 
     await user.click(screen.getByRole('radio', { name: 'Recall its main idea' }));
     await user.click(screen.getByRole('button', { name: 'Commit and next' })); await user.click(screen.getByRole('button', { name: 'Lock and continue' }));
     await user.click(screen.getByRole('button', { name: 'Download session snapshot' }));
-    const exported = JSON.parse(await blob!.text()) as { format: string; attempt: { committedCount: number; responses: object; questions: unknown[] } };
-    assert(clicked); assert(download.startsWith('cramos-visit-')); assert.equal(exported.format, 'cramos-visit-export'); assert.equal(exported.attempt.committedCount, 1); assert.equal(exported.attempt.questions.length, 4); assert.equal(Object.keys(exported.attempt.responses).length, 1);
+    const exported = JSON.parse(await blob!.text()) as { format: string; attempts: { attempt: { committedCount: number; responses: object; questions: unknown[] } }[] };
+    assert(clicked); assert(download.startsWith('cramos-recovery-')); assert.equal(exported.format, 'cramos-recovery'); assert.equal(exported.attempts[0]!.attempt.committedCount, 1); assert.equal(exported.attempts[0]!.attempt.questions.length, 4); assert.equal(Object.keys(exported.attempts[0]!.attempt.responses).length, 1);
     assert.equal(tracked.size, 1);
     await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' })); assert.equal(tracked.size, 0);
   } finally { set.mock.restore(); clear.mock.restore(); create.mock.restore(); revoke.mock.restore(); click.mock.restore(); }
