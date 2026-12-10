@@ -1,6 +1,6 @@
 # CramOS requirements
 
-Status: product specification, 11 December 2026. The app and authored-content foundation are initialized; the complete study application is not implemented. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
+Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer and visit-only fixed assessments are implemented locally. Durable guest saving, generated practice and accounts remain planned; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
 
 ## Decisions and open items
 

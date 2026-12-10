@@ -79,6 +79,6 @@ export interface ContentIssue { file: string; pointer: string; code: string; mes
 export interface ContentManifest {
   formatVersion: '1.0.0';
   subjects: Subject[];
-  resources: {id: Id; kind: ContentDocument['kind']; title: string; revision: number; subjectId: Id; tags: string[]; url: string; selfCheckBankIds?: Id[]}[];
+  resources: {id: Id; kind: ContentDocument['kind']; title: string; revision: number; subjectId: Id; tags: string[]; url: string; selfCheckBankIds?: Id[]; questionBankIds?: Id[]}[];
 }
 export type ContentResource = ContentManifest['resources'][number];

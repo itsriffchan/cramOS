@@ -30,6 +30,7 @@ export function validateManifestRelations(manifest: ContentManifest): boolean {
     if (resource.selfCheckBankIds) {
       if (resource.kind !== 'reviewer' || resource.selfCheckBankIds.some(id => !manifest.resources.some(bank => bank.id === id && bank.kind === 'question-bank' && bank.subjectId === resource.subjectId))) return false;
     }
+    if (resource.questionBankIds && (resource.kind !== 'assessment' || resource.questionBankIds.some(id => !manifest.resources.some(bank => bank.id === id && bank.kind === 'question-bank' && bank.subjectId === resource.subjectId)))) return false;
   }
   return manifest.subjects.every(subject => manifest.resources.some(resource => resource.kind === 'subject' && resource.id === subject.id));
 }

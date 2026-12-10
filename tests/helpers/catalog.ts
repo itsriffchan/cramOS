@@ -16,7 +16,7 @@ export async function fixture() {
     const url = `content/${doc.id}.${hash}.json`;
     responses.set(url, text);
     if (doc.kind === 'subject') manifest.subjects.push(doc);
-    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url, ...(doc.kind === 'reviewer' ? { selfCheckBankIds: [...new Set(doc.sections.flatMap(section => section.selfCheckQuestionIds ?? []).map(id => banks.get(id)!))] } : {}) });
+    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url, ...(doc.kind === 'reviewer' ? { selfCheckBankIds: [...new Set(doc.sections.flatMap(section => section.selfCheckQuestionIds ?? []).map(id => banks.get(id)!))] } : {}), ...(doc.kind === 'assessment' ? { questionBankIds: [...new Set(doc.selection.questionIds.map(id => banks.get(id)!))] } : {}) });
   }
   responses.set('content/manifest.json', JSON.stringify(manifest));
   const requested: string[] = [];

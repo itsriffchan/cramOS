@@ -18,7 +18,8 @@ export async function buildContent(root = projectRoot) {
     await writeFile(path.join(destination, filename), json);
     if (doc.kind === 'subject') manifest.subjects.push(doc);
     const selfCheckBanks = doc.kind === 'reviewer' ? { selfCheckBankIds: [...new Set(doc.sections.flatMap(section => section.selfCheckQuestionIds ?? []).map(id => questionBanks.get(id)!))] } : {};
-    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url: `content/${filename}`, ...selfCheckBanks });
+    const assessmentBanks = doc.kind === 'assessment' ? { questionBankIds: [...new Set(doc.selection.questionIds.map(id => questionBanks.get(id)!))] } : {};
+    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url: `content/${filename}`, ...selfCheckBanks, ...assessmentBanks });
   }
   for (const media of result.mediaPaths) {
     const target = path.join(root, 'public', media.slice(1));

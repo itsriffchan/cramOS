@@ -22,6 +22,7 @@ test('build writes deterministic hashed content, key-free metadata and valid res
   const metadata = JSON.stringify(first);
   assert(!metadata.includes('correctChoiceId'));
   assert(!metadata.includes('acceptedAnswers'));
+  assert.deepEqual(first.resources.find(resource => resource.kind === 'assessment')!.questionBankIds, ['sample-bank']);
   for (const resource of first.resources) {
     const bytes = await readFile(path.join(root, 'public', resource.url));
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);

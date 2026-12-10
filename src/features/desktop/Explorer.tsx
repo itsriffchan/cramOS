@@ -5,10 +5,12 @@ import { Icon } from '../../ui/Icon';
 import { collectionInfo, libraryItems } from './library';
 import { yearTitle } from './YearChooser';
 import { preference, validSort, type Sort } from './preferences';
+import { ContinueSession } from '../study/ContinueSession';
+import type { StudySessions } from '../study/session';
 
-export function Explorer({ manifest, year, subjectId, collection, view, recent }: {
+export function Explorer({ manifest, year, subjectId, collection, view, recent, studySessions }: {
   manifest: ContentManifest; year: YearLevel; subjectId: string | null; collection: Collection | null;
-  view: 'library' | 'guide' | 'continue'; recent: Record<string, number>;
+  view: 'library' | 'guide' | 'continue'; recent: Record<string, number>; studySessions: StudySessions;
 }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>(() => validSort(preference.read('cramos-sort')));
@@ -25,8 +27,8 @@ export function Explorer({ manifest, year, subjectId, collection, view, recent }
   </nav>{view === 'library' && <label class="search-box"><Icon name="search" /><span class="sr-only">Search this year</span><input type="search" value={query} onInput={event => setQuery(event.currentTarget.value)} placeholder="Search this year" /></label>}</div>
     <div class="explorer-body"><nav class="sidebar" aria-label="Explorer navigation"><p class="eyebrow">Your workspace</p><a class={view === 'library' ? 'active' : ''} href={yearHome(year)}><Icon name="folder" />Subjects</a><a class={view === 'continue' ? 'active' : ''} href={`${yearHome(year)}/continue`}><Icon name="clock" />Continue studying</a><a class={view === 'guide' ? 'active' : ''} href={`${yearHome(year)}/guide`}><Icon name="book" />Study guide</a><p class="sidebar-note">A calmer kind of study.<br />One folder at a time.</p></nav>
       <div class="files"><div class="files-heading"><div><p class="eyebrow">Make room for learning</p><h3>{title}</h3><p class="muted">{view === 'library' ? 'Everything in its own little place.' : 'A little understanding, at your pace.'}</p></div>{view === 'library' && <label><span class="sr-only">Sort items</span><select value={sort} onChange={event => { const value = validSort(event.currentTarget.value); setSort(value); preference.write('cramos-sort', value); }}><option value="title-asc">Name: A to Z</option><option value="title-desc">Name: Z to A</option><option value="type">Content type</option><option value="recent">Recently opened</option></select></label>}</div>
-      {view === 'guide' ? <div class="guide-cards">{Object.values(collectionInfo).map(info => <article><Icon name={info.icon} /><h4>{info.title}</h4><p>{info.description}.</p></article>)}<p class="muted">Practice uses approved questions from a bank. Optional exam mode will make answering forward only; time will run upward.</p></div>
-        : view === 'continue' ? <div class="empty-state"><Icon name="clock" /><h4>No saved sessions yet</h4><p>Your resumable sessions will appear here when study sessions are available.</p><a class="button" href={yearHome(year)}>Browse subjects</a></div>
+      {view === 'guide' ? <div class="guide-cards">{Object.values(collectionInfo).map(info => <article><Icon name={info.icon} /><h4>{info.title}</h4><p>{info.description}.</p></article>)}<p class="muted">Assessments are ready to try. Optional exam mode locks answers as you continue; the timer runs upward. Sessions last for this visit only. Generated practice exams are coming later.</p></div>
+        : view === 'continue' ? <ContinueSession sessions={studySessions} year={year} />
         : <><p class="sr-only" role="status">{items.length} {query ? 'matching' : ''} items</p>{query && <button class="clear-search" onClick={() => setQuery('')}>Clear search</button>}
           {items.length ? <div class={query || collection ? 'file-list' : 'folder-grid'}>{items.map(item => <a class={query || collection ? 'file-row' : 'folder-card'} href={item.href} key={item.id}><Icon name={item.icon} /><span><strong>{item.title}</strong>{' '}<small>{item.detail}</small></span>{(query || collection) && <Icon name="chevron" />}</a>)}</div>
             : <div class="empty-state"><Icon name="folder" /><h4>{query ? 'No matching files' : 'A little space for what comes next'}</h4><p>{query ? 'Try a different title or tag, or clear the search.' : 'Content for this folder is still to come.'}</p>{query ? <button onClick={() => setQuery('')}>Clear search</button> : <a class="button" href="#/">Switch year</a>}</div>}

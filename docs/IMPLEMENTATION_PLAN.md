@@ -8,7 +8,7 @@ Implement in the order below; finish and check each step before starting the nex
 
 ## 1. Application and authored-content foundation
 
-Status: complete locally, 11 December 2026. Foundation verification is recorded below; current work is step 3.
+Status: complete locally, 11 December 2026. Foundation verification is recorded below; current implementation work is recorded in step 4.
 
 - Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
 - Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
@@ -39,7 +39,7 @@ Verified: `npm run check` (strict typecheck, content/planning checks and 38 test
 
 ## 3. Reviewer experience
 
-Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader acceptance remains pending because the browser connection is unavailable. Step 4 is the next implementation feature.
+Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader acceptance remains pending because the browser connection is unavailable. The assessment extension is recorded in step 4.
 
 Implement sanitized restricted Markdown, ordered sections, summaries/examples, structured accessible media, section navigation and self-checks. Reuse question renderers when available without writing graded attempts. Add explicit read completion through the persistence port introduced in step 5; until then do not claim durable read progress. Verify safe links, heading hierarchy, source attribution and reveal/reset behavior. Covers CR-003 and part of CR-012.
 
@@ -51,9 +51,17 @@ Verified: `npm run check` (55 passing tests plus planning/content validation and
 
 ## 4. Shared study engine and assessment flow
 
+Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader/native modal acceptance remains pending because the browser connection is unavailable. Step 5 is the next implementation feature.
+
 Implement pure scoring, completeness, deterministic selection/order, elapsed timing and guarded state transitions. Support single choice, multiple choice, fill blanks and dropdowns. Build fixed assessments, setup summaries, free navigation, flags, forward-only confirmations, unanswered submission and results/missed review. Keep answers/explanations hidden until submission. Add meaningful scoring, shuffle, clock-anomaly and transition tests. Covers CR-004–008.
 
 Done when: the sample assessment can be completed and reviewed with exact scoring for every type; committed responses cannot be edited through any UI/URL transition. No durable-resume claim until step 5.
+
+Delivered: full fixed-list resolution on explicit Start using a generated same-subject bank index; pure exact weighted scoring, deterministic order, timestamp-derived elapsed timing and frozen guarded transitions. Setup includes optional/required exam mode and explicit visit-only acknowledgement. The runner supports four native question types, free navigation, flags, confirmed forward commits and early submission with an incomplete count. Submitted results are immutable, with learner/correct answers, explanations, sources and all/missed/flagged filters. Retakes start a new session and seed. Invalid/missing questions block Start; request failures offer retry and close aborts pending startup.
+
+The App-owned visit store enforces one active session across years and retains the latest session for up to 20 definitions. Close/minimize/year navigation preserve the snapshot and locks, while canonical file URLs cannot rewind it. Continue studying resumes the active session. Elapsed includes time away, has no pause/countdown/expiration, flags clock anomalies and updates only the timer. Snapshot downloads are JSON records with no importer; reload clears the store. Durable transactions, migration, autosave/reload recovery and the final private schema remain step 5. Generated practice stays deferred to step 6.
+
+Verified: `npm run check` (72 passing tests plus strict typecheck, planning checks and five-document validation), `npm run build`, dev HTTP checks and production HTTP checks under `/cramos/`. The built entry's relative assets, all five content files, assessment bank index and all 11 JavaScript chunks resolved correctly. Engine/DOM coverage includes all four scores, weighted/unrounded thresholds, seeded order, frozen snapshots/results, missing/invalid content, free navigation and flags, forward-only cancel/commit, actual browser-history Back events in JSDOM, window/year resume, one-active-session/abandon, failed/aborted startup, retakes, timer cleanup and JSON snapshot download. Production entry JavaScript is 55.85 kB / 19.87 kB gzip; lazy study view is 12.78 kB / 4.62 kB gzip; shared lazy Markdown/fields chunk is 63.12 kB / 19.41 kB gzip; CSS is 24.68 kB / 6.16 kB gzip. The visit store/reducer is in the shell; views and Markdown remain lazy. These are bundle sizes, not device performance results. Native dialog tests use a minimal JSDOM shim, not browser modal conformance. No commit/push/deployment was performed for this step.
 
 ## 5. Guest persistence and first complete study slice
 
