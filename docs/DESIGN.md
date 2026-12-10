@@ -1,0 +1,130 @@
+# CramOS design
+
+Read alongside [requirements](REQUIREMENTS.md) and the [static mockup](../mockup/index.html). Direction: Windows 11 inspired, calm, cute and sleek. [ProzillaOS](https://os.prozilla.dev/) is the user's interaction reference; its UI could not be inspected with the available browser tooling. No copied assets, trade dress replica or performance comparison is claimed.
+
+## Visual concept
+
+An airy periwinkle desktop, original folded-ribbon wallpaper, rounded pale windows, restrained blue accents and friendly folder icons. Use a warm peach accent for the second year and mint for the third; year labels always accompany colors. The large wallpaper is CSS gradients and simple shapes, not video, canvas animation or a downloaded image. All palette choices below are proposed defaults.
+
+Opening screen: small CramOS wordmark above the centered prompt “Where are we studying today?”, with First Year, Second Year and Third Year as equal cards in one horizontal row. Each has an original abstract avatar and subtitle. Optional sign-in is secondary; the year cards themselves continue as guest. Year choices remain accessible to signed-in users and do not create separate accounts.
+
+Desktop: brand and year at upper left; Switch year and optional account action at upper right. A small column of shortcuts leads to Subjects, Continue studying and Study guide. Subject shortcuts can be pinned after real subjects are known. The default main explorer can sit centered; a subdued background message gives the desktop breathing space. Avoid decorative statistics or invented user history.
+
+## Screens and hierarchy
+
+```text
+ENTRY
+  CramOS                                           Optional sign in
+
+                    Your study space, ready.
+                  Choose your year to settle in.
+
+            [ 01 / First ] [ 02 / Second ] [ 03 / Third ]
+                 One workspace. A little more focus.
+
+DESKTOP
+  CramOS / First Year                             Switch year / Guest
+  [Subjects]    + Subjects ---------------------------------- [_][□][×]
+  [Continue]    | Home > First Year > Subjects | Search...             |
+  [Guide]       | Sidebar     | Sample subject [example]                |
+                | Subjects    |   Reviewers   Assessments   Practice    |
+                | Continue    |   Real subject names are TBA            |
+                +------------------------------------------------------+
+                    [Start] [Subjects] [active study]             clock
+
+STUDY
+  [subject breadcrumb] [mode label] [Elapsed 00:04:12] [window controls]
+  Title / question stem                 [question navigator]
+  [accessible response controls]        [Flag for review]
+  [Previous if allowed]                 [Next] [Submit]
+
+RESULTS
+  Session complete · points / percentage · elapsed · threshold
+  [All] [Missed] [Flagged] → per-item answer and explanation
+  [New attempt] [Back to subject]
+```
+
+The numeric navigator supports orientation; avoid a prominent “questions remaining” counter. Never show a time countdown. Setup uses plain wording for the authored assessment versus assembled practice exam distinction. Exam mode is a labeled checkbox with its irreversible navigation rule, not a hidden preference.
+
+Folder hierarchy: Year → Subjects → Subject → Reviewers / Assessments / Practice exams → file. Breadcrumbs are real links in the implementation, with current item marked `aria-current`. “Up” moves one content level, distinct from browser Back. Search is scoped to the selected year and matches titles/tags; include an accessible Clear action. Default sort is title ascending; offer title descending, content type, and most recently opened (local progress only). Empty results offer Clear filters; content TBA offers Switch year. Do not invent actual subject titles.
+
+## Window model
+
+- MVP has one explorer, one graded study window, and optionally one reviewer. Maximum three nonmodal windows; opening another reviewer reuses its window. No multi-monitor simulation or nested windows.
+- Single click or keyboard activation opens a shortcut. No double-click dependency. Restore existing instances instead of duplicating a running exam.
+- Window chrome exposes Minimize, Maximize/Restore and Close with accessible names and tooltips. Explorer and reviewer also expose Snap left/center/right for keyboard movement; pointer dragging is an optional enhancement. Keep controls in viewport and constrain windows above the taskbar.
+- Minimize removes the window content from focus order and exposes it in the taskbar. Maximize uses the available browser viewport, without requesting fullscreen permissions. Restore returns saved bounds. Only focused window gets stronger border/shadow; never use blur to make study text indistinct.
+- Closing a study window saves and leaves the attempt resumable; it is not Submit or Abandon. Show a confirmation only if a save failed. Switching year preserves the active attempt; Continue identifies its original year. A second attempt requires Resume or Abandon.
+- Focus window on activation; move focus to heading when opening, restore to launcher on close, and to taskbar on minimize. Modal confirmations alone trap focus. Background nonmodal windows remain switchable; minimized contents are inert.
+- Remember explorer view/sort and clamped window bounds per device; do not sync coordinates across devices. Chooser appears each new visit with last year highlighted. The mockup need only demonstrate open/close/minimize/maximize; it is not the final window manager.
+
+## Tokens and interaction
+
+| Token | Proposed value/rule |
+| --- | --- |
+| Font | `"Segoe UI Variable", "Segoe UI", system-ui, sans-serif`; no remote font fetch |
+| Body/reading | 16px / 1.6; reading column 65–75 characters; study heading 24px |
+| Small metadata | 13–14px / 1.5; never reduce answer text below body size |
+| Spacing | 4, 8, 12, 16, 24, 32, 48px scale |
+| Text / muted | `#20283f` / `#526078` on light surfaces |
+| Primary / primary text | `#3856b8` / `#ffffff` |
+| Surface | `#fbfcff`; chrome `#f0f3fb`; selected `#e7edff` |
+| Wallpaper | `#dde5fa`, lavender `#d9d4f5`, sky `#c5dff4`; decorative only |
+| Border | `#d8deec` decorative; meaningful input boundaries `#75829b` |
+| Success / error | `#196347` / `#a92e43`, always accompanied by icon/text |
+| Focus | 3px `#3156b7` plus 3px light offset; must be visible on every surface |
+| Radius | 8px controls, 12px windows, 20px entry cards |
+| Shadow | One low-opacity static shadow per window; no animated shadow |
+| Motion | 120–160ms opacity/transform only; no boot animation or perpetual motion |
+
+Check actual foreground/background combinations during implementation: 4.5:1 for ordinary text, 3:1 for large text and meaningful controls. Decorative borders may be lighter only when they do not identify a control. Hover lightly tints, active presses by 1px, selected adds outline and text, disabled remains legible and explains why. Use at least 44×44px activation areas, including window buttons. `prefers-reduced-motion` removes nonessential transitions. Avoid `backdrop-filter` on large overlapping regions; an opaque surface should already look complete.
+
+## Appearance modes
+
+Optional dark mode is part of the current design. Preserve the existing light appearance as the default; offer a labeled **Dark mode** toggle in both the year chooser header and desktop header. Its accessible name stays constant and `aria-pressed` communicates whether dark mode is enabled. Tab and Enter/Space operate it through native button behavior, without a global shortcut. Both toggle instances always reflect the same state.
+
+Dark uses deep navy surfaces with lavender-blue accents, retaining the original shapes, spacing and year illustrations. Apply it to wallpaper, year cards, desktop shortcuts, explorer/sidebar, menus, window chrome, reviewer, all four question controls, results, dialogs and focus states. Use semantic theme tokens and scoped CSS; never invert the page with a filter. Keep native fields and browser-rendered selects consistent through `color-scheme`.
+
+| Dark token | Value |
+| --- | --- |
+| Wallpaper base | `#121829`, with restrained violet/blue gradients |
+| Reading/window surface | `#1a2235` |
+| Raised control/chrome | `#202a40` |
+| Text / muted text | `#e8ecf7` / `#b5bed4` |
+| Primary | `#adc1ff` with `#151d32` text |
+| Decorative / meaningful control border | `#38435c` / `#74839f` |
+| Focus | `#b3c7ff` |
+
+Remember only `light` or `dark` in device preference key `cramos-theme`, separate from attempts and account sync. Restore a valid saved dark choice before the first paint where scripting permits; missing, invalid or inaccessible storage falls back to light. If saving fails, the theme still works for the current visit. This is the one persistent setting in the mockup; study progress remains unsaved. No automatic system-theme switching is required for this enhancement. Switching appearance must preserve focus, current answers, elapsed timing, window position and navigation state. Do not animate the entire palette.
+
+Check readable text, input boundaries, selection, hover and focus in both themes, including after opening a new preview or dialog. Contrast targets remain the same; browser visual and keyboard checks are still required before claiming accessibility conformance.
+
+## Icons, content and accessibility
+
+Folders mean navigable collections; paper with lines means reviewer; checklist means assessment; spark/grid means generated practice; bookmark/flag means review marker; play/clock means resumable attempt. Every icon has a text label or accessible name. Subject icons share the folder silhouette and differ only in accent/optional initials; never imply subject taxonomy through color alone.
+
+Use native radio/checkbox/select controls and distinct blank labels. Explanations appear in a readable feedback panel after the permitted reveal event, never as hover-only tooltips. Error states include the failed action, current save status and Retry. Loading indicators use a status message and preserve layout; no fake progress bars. Results list both the learner response and correct response in words, plus source/explanation, with missed and flagged filters.
+
+Study windows use semantic headings, fieldsets and landmarks. Use `role="status"` for meaningful save/load messages; elapsed clock is not a live region. Announce new question headings on navigation. Buttons are not divs with click handlers. Full keyboard table and forward-only exceptions: [REQUIREMENTS.md](REQUIREMENTS.md#keyboard-and-assistive-technology).
+
+## Responsive scope
+
+Desktop layouts at approximately 1024px and wider are the present design target, verified at 1280×800 and 1440×900 when a browser is available. Support zoom, scrolling and accessible controls now; never block essential controls behind an unmovable window. The mockup preserves desktop composition on narrow screens with scrolling rather than claiming mobile support.
+
+**Future:** on phones, turn year cards into a vertical chooser, replace floating windows with one full-width route, use a compact bottom navigation, collapse folder sidebar, and move navigator into a sheet. On tablets, default to maximized single window with optional split view. Preserve hierarchy and engine state; users never need to drag a window. Do not make a polished mobile layout a present milestone requirement.
+
+## Reusable component inventory
+
+| Group | Components |
+| --- | --- |
+| Entry/shell | Brand, YearChooser, YearCard, ThemeToggle, DesktopShortcut, Taskbar, StartLauncher, GuestAccountButton |
+| Windows | WindowFrame, WindowControls, SnapActions, ModalConfirm, SaveStatus |
+| Library | Explorer, Sidebar, Breadcrumbs, SearchField, SortSelect, FolderTile, ContentRow, EmptyState |
+| Study | ReviewerReader, SectionNavigation, StudySetup, ElapsedTimer, QuestionRenderer, ChoiceGroup, BlankInputs, DropdownInputs, FlagToggle, QuestionNavigator |
+| Results/recovery | ScoreSummary, ResultItem, ReviewFilters, SyncStatus, ConflictDialog, RecoveryPanel |
+
+## Assets and mockup scope
+
+Create original inline SVG icons and CSS wallpaper. Do not extract Windows, Netflix or ProzillaOS graphics/fonts/sounds. Any later asset library needs a license check and attribution record in the media manifest; do not assume a reference site's assets are reusable. Educational images require descriptions and source/license metadata per [DATA_FORMAT.md](DATA_FORMAT.md).
+
+The self-contained HTML mockup has no external requests or dependencies. It demonstrates the year chooser, desktop, explorer, sample reviewer, question-type previews and result layout. Its sample controls do not score, authenticate, save progress or generate quizzes. The mockup labels this limit visibly, includes no real subjects, and must not be mistaken for the production application.

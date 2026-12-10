@@ -1,0 +1,314 @@
+# CramOS data format
+
+Contract proposal v1.0.0. Implementation and executable schemas are pending. This document is the contract authority; [requirements](REQUIREMENTS.md) define the user behavior and [architecture](ARCHITECTURE.md) defines boundaries. Authored JSON and private learner records are separate stores. All five examples below form one self-contained fixture; they are not actual curriculum content.
+
+## Conventions and relationships
+
+- UTF-8 JSON, no comments or trailing commas. Every document requires `formatVersion: "1.0.0"`, a discriminating `kind`, stable `id`, positive integer `revision`, and nonempty `title`.
+- IDs match `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`. IDs are case-sensitive, never derived from display order, and never reused for different content. Content document, topic and question IDs are globally unique. Section/block IDs are unique within a reviewer; choice/blank/slot IDs within their question. Source IDs are unique within their document. Year numbers are the built-in enum 1, 2, 3, not document references.
+- Required fields are listed explicitly below; all other listed fields are optional. Reject unknown fields (`additionalProperties: false` at every object), duplicate JSON keys, unknown types and unsupported enum values. Trim neither IDs nor author text silently. Arrays identified as sets reject duplicates.
+- Strings called nonempty must have at least one non-whitespace character. Integers must be safe JSON integers. Timestamps use UTC RFC 3339. Relative URLs are root-relative content paths; no traversal, `javascript:` or data URLs. External source URLs must be HTTPS.
+- Subject owns topics; reviewer/bank/definition references one subject. Every referenced topic belongs to that subject. A question belongs to exactly one bank; definitions and reviewer self-checks reference globally unique question IDs. No cross-subject graded sets in MVP. Questions may be shared among many definitions.
+- `revision` increments whenever a document changes; answer/scoring changes also increment the bank revision. Published attempt snapshots retain their original revisions. Format version describes structure, not content updates.
+
+## Common optional fields
+
+| Field | Type / default / constraint |
+| --- | --- |
+| `description` | string, default empty; plain text |
+| `tags` | unique nonempty strings, default []; exact case-sensitive matching |
+| `sources` | array of Source, default []; IDs unique in the document |
+| `sourceIds` | array of IDs referencing that document's sources, default []; available on blocks/questions |
+| `media` | array of Media, default []; allowed on reviewer blocks and questions |
+
+Source requires `id`, `title`, `attribution`, `license` (nonempty strings), and `permission` enum `original`, `licensed`, `public-domain`, `permission-granted`. Optional `url` (HTTPS) and `locator` (page/slide/section citation). `sourceIds` resolve locally; no fake institutional provenance. Authoring tools must expose attribution and license for public presentation as appropriate. Source examples use original project fixture material.
+
+Media requires `id`, `type` (`image` in v1), `src` (root-relative `/content/media/...`), `alt` (string), `decorative` (boolean), `sourceId` (local source reference), `width` and `height` (positive integers). Optional `caption` string. Nondecorative images need meaningful nonempty alt; decorative images require `alt: ""`. No audio/video in MVP. All referenced files must exist; license provenance is mandatory. The fixture uses no media so it has no missing media dependencies.
+
+Supported rich text is a restricted Markdown string: paragraphs, h2–h4 headings, lists, emphasis, strong, inline/fenced code and HTTPS links. Top-level h1 belongs to the page. Disable raw HTML, embedded media syntax and executable URLs; render via an allowlisted sanitizer. Media use the structured field above. Math/LaTeX and arbitrary embeds are future additions. Plain text fields never interpret Markdown.
+
+## Subject
+
+Required: common header, `kind: "subject"`, `yearLevels` (nonempty unique array of 1/2/3), `topics` (nonempty array of Topic). Optional common `description`, `tags`. Topic requires `id`, `title`; optional `description` (empty default). Subject membership derives from each content document's `subjectId`; do not duplicate reviewer/exam lists in the subject file. Built-in icons are chosen by content type; no arbitrary asset field is needed.
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "kind": "subject",
+  "id": "sample-study-skills",
+  "revision": 1,
+  "title": "Sample subject — content TBA",
+  "description": "Fictional fixture, not an approved curriculum subject.",
+  "yearLevels": [1, 2, 3],
+  "tags": ["sample"],
+  "topics": [
+    {"id": "sample-recall", "title": "Retrieval"},
+    {"id": "sample-planning", "title": "Planning"}
+  ]
+}
+```
+
+## Reviewer
+
+Required: common header, `kind: "reviewer"`, `subjectId`, `topicIds` (nonempty set), `sections` (nonempty array). Optional `description`, `tags`, `sources`. Section requires `id`, `heading`, `blocks` (nonempty array); optional `selfCheckQuestionIds` (unique IDs, default []). A self-check references an existing same-subject bank question and uses its sources/scoring rules for feedback without aggregate grades.
+
+Block requires `id`, `type` (`text`, `example`, `summary`), `body` (nonempty restricted Markdown). Optional `heading`, `sourceIds`, `media`. Heading hierarchy comes from reviewer title → section heading → block heading. Do not duplicate heading strings in `body` to create conflicting outlines. Section order is array order. Summary/example use the same text renderer plus semantic styling.
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-reviewer",
+  "revision": 1,
+  "title": "A small study routine",
+  "subjectId": "sample-study-skills",
+  "topicIds": ["sample-recall", "sample-planning"],
+  "sources": [
+    {"id": "sample-reviewer-source", "title": "CramOS sample routine", "attribution": "CramOS planning fixture", "license": "Project-original example; release license pending", "permission": "original"}
+  ],
+  "sections": [
+    {
+      "id": "routine-read",
+      "heading": "Read, close, recall",
+      "blocks": [
+        {"id": "recall-intro", "type": "text", "body": "In this sample routine, read one section, close it, and recall its main idea.", "sourceIds": ["sample-reviewer-source"]},
+        {"id": "recall-example", "type": "example", "heading": "Try a prompt", "body": "Write one sentence answering: **What was the main idea?**", "sourceIds": ["sample-reviewer-source"]}
+      ],
+      "selfCheckQuestionIds": ["sample-q-recall"]
+    },
+    {
+      "id": "routine-plan",
+      "heading": "Plan a return visit",
+      "blocks": [
+        {"id": "plan-example", "type": "example", "body": "The example return visit is on Tuesday.", "sourceIds": ["sample-reviewer-source"]},
+        {"id": "plan-summary", "type": "summary", "body": "The sample sequence is **read → recall → revisit**. Tools used here are a notebook and a calendar.", "sourceIds": ["sample-reviewer-source"]}
+      ],
+      "selfCheckQuestionIds": ["sample-q-tools", "sample-q-day", "sample-q-sequence"]
+    }
+  ]
+}
+```
+
+## Shared question bank and scoring
+
+Bank requires common header, `kind: "question-bank"`, `subjectId`, `sources`, `questions` (nonempty array); optional `description`, `tags`. Each question requires `id`, `type`, `topicIds` (nonempty set), `difficulty` (`easy`, `medium`, `hard`), `prompt` (restricted Markdown), `points` (positive integer), `explanation` (nonempty restricted Markdown), `sourceIds` (nonempty local source references), and the type-specific fields below. Optional `tags` (default []), `media` (default []). Questions have no independent title or revision; their containing bank supplies revision.
+
+| `type` | Required additional fields | Correct response and exact scoring |
+| --- | --- | --- |
+| `single-choice` | `choices`: at least 2 `{id,text}`; `correctChoiceId` | Response is one choice ID; correct iff exact ID match |
+| `multi-choice` | `choices`: at least 2 `{id,text}`; `correctChoiceIds`: nonempty unique subset of choice IDs | Response is a set of IDs; exact equality, no omitted/extra choice |
+| `fill-blanks` | `blanks`: nonempty array `{id,label,acceptedAnswers,normalization}` | Response maps each blank ID to a string; all blanks must match one accepted answer after normalization |
+| `dropdown` | `slots`: nonempty array `{id,label,options,correctOptionId}`; options are at least 2 `{id,text}` | Response maps each slot ID to an option ID; all slots must be correct |
+
+`text` in choices/options is nonempty plain text. No positional answer IDs or “all of the above”/“option B” references that break on shuffle. `normalization` requires `trim` and `caseSensitive` booleans; no defaults. Apply Unicode NFC first to both accepted and submitted strings, then optional outer whitespace trim, then `toLowerCase()` when case-insensitive. Preserve internal spaces, punctuation and accents. No regex, fuzzy grading or numeric tolerances in v1. `acceptedAnswers` is a nonempty set of nonempty strings that remain nonempty and unique after normalization. Blank inputs follow array order, labeled beneath the prompt; no implicit template placeholders. Slots likewise follow array order. Dropdown options retain authored order in MVP; choice shuffling affects single/multi only.
+
+A fully correct question earns `points`; any incomplete, unanswered or wrong response earns zero. Unknown response IDs are invalid, not alternative answers. Empty multi-choice set or empty response map is unanswered. A partially filled map is incomplete and scores zero. Total percentage = earned points / available points × 100; display one decimal, compare unrounded against `passingPercent`. No negative marks or partial credit. Submission snapshots both responses and scoring output so future content edits do not rewrite history.
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "kind": "question-bank",
+  "id": "sample-bank",
+  "revision": 1,
+  "title": "Sample routine questions",
+  "subjectId": "sample-study-skills",
+  "sources": [
+    {"id": "sample-bank-source", "title": "CramOS sample routine", "attribution": "CramOS planning fixture", "license": "Project-original example; release license pending", "permission": "original", "locator": "Reviewer: A small study routine"}
+  ],
+  "questions": [
+    {
+      "id": "sample-q-recall",
+      "type": "single-choice",
+      "topicIds": ["sample-recall"],
+      "difficulty": "easy",
+      "tags": ["sample"],
+      "prompt": "What follows reading and closing a section in the sample routine?",
+      "choices": [{"id": "recall", "text": "Recall its main idea"}, {"id": "discard", "text": "Discard all notes"}],
+      "correctChoiceId": "recall",
+      "points": 1,
+      "explanation": "The sample routine asks you to recall the main idea after closing the section.",
+      "sourceIds": ["sample-bank-source"]
+    },
+    {
+      "id": "sample-q-tools",
+      "type": "multi-choice",
+      "topicIds": ["sample-planning"],
+      "difficulty": "medium",
+      "tags": ["sample"],
+      "prompt": "Select both tools named in the sample routine.",
+      "choices": [{"id": "notebook", "text": "Notebook"}, {"id": "calendar", "text": "Calendar"}, {"id": "compass", "text": "Compass"}],
+      "correctChoiceIds": ["notebook", "calendar"],
+      "points": 1,
+      "explanation": "The summary names a notebook and a calendar. Both are needed for credit.",
+      "sourceIds": ["sample-bank-source"]
+    },
+    {
+      "id": "sample-q-day",
+      "type": "fill-blanks",
+      "topicIds": ["sample-planning"],
+      "difficulty": "easy",
+      "tags": ["sample"],
+      "prompt": "Name the day of the return visit in the example.",
+      "blanks": [{"id": "return-day", "label": "Return visit day", "acceptedAnswers": ["Tuesday"], "normalization": {"trim": true, "caseSensitive": false}}],
+      "points": 1,
+      "explanation": "Tuesday is the return day in the example. Capitalization and surrounding whitespace do not matter here.",
+      "sourceIds": ["sample-bank-source"]
+    },
+    {
+      "id": "sample-q-sequence",
+      "type": "dropdown",
+      "topicIds": ["sample-recall"],
+      "difficulty": "medium",
+      "tags": ["sample"],
+      "prompt": "Complete the sample sequence: read, then choose the next step.",
+      "slots": [{"id": "next-step", "label": "Step after reading", "options": [{"id": "recall-step", "text": "Recall"}, {"id": "finish-step", "text": "Finish forever"}], "correctOptionId": "recall-step"}],
+      "points": 1,
+      "explanation": "The sequence is read, recall, revisit.",
+      "sourceIds": ["sample-bank-source"]
+    }
+  ]
+}
+```
+
+## Assessment and practice exam definitions
+
+Required: common header, `kind` (`assessment` or `practice-exam`), `subjectId`, `selection`, `settings`. Optional `description`, `tags`. Display mode derives from `kind`, never a marketing title. Both use the same engine. A published definition has exactly one selection variant:
+
+| Variant | Fields and constraints |
+| --- | --- |
+| Fixed | `strategy: "fixed"`, `questionIds` (1–200 unique same-subject IDs). Only for assessment. No bank/filter/count fields |
+| Generated | `strategy: "generated"`, `bankIds` (nonempty unique same-subject references), `filters`, `count`. Only for practice exam |
+
+`filters` requires arrays `topicIds`, `difficulties`, `questionTypes`, `tags`; each is a unique set with empty meaning any. Difficulties/types use enums above. Include candidate if it matches at least one topic, at least one difficulty, at least one type and **all** listed tags. Empty dimensions impose no restriction. UI may narrow within the definition's eligible set, never broaden beyond authored nonempty filters. Deduplicate candidates by ID before sampling. Unused/unknown filters produce an author validation error instead of disappearing silently.
+
+`count` requires `min`, `max`, `default` integers with 1 ≤ min ≤ default ≤ max ≤ 50. At setup suggested count = min(default, eligible) if at least min eligible; invalid when fewer than min. If the user explicitly requests too many, show a smaller-count choice and require confirmation before starting. Example has four candidates and default four. No repeats to fill a count. Generated seed is stored on the attempt, not authored JSON.
+
+`settings` requires every field in the examples; explicit values prevent accidental behavior changes. No implicit engine defaults for these settings:
+
+| Field | Type / allowed values / meaning |
+| --- | --- |
+| `presentation` | `"single"` in v1 |
+| `questionOrder` | `"authored"` or `"shuffled"`; generated must be shuffled |
+| `shuffleChoices` | boolean; only single/multi choice; preserves IDs |
+| `navigation` | `"free"` or `"forward-only"` initial mode |
+| `allowExamMode` | boolean; permits user to tighten free → forward-only before start; cannot loosen authored forward-only |
+| `allowSkip`, `allowFlag` | booleans; defaults proposed true via authoring template, but must be authored |
+| `timing` | exact object `{"mode":"elapsed","pauseAllowed":false}`; no time limit/countdown/expiry fields |
+| `reveal` | exact `{"answers":"after-submit","explanations":"after-submit"}` for both graded modes |
+| `scoring` | `{"method":"all-or-nothing","passingPercent":number}`; finite 0–100 inclusive; 75 proposed template default |
+| `retakes` | `"unlimited"` only in v1 |
+
+When `allowSkip` is false, require a complete response before Next; wrong complete responses remain allowed without feedback. Submission still allows incomplete/unseen questions after explicit warning, so learners can end a session. Flags in forward-only mode are for results only. Browser focus, previous/next availability, post-submit review, save/resume and confirmation are invariant engine rules from requirements, not arbitrary JSON switches. Reviewer self-check reveal-on-request is likewise fixed by kind. No full-page questions, partial credit or immediate graded answer reveal in v1.
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "kind": "assessment",
+  "id": "sample-assessment",
+  "revision": 1,
+  "title": "Study routine assessment",
+  "description": "A curated sample set.",
+  "subjectId": "sample-study-skills",
+  "selection": {"strategy": "fixed", "questionIds": ["sample-q-recall", "sample-q-tools", "sample-q-day", "sample-q-sequence"]},
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "authored",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {"mode": "elapsed", "pauseAllowed": false},
+    "reveal": {"answers": "after-submit", "explanations": "after-submit"},
+    "scoring": {"method": "all-or-nothing", "passingPercent": 75},
+    "retakes": "unlimited"
+  }
+}
+```
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "kind": "practice-exam",
+  "id": "sample-practice",
+  "revision": 1,
+  "title": "Build a study routine practice exam",
+  "description": "A sample generated quiz, using the same approved bank.",
+  "subjectId": "sample-study-skills",
+  "selection": {
+    "strategy": "generated",
+    "bankIds": ["sample-bank"],
+    "filters": {"topicIds": [], "difficulties": [], "questionTypes": [], "tags": ["sample"]},
+    "count": {"min": 1, "max": 50, "default": 4}
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "shuffled",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {"mode": "elapsed", "pauseAllowed": false},
+    "reveal": {"answers": "after-submit", "explanations": "after-submit"},
+    "scoring": {"method": "all-or-nothing", "passingPercent": 75},
+    "retakes": "unlimited"
+  }
+}
+```
+
+## Planned schemas and validation
+
+No schema files are created in this planning phase. During the first implementation milestone add JSON Schema Draft 2020-12 files at exactly these paths:
+
+| Planned file | Validation responsibility |
+| --- | --- |
+| `schemas/common.schema.json` | `$defs`: headers, IDs, restricted version enum, sources, media, settings, filters; reusable definitions via `$ref` |
+| `schemas/subject.schema.json` | Subject and Topic shapes, nonempty year/topic arrays, year enum |
+| `schemas/reviewer.schema.json` | Reviewer/section/block shapes and self-check ID arrays |
+| `schemas/question-bank.schema.json` | Bank and discriminated `oneOf` question variants; choice/blank/slot shapes |
+| `schemas/study-definition.schema.json` | Discriminated assessment/fixed and practice-exam/generated variants; exact required settings |
+| `schemas/attempt.schema.json` | Private record shape, response union, state transitions and snapshot header; never part of published content |
+
+Each schema uses a stable URI `$id` under `https://cramos.invalid/schemas/v1/` (identifier only, not an existing domain/service), defines every required/type/enum/bound above and rejects extras. Use `uniqueItems` for primitive sets. Cross-field/cross-file rules that JSON Schema cannot express belong in a semantic validation pass: global IDs, source/topic/choice references, normalized answer duplicates, same-subject constraints, count inequalities, fixed/generated pairing, all referenced files/media, unsafe Markdown, supported source permissions, heading order and invalid response state. Validate source media paths inside the content directory after resolution. Do not claim JSON Schema alone validates semantics.
+
+Validation pipeline: parse with duplicate-key detection → structural schemas → index IDs → resolve relationships → check semantic invariants → sanitize/render preview. Validate all content before build and again when loading remote content. Emit all useful errors together, for example:
+
+```text
+content/banks/sample-bank.json#/questions/1/correctChoiceIds/0
+UNKNOWN_CHOICE: "missing" does not match any choice ID in sample-q-tools.
+content/definitions/sample-practice.json#/selection/count
+COUNT_RANGE: expected 1 <= min <= default <= max <= 50.
+```
+
+Errors identify path, JSON pointer, ID and fix; warnings distinguish editorial concerns from build-blocking contract errors. Missing fixed questions block launch; generated pools must not silently omit invalid bank questions. An empty year is valid product content, while an empty bank file is invalid.
+
+## Private attempt and progress model
+
+Never put learner progress into authored JSON or a public content directory. Proposed `AttemptV1` record:
+
+| Field | Contract |
+| --- | --- |
+| `storageVersion`, `attemptId`, `ownerKey`, `recordRevision` | Storage version 1; UUID; guest-device namespace or authenticated user key; monotonically increasing revision |
+| `definitionId`, `definitionRevision`, `subjectId`, `yearLevel` | References plus selected year context; year ∈ subject.yearLevels |
+| `snapshot` | Immutable full selected question/source/media metadata and settings, bank revisions, definition metadata, content version, `engineVersion`, `selectionAlgorithmVersion`; sufficient to reproduce scoring |
+| `seed`, `questionOrder`, `choiceOrders` | Seed string; ordered question IDs; per-question ordered choice IDs; persisted once, never reshuffled on resume |
+| `filters`, `requestedCount`, `navigation` | Resolved filters/count for generated attempts, null for fixed; effective navigation including exam-mode choice |
+| `responses`, `flags` | Question-ID map to typed response, unique flagged question IDs |
+| `currentIndex`, `committedCount` | Zero-based current question and locked prefix length. In forward-only active state currentIndex = committedCount; 0 ≤ committedCount < question count |
+| `status` | `active`, `submitted`, `abandoned`; no submitted → active transition |
+| `startedAt`, `updatedAt`, `submittedAt`, `elapsedMs`, `clockUncertain` | UTC timestamps, submittedAt nullable; nonnegative elapsed duration; clock anomaly indicator |
+| `result` | Null until submit, then earned/available points, unrounded percentage, pass boolean and per-question scoring |
+| `sync` | Optional remote revision and pending/failed/synced/conflict state; never contains authentication tokens |
+
+Response tagged union: `{type:"single-choice",choiceId:string|null}`, `{type:"multi-choice",choiceIds:string[]}`, `{type:"fill-blanks",values:{blankId:string}}`, `{type:"dropdown",values:{slotId:string|null}}`. Braced map keys above are dynamic IDs, not literal field names. JSON examples for authored content are complete; this private table is a proposed storage contract, to be finalized alongside executable persistence schemas. Ignore no unknown IDs. Enforce that responses belong to the selected question and that immutable fields/committed responses cannot mutate across revisions. Submitted attempts have `committedCount` equal to total questions (including unseen blanks); abandon preserves the prefix and has no result.
+
+Reviewer progress: storageVersion, ownerKey, reviewerId/revision, sectionId, scroll offset, read flag, updatedAt. Self-check answers may stay session-local; reset does not affect scored history. Window bounds and explorer sort are device settings, not learner achievement.
+
+Answer-reveal controls only govern the interface. A client-only website ships answer keys that users can inspect in network responses, source or storage. Optional accounts and forward-only mode do not make those keys secret. True secure examinations require a separate server-enforced product.
+
+## Compatibility and migration
+
+Treat format versions semantically: patch clarifications do not change valid data, minor versions add optional features with explicit support, major versions permit breaking changes. v1 parser supports only declared versions; unknown newer versions show a useful incompatibility error, never guess. Ship explicit pure migration functions with fixtures, retaining original source during author migration. Content IDs stay stable across title changes; removed IDs need replacement/retirement mapping, never silent reassignment.
+
+Attempt storage has its own version and migrations. Migrate a copy transactionally; if migration fails retain the original, offer recovery/export, and block unsafe resume. Preserve snapshots and scoring engine version; migrate code, never silently reinterpret historical answers. Publish content/manifest atomically with versioned bank paths so a deployment cannot mix revisions.
