@@ -109,7 +109,7 @@ Study windows use semantic headings, fieldsets and landmarks. Use `role="status"
 
 ## Responsive scope
 
-Desktop layouts at approximately 1024px and wider are the present design target, verified at 1280×800 and 1440×900 when a browser is available. Support zoom, scrolling and accessible controls now; never block essential controls behind an unmovable window. The mockup preserves desktop composition on narrow screens with scrolling rather than claiming mobile support.
+Desktop layouts at approximately 1024px and wider are the present design target, to be verified at 1280×800 and 1440×900 when a browser is available. Support zoom, scrolling and accessible controls now; never block essential controls behind an unmovable window. The current desktop uses relative left/center/right layouts and maximize/restore rather than stored freeform pixel positions. The mockup and app preserve desktop composition on narrow screens with scrolling rather than claiming mobile support. Actual visual/zoom acceptance is still pending; DOM tests do not establish it.
 
 **Future:** on phones, turn year cards into a vertical chooser, replace floating windows with one full-width route, use a compact bottom navigation, collapse folder sidebar, and move navigator into a sheet. On tablets, default to maximized single window with optional split view. Preserve hierarchy and engine state; users never need to drag a window. Do not make a polished mobile layout a present milestone requirement.
 

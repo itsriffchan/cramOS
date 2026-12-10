@@ -16,7 +16,7 @@ export async function buildContent(root = projectRoot) {
     const filename = `${doc.id}.${hash}.json`;
     await writeFile(path.join(destination, filename), json);
     if (doc.kind === 'subject') manifest.subjects.push(doc);
-    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, url: `content/${filename}` });
+    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url: `content/${filename}` });
   }
   for (const media of result.mediaPaths) {
     const target = path.join(root, 'public', media.slice(1));

@@ -3,23 +3,33 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=24.14.1 <25" },
+  "engines": {
+    "node": ">=24.14.1 <25"
+  },
   "scripts": {
-    "dev": "npm run build:content && vite --host 127.0.0.1",
+    "dev": "npm run generate:validators && npm run build:content && vite --host 127.0.0.1",
+    "generate:validators": "tsx scripts/generate-validators.ts",
     "validate:content": "tsx scripts/validate-content.ts",
     "build:content": "tsx scripts/build-content.ts",
     "check:planning": "node tools/check-planning.cjs",
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/content/*.test.ts",
+    "typecheck": "npm run generate:validators && tsc --noEmit",
+    "pretest": "npm run generate:validators",
+    "test": "tsx --test tests/**/*.test.ts",
     "check": "npm run check:planning && npm run typecheck && npm run validate:content && npm test",
     "build": "npm run typecheck && npm run build:content && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
-  "dependencies": { "preact": "11.3.0" },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
+    "@testing-library/preact": "3.2.6",
+    "@testing-library/user-event": "14.6.15",
+    "@types/jsdom": "30.0.0",
     "@types/node": "24.19.5",
     "ajv": "8.20.0",
+    "jsdom": "28.1.0",
     "jsonc-parser": "3.3.1",
     "marked": "18.4.1",
     "tsx": "4.23.15",

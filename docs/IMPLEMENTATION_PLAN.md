@@ -8,7 +8,7 @@ Implement in the order below; finish and check each step before starting the nex
 
 ## 1. Application and authored-content foundation
 
-Status: complete locally, 11 December 2026. Step 2 is next.
+Status: complete locally, 11 December 2026. Foundation verification is recorded below; current work is step 2.
 
 - Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
 - Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
@@ -25,9 +25,17 @@ Verified: clean `npm ci`; `npm run check` (planning/link checks, strict typechec
 
 ## 2. Desktop, library and navigation
 
+Status: implementation and automated checks complete locally; browser visual/layout/zoom and screen-reader acceptance pending because the browser connection is unavailable. Step 3 is the next implementation feature.
+
 Migrate the approved year chooser, original wallpaper/icons, taskbar, Start launcher and explorer into cohesive Preact components. Add guarded hash routes, manifest-driven year/subject folders, scoped search/sorting, breadcrumbs, empty/loading/error states and bounded window lifecycle. Share theme state; no essential drag requirement. Lazy-load subject content. Verify keyboard focus restoration, theme persistence, Back/deep links, zero matching subjects and repeated open/close behavior. Covers CR-001, CR-002, CR-014, CR-016.
 
 Done when: each year opens its own library and content routes resolve using the generated manifest; the real UI matches the mockup in both themes at desktop sizes and remains operable with keyboard/zoom. Add remote-content structural validation before exposing fetched JSON as trusted data.
+
+Delivered: original wallpaper/icons and year cards, year/subject/collection hash routes with yearless file-link recovery, explorer/search/clear/sorts/breadcrumbs, Start/taskbar, keyboard snap/minimize/maximize/close/restore, bounded relative layout preferences and last-visited/recent metadata. Successful document cache is limited to two files; closing/minimizing unmounts its view and aborts pending loads. Only the requested document is fetched; bank content is not fetched to browse folders or file overviews. Generated standalone validators handle manifest/document structures without shipping the Ajv compiler.
+
+File windows currently show reviewer section headings and assessment/practice metadata, with reading and sessions clearly marked as upcoming. No assessment attempts or results are created. Preferences (`cramos-last-year`, `cramos-sort`, `cramos-windows`, `cramos-recent`) are device-only and failure-tolerant, separate from future study progress.
+
+Verified: `npm run check` (strict typecheck, content/planning checks and 38 tests), `npm run build`, and HTTP smoke checks of the dev server plus the production preview under `/cramos/`. Both served valid manifests and lazily loaded reviewer/assessment/practice documents without fetching a bank. Production entry JavaScript is 44.80 kB / 16.22 kB gzip; CSS is 17.89 kB / 4.73 kB gzip; validators and the JSON parser are separate on-demand chunks. Automated DOM checks do not establish native modal behavior, layout, screen-reader conformance or heap stability. Browser visual acceptance remains an explicit outstanding check, not a passed requirement. No commit, push or deployment was performed for this step.
 
 ## 3. Reviewer experience
 

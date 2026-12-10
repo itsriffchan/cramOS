@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The initial app has year selection, a subject-empty state and appearance switching; desktop folders, real content rendering, scoring and progress follow the later implementation steps. Do not open the root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
+Open the local URL printed by Vite. The app includes year selection, light/dark appearance, manifest-driven desktop folders, search/sorting, breadcrumbs, taskbar/Start and bounded windows. Files open validated metadata/section-heading overviews. Reading bodies, assessments and study progress are later steps. Do not open root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
 
 | Command | Purpose |
 | --- | --- |
@@ -23,12 +23,15 @@ Open the local URL printed by Vite. The initial app has year selection, a subjec
 | `npm run check:planning` | Markdown targets, documentation fixtures and mockup script syntax |
 | `npm run typecheck` | Application, scripts and tests under strict TypeScript |
 | `npm run validate:content` | Strict JSON, authored schemas, semantic references, Markdown/media checks |
-| `npm test` | Content acceptance/rejection and deterministic build/failure cases |
+| `npm test` | Content/build/loader tests, route/window rules and DOM interactions |
+| `npm run generate:validators` | Compile the authored/manifest schemas into browser validation functions |
 | `npm run build:content` | Validate and generate hashed content plus a manifest |
 | `npm run build` | Typecheck, generate valid content and build the app into `dist/` |
 | `npm run preview` | Serve an existing production build locally |
 
-On Windows PowerShell, use `npm.cmd` in place of `npm` if execution policy blocks `npm.ps1`. No lint or browser-test script is configured yet. `npm run dev` builds content on startup: after changing authored JSON, rerun `npm run build:content` (or restart dev) before previewing generated files. Do not edit generated `public/content/` or `dist/`; both are ignored. The app does not consume the manifest until the library step. CI is configured to run `npm ci`, `npm run check` and `npm run build`; a local pass does not mean GitHub CI has run.
+On Windows PowerShell, use `npm.cmd` in place of `npm` if execution policy blocks `npm.ps1`. No lint or real-browser test script is configured yet. `npm run dev` generates validators and content on startup: after changing authored JSON, rerun `npm run build:content` (or restart dev); after changing schemas, regenerate validators too. `typecheck` and `test` generate validators automatically. Do not edit generated `public/content/`, `src/content/generated/` or `dist/`; they are ignored. The library consumes the validated manifest and fetches documents on demand. CI runs `npm ci`, `npm run check` and `npm run build`; a local pass does not mean GitHub CI has run.
+
+DOM integration tests use development-only JSDOM and Testing Library. They exercise keyboard activation, focus restoration, Back/deep links, window lifecycle, storage failures and load retries, but cannot establish actual layout, native modal trapping, screen-reader behavior or perceived performance. Verify desktop rendering at 1280×800 and 1440×900 in both themes when browser access is available. No essential action requires dragging; saved snap/maximize choices are relative to the viewport.
 
 ## Development workflow
 
@@ -57,7 +60,7 @@ Only contribute material you have permission to distribute. Record creator, sour
 
 ## Validation and preview
 
-The five authored-content schemas and semantic validator are implemented. Run `npm run validate:content`; errors identify a file, JSON pointer and corrective message. It catches duplicate IDs/JSON keys, broken subject/topic/question/source references, invalid answer keys, unsupported Markdown/media paths, conflicting settings and unsupported versions. The private attempt schema and runtime remote-content validation remain later steps. Restricted-Markdown author validation does not replace a safe renderer: rendering and sanitization are step 3.
+The five authored-content schemas, generated-manifest schema and semantic author validator are implemented. Run `npm run validate:content`; errors identify a file, JSON pointer and corrective message. The browser loader also rejects malformed JSON, duplicate keys, invalid schemas and conflicting manifest/resource identities before returning typed data. Cross-bank question/source semantics remain build-validated; the loader does not fetch every bank to repeat global validation. The private attempt schema remains step 5. Restricted-Markdown author validation does not replace a safe renderer: rendering and sanitization are step 3.
 
 Preview reviewer headings/reading width, all question controls, reveals and results through the real application once those steps are implemented. The standalone HTML is only a design preview: it cannot verify authored-bank loading, score correctness, timers or sync. Never claim a browser check or build passed merely because the planning checker succeeded.
 

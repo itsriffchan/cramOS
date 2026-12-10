@@ -259,7 +259,7 @@ When `allowSkip` is false, require a complete response before Next; wrong comple
 
 ## Schemas and validation
 
-Five JSON Schema Draft 2020-12 files now exist at the authored-content paths below. `schemas/attempt.schema.json` remains planned for implementation step 5; it must not be claimed as available before the storage contract is finalized.
+Five authored-content JSON Schema Draft 2020-12 files plus the generated-manifest schema now exist. `schemas/attempt.schema.json` remains planned for implementation step 5; it must not be claimed as available before the storage contract is finalized.
 
 | File | Validation responsibility |
 | --- | --- |
@@ -268,13 +268,16 @@ Five JSON Schema Draft 2020-12 files now exist at the authored-content paths bel
 | `schemas/reviewer.schema.json` | Reviewer/section/block shapes and self-check ID arrays |
 | `schemas/question-bank.schema.json` | Bank and discriminated `oneOf` question variants; choice/blank/slot shapes |
 | `schemas/study-definition.schema.json` | Discriminated assessment/fixed and practice-exam/generated variants; exact required settings |
+| `schemas/manifest.schema.json` | Generated subject metadata, tagged resource descriptors and safe content-addressed URLs |
 | `schemas/attempt.schema.json` | Private record shape, response union, state transitions and snapshot header; never part of published content |
 
 Each schema uses a stable URI `$id` under `https://cramos.invalid/schemas/v1/` (identifier only, not an existing domain/service), defines every required/type/enum/bound above and rejects extras. Use `uniqueItems` for primitive sets. Cross-field/cross-file rules that JSON Schema cannot express belong in a semantic validation pass: global IDs, source/topic/choice references, normalized answer duplicates, same-subject constraints, count inequalities, fixed/generated pairing, all referenced files/media, unsafe Markdown, supported source permissions, heading order and invalid response state. Validate source media paths inside the content directory after resolution. Do not claim JSON Schema alone validates semantics.
 
 Validation pipeline: parse with duplicate-key detection → structural schemas → index IDs → resolve relationships → check semantic invariants → sanitize/render preview. Validate all content before build and again when loading remote content. Emit all useful errors together, for example:
 
-Current commands are `npm run validate:content` and `npm run build:content`. Build-time validation includes the stages through semantic invariants, plus safe supported-Markdown checks and media existence/path checks. Runtime remote-content validation is step 2 and actual sanitized rendering is step 3. The manifest contains subject metadata and resource URLs, with no question keys; per-document hashed files contain the complete authored content, including inspectable answers. Resource URLs are relative to the application base, supporting a repository subpath. Generated output lives in ignored `public/content/`; it is not author-edited source. Validation failures leave the last generated manifest untouched; content files are written before switching the manifest.
+Current commands are `npm run validate:content` and `npm run build:content`. Build-time validation includes the stages through semantic invariants, plus safe supported-Markdown checks and media existence/path checks. Runtime structural validation is now implemented; actual sanitized rendering is step 3. The manifest contains subject metadata and resource URLs, with no question keys; per-document hashed files contain the complete authored content, including inspectable answers. Resource URLs are relative to the application base, supporting a repository subpath. Generated output lives in ignored `public/content/`; it is not author-edited source. Validation failures leave the last generated manifest untouched; content files are written before switching the manifest.
+
+Step 2 adds `schemas/manifest.schema.json`: required `formatVersion: "1.0.0"`, `subjects` (full Subject metadata, possibly empty) and `resources`. Every resource requires `id`, `kind`, `title`, `revision`, `subjectId`, `tags` (possibly empty), and `url` matching `content/<stable-id>.<16-lowercase-hex-hash>.json`. Extra fields are rejected. Resource IDs must be unique, subjects must resolve, subject resources must match subject metadata, and topic IDs must not conflict. The browser rejects malformed/duplicate-key JSON and structurally invalid manifests/documents using generated standalone validators. Fetched document kind/ID/title/revision/subject must match its resource metadata. Global question-bank semantics remain build-time checks; bank loading is deferred until needed by the future engine. Actual Markdown rendering/sanitization remains step 3.
 
 ```text
 content/banks/sample-bank.json#/questions/1/correctChoiceIds/0

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cramos.invalid/schemas/v1/manifest.schema.json",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "1.0.0"
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cramos.invalid/schemas/v1/subject.schema.json"
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "subject",
+              "reviewer",
+              "question-bank",
+              "assessment",
+              "practice-exam"
+            ]
+          },
+          "title": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/text"
+          },
+          "revision": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/integer"
+          },
+          "subjectId": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+          },
+          "tags": {
+            "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/tags"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^content/[a-z][a-z0-9-]*\\.[a-f0-9]{16}\\.json$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "revision",
+          "subjectId",
+          "tags",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "subjects",
+    "resources"
+  ],
+  "additionalProperties": false
+}

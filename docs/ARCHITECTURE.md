@@ -1,6 +1,6 @@
 # CramOS architecture
 
-Status: app and authored-content foundation initialized. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes the Preact entry shell, theme/empty-year view, strict content types, five authored schemas, five sample JSON documents, validation/content build scripts and tests. Desktop/study features, runtime remote-content validation, private attempt storage and production services remain later steps.
+Status: foundation and desktop/library navigation implemented locally; browser visual acceptance is pending. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes the Preact desktop, guarded hash routes, library metadata and file overviews, bounded window state, themes, authored/manifest schemas, runtime structural validation, sample JSON and tests. Reviewer bodies, study engine, private attempts and account services remain later steps.
 
 ## Technology recommendation
 
@@ -14,7 +14,7 @@ Tooling now uses npm with a pinned lockfile, Node 24.14.1, Preact 11.3.0, TypeSc
 
 ## Proposed repository map
 
-This remains the target layout: only the foundation modules listed in the status paragraph exist now; the desktop, engine, persistence and account modules are planned. Actual current content plumbing is `src/content/validation.ts`, `scripts/content-files.ts`, `scripts/validate-content.ts` and `scripts/build-content.ts`. No empty future feature stubs are created.
+This remains the target layout. Desktop modules now live in `src/features/desktop/` (`Desktop`, `Explorer`, `YearChooser`, `FileOverview`, pure `windows.ts`, `library.ts`, device `preferences.ts`); shared chrome, original icons and dialogs are in `src/ui/`. Current content plumbing adds `src/content/loader.ts`, generated standalone browser validators and `scripts/generate-validators.ts` to the build-time validation pipeline. Reader, engine, persistence and account modules remain planned. No empty future feature stubs are created.
 
 ```text
 CramOS/
@@ -66,7 +66,7 @@ CramOS/
 │   ├── banks/                      # Shared question banks
 │   ├── definitions/                # Assessment and generated practice JSON
 │   └── media/                      # Original/licensed images + attribution manifest
-├── schemas/                        # Five authored schemas; private attempt schema later
+├── schemas/                        # Five authored schemas + manifest; attempt schema later
 ├── scripts/                        # Existing content discovery/validation/build scripts
 ├── public/content/                 # Generated manifest/versioned bundles; do not edit
 ├── tests/
@@ -91,6 +91,8 @@ One active attempt store drives both assessment and practice UI. Practice adds s
 
 Routes proposed as hash URLs so basic static hosting needs no rewrite rules: `/#/` chooser, `/#/year/1`, `/#/year/1/subject/<id>`, `/#/reviewer/<id>`, `/#/attempt/<uuid>`, `/#/results/<uuid>`. Validate IDs and subject/year compatibility; unknown routes show recovery links. URL state identifies content/attempt only, never contains responses, tokens or window geometry. A direct route without a selected year asks for year first and restores the requested destination after validation. A direct attempt URL requires an owned local/remote record; it never creates an attempt. Hash changes and browser history cannot bypass engine transition guards.
 
+Current canonical file routes carry explicit year context: `/#/year/1/reviewer/<id>`, `/#/year/1/assessment/<id>` and `/#/year/1/practice/<id>`. Yearless file aliases show the chooser and then canonicalize after selection. Collection folders append `/reviewers`, `/assessments` or `/practice` to the subject route; `/year/1/guide` and `/year/1/continue` open library utilities. Attempt/result routes currently show recovery because no owned attempts exist yet. Same-hash file activation restores its window; ordinary links retain browser modified-click behavior and Back navigation.
+
 ## Engine details
 
 At start, validate the definition and candidate banks, resolve settings/count/filters, generate a seed using Web Crypto, sample without replacement and snapshot selected questions, sources, order and algorithm versions. Proposed deterministic algorithm: xmur3 seed hashing + mulberry32 PRNG + Fisher–Yates; specify/test bitwise behavior at implementation. Use sorted candidate IDs before sampling so file traversal order does not affect results. It is for repeatability, not cryptography. Persist actual orders as well as the seed. Authored assessment order remains untouched unless its setting requests shuffle.
@@ -114,6 +116,8 @@ Connection loss saves locally and marks Pending sync; it does not imply that unv
 ## Loading and performance
 
 Build a lightweight manifest with subject/year/title/type metadata and versioned content URLs. Copy validated authored content into immutable hashed bundles at build time. Fetch reviewer/bank data only when opened, not every year's banks at entry. Publishing manifest and bundles is atomic; use normal HTTP caching and bounded in-memory caching. Abort stale fetches; prevent late responses from reopening closed windows. Keep only active subject banks in memory where feasible; immutable snapshots remain in IndexedDB. Never mount minimized heavy readers unnecessarily.
+
+Implemented loader behavior: the manifest has subject metadata and tagged resource descriptors; files are fetched only when opened. Precompiled validators are code-split by document type, and jsonc-parser loads on demand for strict duplicate-key checks. The Ajv compiler and author Markdown validator are not imported by the shell. Successful document LRU holds at most two files; aborted/failed responses are not cached. Closed/minimized windows unmount subscriptions and abort pending work. Layout persistence stores only validated left/center/right and maximize choices, so arbitrary off-screen pixel coordinates cannot be restored. No heap-growth or real-device responsiveness claim is made from unit/DOM tests.
 
 Proposed budgets, to be validated after implementation:
 

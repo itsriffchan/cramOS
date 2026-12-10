@@ -1,66 +1,43 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+﻿import { useEffect, useState } from 'preact/hooks';
+import { createContentClient, type ContentClient } from '../content/loader';
+import { Desktop } from '../features/desktop/Desktop';
+import { preference } from '../features/desktop/preferences';
+import { YearChooser, yearTitle } from '../features/desktop/YearChooser';
+import type { YearLevel } from '../types/content';
+import { Brand } from '../ui/Brand';
+import { Icon } from '../ui/Icon';
+import { InfoDialog } from '../ui/InfoDialog';
+import { Wallpaper } from '../ui/Wallpaper';
+import { contentUrl, parseRoute, yearHome } from './routes';
 
-const years = [
-  { id: 1, title: 'First Year', subtitle: 'A fresh place to begin.', shape: 'flower' },
-  { id: 2, title: 'Second Year', subtitle: 'Find your rhythm.', shape: 'loop' },
-  { id: 3, title: 'Third Year', subtitle: 'Keep growing, at your pace.', shape: 'orb' },
-] as const;
-
-export function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  const [year, setYear] = useState<number | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const chooser = useRef<HTMLButtonElement>(null);
-  const initial = useRef(true);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('cramos-theme', theme); } catch { /* Session-only appearance. */ }
-  }, [theme]);
-
-  useEffect(() => {
-    if (initial.current) { initial.current = false; return; }
-    if (year === null) chooser.current?.focus();
-    else heading.current?.focus();
-  }, [year]);
-
-  return (
-    <main class="workspace">
-      <a class="skip-link" href="#main-heading">Skip to main content</a>
-      <header class="app-header">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span>CramOS<span class="brand-caption">your study desktop</span></div>
-        <div class="header-actions">
-          {year !== null && <button onClick={() => setYear(null)}>Switch year</button>}
-          <button aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            <span aria-hidden="true">☾</span> Dark mode
-          </button>
-        </div>
-      </header>
-      {year === null ? (
-        <section class="chooser" aria-labelledby="main-heading">
-          <p class="eyebrow">A little space to focus</p>
-          <h1 id="main-heading">Your study space, ready.</h1>
-          <p class="intro">Choose your year. Make yourself at home.</p>
-          <div class="year-row">
-            {years.map((item, index) => (
-              <button key={item.id} ref={index === 0 ? chooser : null} class={`year-card year-${item.id}`} onClick={() => setYear(item.id)}>
-                <span class="avatar" aria-hidden="true"><span class="year-number">0{item.id}</span><span class={`sculpture ${item.shape}`} /></span>
-                <strong>{item.title}</strong><span class="subtitle">{item.subtitle}</span>
-              </button>
-            ))}
-          </div>
-          <p class="guest-note">No account needed to get started.</p>
-        </section>
-      ) : (
-        <section class="subject-panel" aria-labelledby="main-heading">
-          <p class="eyebrow">{years.find(item => item.id === year)?.title} workspace</p>
-          <h1 ref={heading} id="main-heading" tabIndex={-1}>Your subjects</h1>
-          <p>Subjects are on their way. Your reviewers, assessments and practice exams will live here.</p>
-          <button onClick={() => setYear(null)}>Back to year selection</button>
-        </section>
-      )}
-      <footer>One workspace. A little more focus.</footer>
-    </main>
-  );
+export function App({ client: injectedClient }: { client?: ContentClient }) {
+  const [client] = useState(() => injectedClient ?? createContentClient(new URL(import.meta.env?.BASE_URL ?? './', location.href).href));
+  const [route, setRoute] = useState(() => parseRoute(location.hash));
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
+  const [lastYear, setLastYear] = useState<YearLevel | null>(() => { const value = preference.read('cramos-last-year'); return value === 1 || value === 2 || value === 3 ? value : null; });
+  useEffect(() => { const listener = () => setRoute(parseRoute(location.hash)); window.addEventListener('hashchange', listener); return () => window.removeEventListener('hashchange', listener); }, []);
+  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('cramos-theme', theme); } catch { /* Session-only appearance. */ } }, [theme]);
+  const year = route.type === 'library' || route.type === 'utility' || route.type === 'content' ? route.year : null;
+  useEffect(() => { if (year) { setLastYear(year); preference.write('cramos-last-year', year); } }, [year]);
+  useEffect(() => { document.title = year ? `CramOS — ${yearTitle(year)} workspace` : 'CramOS — your study space'; }, [year]);
+  const onInfo = (title: string, text: string) => setInfo({ title, text });
+  return <main class={year ? 'desktop-shell' : 'workspace'} onClick={event => {
+    // Reopening a file/folder at its current hash still needs to restore its window.
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const anchor = event.target instanceof Element ? event.target.closest('a') : null;
+    const href = anchor?.getAttribute('href');
+    if (href?.startsWith('#/') && href === location.hash && (!anchor?.target || anchor.target === '_self')) { event.preventDefault(); setRoute(parseRoute(href)); }
+  }}><Wallpaper />
+    <a class="skip-link" href="#main-heading" onClick={event => { event.preventDefault(); (document.querySelector<HTMLElement>('.window.focused h2') ?? document.getElementById('main-heading'))?.focus(); }}>Skip to main content</a>
+    <header class="app-header"><Brand caption={year ? yearTitle(year) : 'your study desktop'} /><div class="header-actions">
+      <button aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name="moon" />Dark mode</button>
+      {year && <a class="button quiet" href="#/">Switch year</a>}
+      <button onClick={() => onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.')}><Icon name="user" />{year ? 'Guest' : 'Optional sign in'}</button>
+    </div></header>
+    {route.type === 'invalid' ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Let's find your place</h1><p role="alert">{route.message}</p><a class="button" href="#/">Choose a year</a></section>
+      : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} />
+      : <><YearChooser lastYear={lastYear} pending={route.type === 'content'} onChoose={year => { location.hash = route.type === 'content' ? contentUrl(year, route.kind, route.id) : yearHome(year); }} /><footer class="entry-footer"><span>One workspace. A little more focus.</span><span>Guest workspace · sample content</span></footer></>}
+    {info && <InfoDialog title={info.title} text={info.text} onClose={() => setInfo(null)} />}
+  </main>;
 }
