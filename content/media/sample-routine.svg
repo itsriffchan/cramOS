@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180">
+  <title>A small study routine</title>
+  <desc>Read one section, recall its main idea, then revisit it.</desc>
+  <rect width="720" height="180" rx="18" fill="#edf2fc"/>
+  <g fill="#ffffff" stroke="#75829b" stroke-width="2">
+    <rect x="28" y="40" width="186" height="100" rx="14"/>
+    <rect x="267" y="40" width="186" height="100" rx="14"/>
+    <rect x="506" y="40" width="186" height="100" rx="14"/>
+  </g>
+  <g fill="none" stroke="#3856b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M228 90h25m-8-8 8 8-8 8M467 90h25m-8-8 8 8-8 8"/>
+  </g>
+  <g fill="#20283f" font-family="Segoe UI, system-ui, sans-serif" text-anchor="middle">
+    <text x="121" y="84" font-size="22" font-weight="600">Read</text>
+    <text x="121" y="111" font-size="14">One section</text>
+    <text x="360" y="84" font-size="22" font-weight="600">Recall</text>
+    <text x="360" y="111" font-size="14">The main idea</text>
+    <text x="599" y="84" font-size="22" font-weight="600">Revisit</text>
+    <text x="599" y="111" font-size="14">On Tuesday</text>
+  </g>
+</svg>

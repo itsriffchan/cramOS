@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { loadValidatedContent, projectRoot, readContent } from '../../scripts/content-files';
-import { validateContent } from '../../src/content/validation';
+import { validateContent as validateDocuments } from '../../src/content/validation';
 import type { ContentDocument, ContentFile, QuestionBank, Reviewer } from '../../src/types/content';
 
-const { files } = await readContent();
+const { files, mediaPaths } = await readContent();
+const validateContent = (input: ContentFile[], paths: ReadonlySet<string> = new Set()) => validateDocuments(input, new Set([...mediaPaths, ...paths]));
 function changed(kind: ContentDocument['kind'], change: (doc: ContentDocument) => void): ContentFile[] {
   return files.map(file => {
     const doc = JSON.parse(file.text) as ContentDocument;

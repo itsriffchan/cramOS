@@ -101,6 +101,8 @@ Check readable text, input boundaries, selection, hover and focus in both themes
 
 ## Icons, content and accessibility
 
+The implemented reviewer uses a readable material column with section navigation, examples/summary surfaces, cited media and explicit visit-only read status. Section actions focus and scroll their heading while preserving the file URL. Optional self-check groups load on request and remain ungraded; revealing locks that response until Reset. Focus moves into feedback on reveal, back to the check heading on reset, and back to Open self-checks when hidden. No timer or aggregate score is shown in a reviewer. Durable read progress is still step 5.
+
 Folders mean navigable collections; paper with lines means reviewer; checklist means assessment; spark/grid means generated practice; bookmark/flag means review marker; play/clock means resumable attempt. Every icon has a text label or accessible name. Subject icons share the folder silhouette and differ only in accent/optional initials; never imply subject taxonomy through color alone.
 
 Use native radio/checkbox/select controls and distinct blank labels. Explanations appear in a readable feedback panel after the permitted reveal event, never as hover-only tooltips. Error states include the failed action, current save status and Retry. Loading indicators use a status message and preserve layout; no fake progress bars. Results list both the learner response and correct response in words, plus source/explanation, with missed and flagged filters.

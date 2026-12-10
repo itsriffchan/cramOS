@@ -8,7 +8,7 @@ Implement in the order below; finish and check each step before starting the nex
 
 ## 1. Application and authored-content foundation
 
-Status: complete locally, 11 December 2026. Foundation verification is recorded below; current work is step 2.
+Status: complete locally, 11 December 2026. Foundation verification is recorded below; current work is step 3.
 
 - Initialize Preact, strict TypeScript and Vite, pinned dependencies/lockfile, Node runtime pin and ignored generated files.
 - Add a small runnable entry screen with light/dark appearance, preserving the standalone mockup. Full desktop migration is step 2.
@@ -25,7 +25,7 @@ Verified: clean `npm ci`; `npm run check` (planning/link checks, strict typechec
 
 ## 2. Desktop, library and navigation
 
-Status: implementation and automated checks complete locally; browser visual/layout/zoom and screen-reader acceptance pending because the browser connection is unavailable. Step 3 is the next implementation feature.
+Status: implementation and automated checks complete locally; browser visual/layout/zoom and screen-reader acceptance pending because the browser connection is unavailable. The reviewer extension is recorded in step 3.
 
 Migrate the approved year chooser, original wallpaper/icons, taskbar, Start launcher and explorer into cohesive Preact components. Add guarded hash routes, manifest-driven year/subject folders, scoped search/sorting, breadcrumbs, empty/loading/error states and bounded window lifecycle. Share theme state; no essential drag requirement. Lazy-load subject content. Verify keyboard focus restoration, theme persistence, Back/deep links, zero matching subjects and repeated open/close behavior. Covers CR-001, CR-002, CR-014, CR-016.
 
@@ -33,13 +33,21 @@ Done when: each year opens its own library and content routes resolve using the 
 
 Delivered: original wallpaper/icons and year cards, year/subject/collection hash routes with yearless file-link recovery, explorer/search/clear/sorts/breadcrumbs, Start/taskbar, keyboard snap/minimize/maximize/close/restore, bounded relative layout preferences and last-visited/recent metadata. Successful document cache is limited to two files; closing/minimizing unmounts its view and aborts pending loads. Only the requested document is fetched; bank content is not fetched to browse folders or file overviews. Generated standalone validators handle manifest/document structures without shipping the Ajv compiler.
 
-File windows currently show reviewer section headings and assessment/practice metadata, with reading and sessions clearly marked as upcoming. No assessment attempts or results are created. Preferences (`cramos-last-year`, `cramos-sort`, `cramos-windows`, `cramos-recent`) are device-only and failure-tolerant, separate from future study progress.
+Step 2 delivered reviewer section-heading overviews and assessment/practice metadata. Step 3 replaces the reviewer overview with the reader. No assessment attempts or results are created. Preferences (`cramos-last-year`, `cramos-sort`, `cramos-windows`, `cramos-recent`) are device-only and failure-tolerant, separate from future study progress.
 
 Verified: `npm run check` (strict typecheck, content/planning checks and 38 tests), `npm run build`, and HTTP smoke checks of the dev server plus the production preview under `/cramos/`. Both served valid manifests and lazily loaded reviewer/assessment/practice documents without fetching a bank. Production entry JavaScript is 44.80 kB / 16.22 kB gzip; CSS is 17.89 kB / 4.73 kB gzip; validators and the JSON parser are separate on-demand chunks. Automated DOM checks do not establish native modal behavior, layout, screen-reader conformance or heap stability. Browser visual acceptance remains an explicit outstanding check, not a passed requirement. No commit, push or deployment was performed for this step.
 
 ## 3. Reviewer experience
 
+Status: implementation, automated checks and local HTTP verification complete. Browser visual/zoom/screen-reader acceptance remains pending because the browser connection is unavailable. Step 4 is the next implementation feature.
+
 Implement sanitized restricted Markdown, ordered sections, summaries/examples, structured accessible media, section navigation and self-checks. Reuse question renderers when available without writing graded attempts. Add explicit read completion through the persistence port introduced in step 5; until then do not claim durable read progress. Verify safe links, heading hierarchy, source attribution and reveal/reset behavior. Covers CR-003 and part of CR-012.
+
+Delivered: code-split reviewer, safe token-to-Preact Markdown, section-navigation focus/scroll and observer cleanup, examples/summaries, cited original SVG, accessible image failure fallback and HTTPS source links. Optional self-checks use shared native fields and pure response evaluation for all four types. Reveal is on request, locks the current response, and Reset unlocks only that check. Invalid references/keys and bank-load errors do not block reading; failed loads offer Retry. No aggregate score, timed session or attempt record is created.
+
+Temporary reader state lives in an App-owned memory store keyed by reviewer ID/revision, bounded to 20 recent reviewer states. It survives close/minimize/year navigation within a visit; reloads and newer content revisions start fresh. Read marks are explicit and labeled temporary. Durable read completion and storage failure/recovery behavior still require the step-5 progress port. The shared `answers.ts` and `QuestionFields` are the minimum self-check primitives needed now; step 4 must reuse them.
+
+Verified: `npm run check` (55 passing tests plus planning/content validation and strict typecheck), `npm run build`, and HTTP smoke checks on the dev server and production preview under `/cramos/`. Both served revision-2 reviewer data, the original image with its image MIME type, valid Markdown, the bank index and all four self-checks; the bank was fetched only on explicit self-check loading. Tests cover safe rendering/URLs/media, exact answers/normalization, all four native controls, reveal/reset/hide focus, section-observer cleanup, visit-state boundaries, invalid content and retry. Production entry JavaScript is 46.09 kB / 16.81 kB gzip; the lazy reader/Markdown chunk is 72.46 kB / 22.35 kB gzip; CSS is 22.80 kB / 5.73 kB gzip. These are bundle sizes, not real-device performance results. DOM tests do not establish visual layout, screen-reader conformance or native browser behavior. No commit/push/deployment was performed for this step.
 
 ## 4. Shared study engine and assessment flow
 

@@ -2,7 +2,7 @@
   "formatVersion": "1.0.0",
   "kind": "reviewer",
   "id": "sample-reviewer",
-  "revision": 1,
+  "revision": 2,
   "title": "A small study routine",
   "subjectId": "sample-study-skills",
   "topicIds": [
@@ -63,6 +63,19 @@
           "body": "The sample sequence is **read → recall → revisit**. Tools used here are a notebook and a calendar.",
           "sourceIds": [
             "sample-reviewer-source"
+          ],
+          "media": [
+            {
+              "id": "sample-routine-diagram",
+              "type": "image",
+              "src": "/content/media/sample-routine.svg",
+              "alt": "Read one section, recall its main idea, then revisit it on Tuesday.",
+              "decorative": false,
+              "sourceId": "sample-reviewer-source",
+              "width": 720,
+              "height": 180,
+              "caption": "The sample routine at a glance. Original CramOS illustration."
+            }
           ]
         }
       ],

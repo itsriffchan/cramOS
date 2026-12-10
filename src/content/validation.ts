@@ -7,6 +7,7 @@ import reviewerSchema from '../../schemas/reviewer.schema.json';
 import bankSchema from '../../schemas/question-bank.schema.json';
 import definitionSchema from '../../schemas/study-definition.schema.json';
 import type { ContentDocument, ContentEntry, ContentFile, ContentIssue, Media, Question, Source, Subject } from '../types/content';
+import { httpsUrl, isSafeMediaPath } from './paths';
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 for (const schema of [common, subjectSchema, reviewerSchema, bankSchema, definitionSchema]) ajv.addSchema(schema);
@@ -16,14 +17,6 @@ const schemaIds = new Map([
 ]);
 const escapePointer = (value: string) => value.replaceAll('~', '~0').replaceAll('/', '~1');
 export interface ValidationResult { entries: ContentEntry[]; issues: ContentIssue[] }
-
-export function isSafeMediaPath(value: string): boolean {
-  try {
-    const decoded = decodeURIComponent(value);
-    return decoded.startsWith('/content/media/') && !/%(?:2f|5c)/i.test(value) && !/[\\%?#\u0000-\u001f]/.test(decoded)
-      && decoded.slice(1).split('/').every(segment => segment !== '' && segment !== '.' && segment !== '..');
-  } catch { return false; }
-}
 
 export function validateContent(files: ContentFile[], mediaPaths: ReadonlySet<string> = new Set()): ValidationResult {
   const issues: ContentIssue[] = [], entries: ContentEntry[] = [];
@@ -110,8 +103,7 @@ export function validateContent(files: ContentFile[], mediaPaths: ReadonlySet<st
     marked.walkTokens(marked.lexer(body), (token: Token) => {
       if (unsupported.has(token.type)) issue(file, pointer, 'UNSUPPORTED_MARKDOWN', `Remove ${token.type}; use supported Markdown and structured media.`);
       if (token.type === 'link' && 'href' in token) {
-        try { if (new URL(token.href as string).protocol !== 'https:') throw new Error(); }
-        catch { issue(file, pointer, 'UNSAFE_LINK', 'Use an absolute HTTPS link.'); }
+        if (!httpsUrl(String(token.href))) issue(file, pointer, 'UNSAFE_LINK', 'Use an absolute HTTPS link without whitespace or control characters.');
       }
       if (token.type === 'heading' && 'depth' in token) {
         const depth = token.depth as number;
@@ -125,8 +117,7 @@ export function validateContent(files: ContentFile[], mediaPaths: ReadonlySet<st
     const ids = localIds(file, '/sources', items);
     items.forEach((source, index) => {
       if (source.url) {
-        try { if (new URL(source.url).protocol !== 'https:') throw new Error(); }
-        catch { issue(file, `/sources/${index}/url`, 'UNSAFE_LINK', 'Provide a valid absolute HTTPS source URL.'); }
+        if (!httpsUrl(source.url)) issue(file, `/sources/${index}/url`, 'UNSAFE_LINK', 'Provide a valid absolute HTTPS source URL without whitespace or control characters.');
       }
     });
     return ids;

@@ -9,6 +9,7 @@ import { FileOverview } from './FileOverview';
 import { restoreWindows, updateWindows, windowIds, type WindowAction, type WindowId } from './windows';
 import { preference } from './preferences';
 import { yearTitle } from './YearChooser';
+import type { ReviewerSessions } from '../reviewers/session';
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());
@@ -20,7 +21,7 @@ function loadRecent(): Record<string, number> {
   return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([, time]) => typeof time === 'number' && Number.isFinite(time) && time > 0).slice(-100)) : {};
 }
 
-export function Desktop({ year, route, client, onInfo }: { year: YearLevel; route: Route; client: ContentClient; onInfo: (title: string, text: string) => void }) {
+export function Desktop({ year, route, client, onInfo, sessions }: { year: YearLevel; route: Route; client: ContentClient; onInfo: (title: string, text: string) => void; sessions: ReviewerSessions }) {
   const [catalog, setCatalog] = useState<{ value?: ContentManifest; error?: string }>({});
   const [retry, setRetry] = useState(0);
   const [windows, setWindows] = useState(() => restoreWindows(preference.read('cramos-windows')));
@@ -106,7 +107,7 @@ export function Desktop({ year, route, client, onInfo }: { year: YearLevel; rout
         const state = windows.items[id]; const resource = resourceFor(id);
         if (!state.open || state.minimized || (id !== 'explorer' && !resource)) return null;
         return <WindowFrame key={id} id={id} title={titleFor(id)} icon={id === 'explorer' ? 'folder' : id === 'reader' ? 'book' : 'check'} state={state} focused={focus === id} level={windows.order.indexOf(id)} focusTicket={focusRequest.id === id ? focusRequest.ticket : 0} onAction={action}>
-          {id === 'explorer' ? <Explorer manifest={catalog.value!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} /> : <FileOverview client={client} resource={resource!} year={year} onOpened={markOpened} />}
+          {id === 'explorer' ? <Explorer manifest={catalog.value!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} /> : <FileOverview client={client} resource={resource!} year={year} onOpened={markOpened} manifest={catalog.value!} sessions={sessions} />}
         </WindowFrame>;
       })}
     {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} workspace</p><a id="start-subjects" class="button" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" />Open subjects</a><a class="button" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="book" />Study guide</a><a class="button" href="#/">Switch year</a><button onClick={() => { setStartOpen(false); onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.'); }}>About optional sign-in</button></section>}

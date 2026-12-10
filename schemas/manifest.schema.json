@@ -44,6 +44,13 @@
           "url": {
             "type": "string",
             "pattern": "^content/[a-z][a-z0-9-]*\\.[a-f0-9]{16}\\.json$"
+          },
+          "selfCheckBankIds": {
+            "type": "array",
+            "items": {
+              "$ref": "https://cramos.invalid/schemas/v1/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
           }
         },
         "required": [

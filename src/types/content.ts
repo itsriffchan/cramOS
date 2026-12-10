@@ -47,6 +47,11 @@ export interface DropdownQuestion extends QuestionBase {
   type: 'dropdown'; slots: {id: Id; label: string; options: Choice[]; correctOptionId: Id}[];
 }
 export type Question = SingleChoiceQuestion | MultiChoiceQuestion | FillBlanksQuestion | DropdownQuestion;
+export type QuestionResponse =
+  | { type: 'single-choice'; choiceId: Id | null }
+  | { type: 'multi-choice'; choiceIds: Id[] }
+  | { type: 'fill-blanks'; values: Record<Id, string> }
+  | { type: 'dropdown'; values: Record<Id, string | null> };
 export interface QuestionBank extends Header {
   kind: 'question-bank'; subjectId: Id; sources: Source[]; questions: Question[];
 }
@@ -74,6 +79,6 @@ export interface ContentIssue { file: string; pointer: string; code: string; mes
 export interface ContentManifest {
   formatVersion: '1.0.0';
   subjects: Subject[];
-  resources: {id: Id; kind: ContentDocument['kind']; title: string; revision: number; subjectId: Id; tags: string[]; url: string}[];
+  resources: {id: Id; kind: ContentDocument['kind']; title: string; revision: number; subjectId: Id; tags: string[]; url: string; selfCheckBankIds?: Id[]}[];
 }
 export type ContentResource = ContentManifest['resources'][number];

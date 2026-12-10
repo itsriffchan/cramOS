@@ -7,6 +7,8 @@ export async function fixture() {
   const { files } = await readContent();
   const manifest: ContentManifest = { formatVersion: '1.0.0', subjects: [], resources: [] };
   const responses = new Map<string, string>();
+  const docs = files.map(file => JSON.parse(file.text) as ContentDocument);
+  const banks = new Map(docs.flatMap(doc => doc.kind === 'question-bank' ? doc.questions.map(question => [question.id, doc.id] as const) : []));
   for (const file of files) {
     const doc = JSON.parse(file.text) as ContentDocument;
     const text = `${JSON.stringify(doc)}\n`;
@@ -14,7 +16,7 @@ export async function fixture() {
     const url = `content/${doc.id}.${hash}.json`;
     responses.set(url, text);
     if (doc.kind === 'subject') manifest.subjects.push(doc);
-    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url });
+    manifest.resources.push({ id: doc.id, kind: doc.kind, title: doc.title, revision: doc.revision, subjectId: doc.kind === 'subject' ? doc.id : doc.subjectId, tags: doc.tags ?? [], url, ...(doc.kind === 'reviewer' ? { selfCheckBankIds: [...new Set(doc.sections.flatMap(section => section.selfCheckQuestionIds ?? []).map(id => banks.get(id)!))] } : {}) });
   }
   responses.set('content/manifest.json', JSON.stringify(manifest));
   const requested: string[] = [];

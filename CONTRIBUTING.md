@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The app includes year selection, light/dark appearance, manifest-driven desktop folders, search/sorting, breadcrumbs, taskbar/Start and bounded windows. Files open validated metadata/section-heading overviews. Reading bodies, assessments and study progress are later steps. Do not open root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
+Open the local URL printed by Vite. The app includes year selection, light/dark appearance, desktop folders and bounded windows. Reviewer files open the reader with sections, examples, summaries, media, citations and self-checks; assessments/practice still show file overviews. Read marks and self-check responses are visit-only; durable study progress is step 5. Do not open root `index.html` directly: it needs the dev server or a production build. The standalone mockup still opens directly.
 
 | Command | Purpose |
 | --- | --- |
@@ -60,7 +60,11 @@ Only contribute material you have permission to distribute. Record creator, sour
 
 ## Validation and preview
 
-The five authored-content schemas, generated-manifest schema and semantic author validator are implemented. Run `npm run validate:content`; errors identify a file, JSON pointer and corrective message. The browser loader also rejects malformed JSON, duplicate keys, invalid schemas and conflicting manifest/resource identities before returning typed data. Cross-bank question/source semantics remain build-validated; the loader does not fetch every bank to repeat global validation. The private attempt schema remains step 5. Restricted-Markdown author validation does not replace a safe renderer: rendering and sanitization are step 3.
+The five authored-content schemas, generated-manifest schema and semantic author validator are implemented. Run `npm run validate:content`; errors identify a file, JSON pointer and corrective message. The browser loader also rejects malformed JSON, duplicate keys, invalid schemas and conflicting manifest/resource identities before returning typed data. Cross-bank question/source semantics remain build-validated; the loader does not fetch every bank to repeat global validation. The private attempt schema remains step 5. Author validation and the step-3 safe renderer are separate checks; never use one as a replacement for the other.
+
+The reader now implements that safe renderer: Marked provides tokens, and an allowlist creates escaped Preact nodes. Raw HTML, Markdown image syntax and non-HTTPS links cannot become active content. Add images with the structured `media` field, meaningful alt text, dimensions and a valid source ID. Paths resolve under the application base, including `/cramos/`; unavailable images keep an accessible description. The original sample SVG demonstrates this path. Do not use `innerHTML` for study content.
+
+For self-check changes, verify all four native controls, exact choice-ID/set matching, blank normalization, complete dropdown maps, reveal-lock/reset behavior, source attribution, failure/retry and no aggregate grade/attempt creation. `engine/answers.ts` and `QuestionFields` are shared primitives for the future assessment engine. Generated reviewer resource metadata lists the banks containing its self-checks; banks are fetched only after Open self-checks. Read marks, section navigation and answers survive close/minimize during the current app visit through a bounded memory store; they are not written to browser storage or synced. Reload/new revision clears them. The durable repository remains step 5.
 
 Preview reviewer headings/reading width, all question controls, reveals and results through the real application once those steps are implemented. The standalone HTML is only a design preview: it cannot verify authored-bank loading, score correctness, timers or sync. Never claim a browser check or build passed merely because the planning checker succeeded.
 

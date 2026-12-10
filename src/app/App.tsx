@@ -9,9 +9,11 @@ import { Icon } from '../ui/Icon';
 import { InfoDialog } from '../ui/InfoDialog';
 import { Wallpaper } from '../ui/Wallpaper';
 import { contentUrl, parseRoute, yearHome } from './routes';
+import { createReviewerSessions } from '../features/reviewers/session';
 
 export function App({ client: injectedClient }: { client?: ContentClient }) {
   const [client] = useState(() => injectedClient ?? createContentClient(new URL(import.meta.env?.BASE_URL ?? './', location.href).href));
+  const [sessions] = useState(createReviewerSessions);
   const [route, setRoute] = useState(() => parseRoute(location.hash));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
@@ -36,7 +38,7 @@ export function App({ client: injectedClient }: { client?: ContentClient }) {
       <button onClick={() => onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.')}><Icon name="user" />{year ? 'Guest' : 'Optional sign in'}</button>
     </div></header>
     {route.type === 'invalid' ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Let's find your place</h1><p role="alert">{route.message}</p><a class="button" href="#/">Choose a year</a></section>
-      : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} />
+      : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} sessions={sessions} />
       : <><YearChooser lastYear={lastYear} pending={route.type === 'content'} onChoose={year => { location.hash = route.type === 'content' ? contentUrl(year, route.kind, route.id) : yearHome(year); }} /><footer class="entry-footer"><span>One workspace. A little more focus.</span><span>Guest workspace · sample content</span></footer></>}
     {info && <InfoDialog title={info.title} text={info.text} onClose={() => setInfo(null)} />}
   </main>;

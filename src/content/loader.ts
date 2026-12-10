@@ -1,4 +1,5 @@
 import type { ContentDocument, ContentManifest, ContentResource } from '../types/content';
+import { isSafeMediaPath } from './paths';
 
 type Validator = (data: unknown) => boolean;
 const validators = {
@@ -26,6 +27,9 @@ export function validateManifestRelations(manifest: ContentManifest): boolean {
     if (resource.kind === 'subject') {
       if (resource.id !== subject.id || resource.title !== subject.title || resource.revision !== subject.revision) return false;
     } else if (ids.has(resource.id)) return false;
+    if (resource.selfCheckBankIds) {
+      if (resource.kind !== 'reviewer' || resource.selfCheckBankIds.some(id => !manifest.resources.some(bank => bank.id === id && bank.kind === 'question-bank' && bank.subjectId === resource.subjectId))) return false;
+    }
   }
   return manifest.subjects.every(subject => manifest.resources.some(resource => resource.kind === 'subject' && resource.id === subject.id));
 }
@@ -65,6 +69,7 @@ export function createContentClient(baseUrl: string, fetcher: typeof fetch = fet
     return value;
   }
   return {
+    mediaUrl(src: string): string | null { return isSafeMediaPath(src) ? new URL(src.slice(1), base).href : null; },
     async manifest(signal: AbortSignal): Promise<ContentManifest> {
       signal.throwIfAborted();
       if (manifest) return manifest;

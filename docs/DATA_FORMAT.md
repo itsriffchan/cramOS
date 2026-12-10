@@ -23,9 +23,11 @@ Authored-content contract v1.0.0. The five authored-content schemas and build-ti
 
 Source requires `id`, `title`, `attribution`, `license` (nonempty strings), and `permission` enum `original`, `licensed`, `public-domain`, `permission-granted`. Optional `url` (HTTPS) and `locator` (page/slide/section citation). `sourceIds` resolve locally; no fake institutional provenance. Authoring tools must expose attribution and license for public presentation as appropriate. Source examples use original project fixture material.
 
-Media requires `id`, `type` (`image` in v1), `src` (root-relative `/content/media/...`), `alt` (string), `decorative` (boolean), `sourceId` (local source reference), `width` and `height` (positive integers). Optional `caption` string. Nondecorative images need meaningful nonempty alt; decorative images require `alt: ""`. No audio/video in MVP. All referenced files must exist; license provenance is mandatory. The fixture uses no media so it has no missing media dependencies.
+Media requires `id`, `type` (`image` in v1), `src` (root-relative `/content/media/...`), `alt` (string), `decorative` (boolean), `sourceId` (local source reference), `width` and `height` (positive integers). Optional `caption` string. Nondecorative images need meaningful nonempty alt; decorative images require `alt: ""`. No audio/video in MVP. All referenced files must exist; license provenance is mandatory. The reviewer fixture now uses the original `content/media/sample-routine.svg`; its revision is 2. The build copies that image to the generated output, and the reader resolves it under the application base.
 
 Supported rich text is a restricted Markdown string: paragraphs, h2–h4 headings, lists, emphasis, strong, inline/fenced code and HTTPS links. Top-level h1 belongs to the page. Disable raw HTML, embedded media syntax and executable URLs; render via an allowlisted sanitizer. Media use the structured field above. Math/LaTeX and arbitrary embeds are future additions. Plain text fields never interpret Markdown.
+
+The implemented reader sanitizes by converting allowlisted tokens directly to escaped Preact nodes; it never inserts authored HTML strings. Unsupported passages show an unavailable-format message while other blocks remain readable. Links open HTTPS destinations in a new tab with `noopener noreferrer` and an accessible notice. Fenced code stays literal text. Body heading levels are normalized below the surrounding section/block heading without upward jumps into the desktop outline; levels deeper than h6 use `role="heading"` with `aria-level`. Marked's HTML output is not used.
 
 ## Subject
 
@@ -59,31 +61,88 @@ Block requires `id`, `type` (`text`, `example`, `summary`), `body` (nonempty res
   "formatVersion": "1.0.0",
   "kind": "reviewer",
   "id": "sample-reviewer",
-  "revision": 1,
+  "revision": 2,
   "title": "A small study routine",
   "subjectId": "sample-study-skills",
-  "topicIds": ["sample-recall", "sample-planning"],
+  "topicIds": [
+    "sample-recall",
+    "sample-planning"
+  ],
   "sources": [
-    {"id": "sample-reviewer-source", "title": "CramOS sample routine", "attribution": "CramOS planning fixture", "license": "Project-original example; release license pending", "permission": "original"}
+    {
+      "id": "sample-reviewer-source",
+      "title": "CramOS sample routine",
+      "attribution": "CramOS planning fixture",
+      "license": "Project-original example; release license pending",
+      "permission": "original"
+    }
   ],
   "sections": [
     {
       "id": "routine-read",
       "heading": "Read, close, recall",
       "blocks": [
-        {"id": "recall-intro", "type": "text", "body": "In this sample routine, read one section, close it, and recall its main idea.", "sourceIds": ["sample-reviewer-source"]},
-        {"id": "recall-example", "type": "example", "heading": "Try a prompt", "body": "Write one sentence answering: **What was the main idea?**", "sourceIds": ["sample-reviewer-source"]}
+        {
+          "id": "recall-intro",
+          "type": "text",
+          "body": "In this sample routine, read one section, close it, and recall its main idea.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        },
+        {
+          "id": "recall-example",
+          "type": "example",
+          "heading": "Try a prompt",
+          "body": "Write one sentence answering: **What was the main idea?**",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        }
       ],
-      "selfCheckQuestionIds": ["sample-q-recall"]
+      "selfCheckQuestionIds": [
+        "sample-q-recall"
+      ]
     },
     {
       "id": "routine-plan",
       "heading": "Plan a return visit",
       "blocks": [
-        {"id": "plan-example", "type": "example", "body": "The example return visit is on Tuesday.", "sourceIds": ["sample-reviewer-source"]},
-        {"id": "plan-summary", "type": "summary", "body": "The sample sequence is **read → recall → revisit**. Tools used here are a notebook and a calendar.", "sourceIds": ["sample-reviewer-source"]}
+        {
+          "id": "plan-example",
+          "type": "example",
+          "body": "The example return visit is on Tuesday.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ]
+        },
+        {
+          "id": "plan-summary",
+          "type": "summary",
+          "body": "The sample sequence is **read → recall → revisit**. Tools used here are a notebook and a calendar.",
+          "sourceIds": [
+            "sample-reviewer-source"
+          ],
+          "media": [
+            {
+              "id": "sample-routine-diagram",
+              "type": "image",
+              "src": "/content/media/sample-routine.svg",
+              "alt": "Read one section, recall its main idea, then revisit it on Tuesday.",
+              "decorative": false,
+              "sourceId": "sample-reviewer-source",
+              "width": 720,
+              "height": 180,
+              "caption": "The sample routine at a glance. Original CramOS illustration."
+            }
+          ]
+        }
       ],
-      "selfCheckQuestionIds": ["sample-q-tools", "sample-q-day", "sample-q-sequence"]
+      "selfCheckQuestionIds": [
+        "sample-q-tools",
+        "sample-q-day",
+        "sample-q-sequence"
+      ]
     }
   ]
 }
@@ -275,9 +334,9 @@ Each schema uses a stable URI `$id` under `https://cramos.invalid/schemas/v1/` (
 
 Validation pipeline: parse with duplicate-key detection → structural schemas → index IDs → resolve relationships → check semantic invariants → sanitize/render preview. Validate all content before build and again when loading remote content. Emit all useful errors together, for example:
 
-Current commands are `npm run validate:content` and `npm run build:content`. Build-time validation includes the stages through semantic invariants, plus safe supported-Markdown checks and media existence/path checks. Runtime structural validation is now implemented; actual sanitized rendering is step 3. The manifest contains subject metadata and resource URLs, with no question keys; per-document hashed files contain the complete authored content, including inspectable answers. Resource URLs are relative to the application base, supporting a repository subpath. Generated output lives in ignored `public/content/`; it is not author-edited source. Validation failures leave the last generated manifest untouched; content files are written before switching the manifest.
+Current commands are `npm run validate:content` and `npm run build:content`. Build-time validation includes the stages through semantic invariants, plus safe supported-Markdown checks and media existence/path checks. Runtime structural validation and safe reader rendering are now implemented. The manifest contains subject metadata and resource URLs, with no question keys; per-document hashed files contain the complete authored content, including inspectable answers. Resource URLs are relative to the application base, supporting a repository subpath. Generated output lives in ignored `public/content/`; it is not author-edited source. Validation failures leave the last generated manifest untouched; content files are written before switching the manifest.
 
-Step 2 adds `schemas/manifest.schema.json`: required `formatVersion: "1.0.0"`, `subjects` (full Subject metadata, possibly empty) and `resources`. Every resource requires `id`, `kind`, `title`, `revision`, `subjectId`, `tags` (possibly empty), and `url` matching `content/<stable-id>.<16-lowercase-hex-hash>.json`. Extra fields are rejected. Resource IDs must be unique, subjects must resolve, subject resources must match subject metadata, and topic IDs must not conflict. The browser rejects malformed/duplicate-key JSON and structurally invalid manifests/documents using generated standalone validators. Fetched document kind/ID/title/revision/subject must match its resource metadata. Global question-bank semantics remain build-time checks; bank loading is deferred until needed by the future engine. Actual Markdown rendering/sanitization remains step 3.
+Step 2 adds `schemas/manifest.schema.json`: required `formatVersion: "1.0.0"`, `subjects` (full Subject metadata, possibly empty) and `resources`. Every resource requires `id`, `kind`, `title`, `revision`, `subjectId`, `tags` (possibly empty), and `url` matching `content/<stable-id>.<16-lowercase-hex-hash>.json`. Step 3 adds optional `selfCheckBankIds`, a unique ID array allowed only on reviewer resources, generated from their referenced questions. It contains same-subject bank IDs, not question keys, and avoids guessing/loading every bank when self-checks open. A missing index leaves reading available and reports unavailable self-checks. Extra fields are rejected. Resource IDs must be unique, subjects and indexed banks must resolve, subject resources must match subject metadata, and topic IDs must not conflict. Fetched document kind/ID/title/revision/subject must match its resource metadata. Global question-bank semantics remain build-time checks; selected self-checks additionally validate answer-key/source/topic integrity before feedback. Banks are loaded only on explicit self-check opening or by the future study engine. Safe reader rendering is now implemented.
 
 ```text
 content/banks/sample-bank.json#/questions/1/correctChoiceIds/0

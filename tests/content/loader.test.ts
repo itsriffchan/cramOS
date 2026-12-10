@@ -24,6 +24,8 @@ test('runtime manifest rejects versions, extra keys, duplicate IDs and unsafe re
     (doc: ContentManifest) => { doc.resources.push(doc.resources[0]!); },
     (doc: ContentManifest) => { doc.resources[0]!.url = 'https://other.test/private.json'; },
     (doc: ContentManifest) => { doc.resources[0]!.subjectId = 'missing'; },
+    (doc: ContentManifest) => { doc.resources.find(resource => resource.kind === 'reviewer')!.selfCheckBankIds = ['missing']; },
+    (doc: ContentManifest) => { doc.resources.find(resource => resource.kind === 'assessment')!.selfCheckBankIds = []; },
   ]) {
     const data = await fixture(); change(data.manifest);
     data.responses.set('content/manifest.json', JSON.stringify(data.manifest));
