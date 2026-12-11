@@ -23,7 +23,9 @@ async function mountReader() {
   dom.window.history.replaceState(null, '', '#/year/1/reviewer/sample-reviewer');
   const client = createContentClient('https://example.test/cramos/', data.fetcher);
   render(h(App, { client }));
-  await screen.findByRole('navigation', { name: 'Reviewer sections' });
+  // Allow cold lazy-module loading under concurrent test workers. This DOM
+  // readiness check is not the browser performance budget.
+  await screen.findByRole('navigation', { name: 'Reviewer sections' }, { timeout: 3000 });
   return { ...data, client };
 }
 function section(name: string) { return screen.getByRole('region', { name }); }

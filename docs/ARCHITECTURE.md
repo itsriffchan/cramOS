@@ -143,7 +143,7 @@ Build a lightweight manifest with subject/year/title/type metadata and versioned
 
 Implemented loader behavior: the manifest has subject metadata and tagged resource descriptors; files are fetched only when opened. Precompiled validators are code-split by document type, and jsonc-parser loads on demand for strict duplicate-key checks. The Ajv compiler and author Markdown validator are not imported by the shell. Successful document LRU holds at most two files; aborted/failed responses are not cached. Closed/minimized windows unmount subscriptions and abort pending work. Layout persistence stores only validated left/center/right and maximize choices, so arbitrary off-screen pixel coordinates cannot be restored. No heap-growth or real-device responsiveness claim is made from unit/DOM tests.
 
-Proposed budgets, to be validated after implementation:
+Budgets below are release targets. `npm run check:release` enforces gzip sizes; device and browser targets still require measured acceptance. See [RELEASE_CHECKS](RELEASE_CHECKS.md) for accounting and current results.
 
 | Measure | Target / method |
 | --- | --- |
@@ -155,6 +155,8 @@ Proposed budgets, to be validated after implementation:
 | Repeated open/close | Ten cycles release window listeners/timers; retained heap after GC does not trend upward; log before/after on the same test machine |
 
 Measure at 1280×800 and 1440×900 when tools permit, on an agreed ordinary laptop and a CPU/network-throttled browser. Record hardware/browser/content size. “Any device” is a performance intention, not a guarantee; phone/tablet layout remains future scope. Avoid continuous animations, heavy OS emulation frameworks and virtualization until measurements justify them. Introducing a large animation/UI package needs an explicit bundle-cost rationale.
+
+Startup accounting includes the shell plus boot-time parser/catalogue/conditional progress validators and their static imports. Every remaining deferred chunk counts toward the added-study budget, including reviewer/recovery code. Core engine/store rules currently share the shell; study views remain lazy. `measure:selection` exercises strict bank loading and sampling with synthetic data in Node. Large-bank semantic checks yield every 50 candidates and recheck aborts; strict parsing/schema checks still require browser task profiling. A Node elapsed total or event-loop delay does not establish a browser task, Web Vitals or heap budget.
 
 ## Contributor recipes
 
@@ -185,4 +187,4 @@ Key decisions: one shared engine; source JSON separate from progress; no mandato
 
 Available now: `npm ci`, `npm run dev`, `npm run check`, `npm run build` and `npm run preview`. See [CONTRIBUTING](../CONTRIBUTING.md) for individual commands and Windows `npm.cmd` use. `npm run check` runs planning/link checks, typecheck, the schema/semantic validator and the current content tests. The planning checker still validates document paths, the five JSON fixture relationships and mockup script syntax; it does not replace the content validator or browser checks. The existing static mockup can still be opened directly.
 
-No lint/browser-test script exists yet. CI is configured for dependency install, aggregate checks and production build, but is not claimed to have run on GitHub. Full keyboard, screen-reader and performance acceptance remains for the corresponding feature/release steps. Browser visual verification was blocked by unavailable browser integration/unsupported Windows URL enforcement; HTTP smoke checks and bundle sizes alone do not establish visual correctness or responsiveness.
+No lint/browser-test script exists yet. CI is configured for dependency install, aggregate checks and the production release gate, but is not claimed to have run on GitHub. Full keyboard, screen-reader and performance acceptance remains for the corresponding feature/release steps. Browser visual verification was blocked by unavailable browser integration/unsupported Windows URL enforcement; HTTP smoke checks and bundle sizes alone do not establish visual correctness or responsiveness.

@@ -99,6 +99,10 @@ If accounts are revisited, before service integration resolve provider, hosting,
 
 ## 8. Release checks and real content
 
+Status: engineering hardening and repeatable release gates implemented locally; final verification is recorded in [RELEASE_CHECKS](RELEASE_CHECKS.md). This step remains open for native-browser accessibility/performance/memory acceptance and development dependency remediation. The user chose to retain sample content for now; real curriculum and public release decisions remain deferred.
+
+Delivered: production asset graph and relative-path checks, validated source-to-artifact content/media integrity, startup/deferred/CSS gzip gates in CI, a reproducible Node-only 1,000-question diagnostic, interruptible large-bank semantic validation and regression checks, improved choice text/control sizing, primary-hover contrast and dark theme tokens. Account scope remains unchanged. See the release report for measured values and outstanding evidence; no public release is implied.
+
 For the current local-only delivery, account-service provisioning and cloud authorization acceptance are deferred with Step 7; they do not block local release checks. Preserve local owner isolation and recovery tests.
 
 Obtain authorized subject/content lists and verify answers/sources. Complete keyboard/screen-reader/contrast checks, both themes, documented desktop browser/device coverage, bundle analysis and measured performance/memory budgets. Confirm invalid content blocks deployment and remote ownership rules are enforced. Choose hosting and release only with the user's deployment instruction. Covers CR-011–014 and the remaining release acceptance criteria.

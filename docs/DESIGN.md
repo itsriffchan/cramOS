@@ -90,9 +90,9 @@ Dark uses deep navy surfaces with lavender-blue accents, retaining the original 
 | Wallpaper base | `#121829`, with restrained violet/blue gradients |
 | Reading/window surface | `#1a2235` |
 | Raised control/chrome | `#202a40` |
-| Text / muted text | `#e8ecf7` / `#b5bed4` |
+| Text / muted text | `#e8ecf7` / `#b8c1d7` |
 | Primary | `#adc1ff` with `#151d32` text |
-| Decorative / meaningful control border | `#38435c` / `#74839f` |
+| Decorative / meaningful control border | `#38435c` / `#929fba` |
 | Focus | `#b3c7ff` |
 
 Remember only `light` or `dark` in device preference key `cramos-theme`, separate from attempts and account sync. Restore a valid saved dark choice before the first paint where scripting permits; missing, invalid or inaccessible storage falls back to light. If saving fails, the theme still works for the current visit. This is the one persistent setting in the mockup; study progress remains unsaved. No automatic system-theme switching is required for this enhancement. Switching appearance must preserve focus, current answers, elapsed timing, window position and navigation state. Do not animate the entire palette.

@@ -15,7 +15,7 @@ Open the local URL Vite prints. On Windows PowerShell, use `npm.cmd` if `npm.ps1
 
 ```sh
 npm run check
-npm run build
+npm run check:release
 npm run preview
 ```
 
@@ -32,3 +32,5 @@ Practice has the same elapsed timer, flags, optional forward-only mode, save/res
 `check` includes strict TypeScript, authored JSON validation, documentation checks, loader/route/window tests, engine/IndexedDB transaction tests and reader/assessment/recovery/desktop DOM interactions. `build` validates content before generating `dist/`. Browser visual, native dialog, screen-reader and layout acceptance remain pending; DOM checks are not a browser audit. Generated content/validators and dependencies are ignored by Git; publish a complete production build, not individual source JSON files.
 
 Authoring format: [DATA_FORMAT](docs/DATA_FORMAT.md). Setup and contribution workflow: [CONTRIBUTING](CONTRIBUTING.md). Keep each commit focused on one feature or coherent fix, with its related docs and checks.
+
+Release engineering: `npm run check:release` builds and verifies asset/content integrity and gzip budgets; `npm run measure:selection` runs a Node-only 1,000-question diagnostic. See the [release report](docs/RELEASE_CHECKS.md) for measurements and outstanding browser, accessibility, performance and dependency checks. Sample content remains in place by choice; this is not public-release approval.

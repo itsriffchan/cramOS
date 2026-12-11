@@ -1,10 +1,11 @@
 .progress-notice { position: relative; z-index: 20; max-width: 350px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--window); font-size: 12px; }
-.progress-notice > details > summary { max-width: 310px; }
+.progress-notice > details > summary { max-width: 310px; min-height: 44px; align-content: center; }
 .progress-notice > details > .progress-tools { position: absolute; top: calc(100% + 10px); left: 0; width: 350px; max-height: 55vh; overflow: auto; padding: 14px; border-radius: 12px; background: var(--window); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .progress-notice p { margin: 3px 0 8px; }
-.progress-notice button { padding: 6px 10px; min-height: 34px; margin-right: 6px; font-size: 12px; }
+.progress-notice button { padding: 6px 10px; min-height: 44px; margin-right: 6px; font-size: 12px; }
 .progress-error, .progress-memory { border-color: var(--control); }
 .progress-notice details { margin-top: 12px; }
+.progress-notice > details { margin-top: 0; }
 .progress-notice summary { cursor: pointer; }
 .progress-notice dialog { max-width: 580px; font-size: 15px; }
 .saved-sessions { padding: 0 4px 24px; }

@@ -12,7 +12,7 @@
 .study-setting { padding: 18px 0; }
 .study-setting small { display: block; font-weight: 400; color: var(--muted); }
 .question-navigator { display: flex; gap: 7px; flex-wrap: wrap; margin: 24px 0; }
-.question-navigator button { min-width: 40px; min-height: 38px; font-variant-numeric: tabular-nums; }
+.question-navigator button { min-width: 44px; min-height: 44px; font-variant-numeric: tabular-nums; }
 .question-navigator [aria-current="step"] { box-shadow: inset 0 0 0 2px currentColor; font-weight: 700; }
 .study-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 26px; }
 .flag-button { margin-top: 18px; }

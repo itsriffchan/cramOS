@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const files = [
   'docs/REQUIREMENTS.md', 'docs/DESIGN.md', 'docs/DATA_FORMAT.md',
-  'docs/ARCHITECTURE.md', 'docs/IMPLEMENTATION_PLAN.md', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md'
+  'docs/ARCHITECTURE.md', 'docs/IMPLEMENTATION_PLAN.md', 'docs/RELEASE_CHECKS.md', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md'
 ];
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 let linkCount = 0;

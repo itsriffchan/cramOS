@@ -18,7 +18,7 @@
   --chrome: #202a40;
   --panel: #171f31;
   --line: #38435c;
-  --control: #74839f;
+  --control: #929fba;
   --card: #202a40;
   --hover: #2d3b56;
   --selected: #344d7f;
@@ -41,6 +41,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .muted { color: var(--muted); }
 .quiet { background: transparent; border-color: transparent; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.primary:hover { background: var(--accent); color: var(--accent-text); box-shadow: inset 0 0 0 2px var(--accent-text); }
 .brand-mark { display: grid; grid-template-columns: repeat(2,8px); gap: 3px; transform: rotate(-8deg); }
 .brand-mark i { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
 .brand-mark i:last-child { opacity: .5; }

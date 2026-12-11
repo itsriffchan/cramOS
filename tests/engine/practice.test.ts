@@ -13,6 +13,23 @@ import { loadPractice } from '../../src/features/study/loadPractice';
 import type { Assessment, QuestionBank } from '../../src/types/content';
 
 const options = () => ({ id: crypto.randomUUID(), seed: 'practice-regression', year: 1 as const, examMode: false, clock: startClock({ wall: 1000, monotonic: 100 }) });
+
+test('large bank validation yields for cancellation and still rejects invalid late candidates', async () => {
+  const { data, definition, pool } = await practiceFixture();
+  const resource = data.manifest.resources.find(item => item.kind === 'question-bank')!;
+  const bank = JSON.parse(data.responses.get(resource.url)!) as QuestionBank;
+  bank.questions = Array.from({ length: 1000 }, (_, index) => ({ ...structuredClone(pool[0]!.question), id: `large-q-${index}` }));
+  // Resolve immediately so cancellation can only be serviced by semantic
+  // validation yielding, rather than an earlier parser/network await.
+  const client = { ...createContentClient('https://example.test/cramos/', data.fetcher), document: async () => structuredClone(bank) };
+  const controller = new AbortController();
+  const pending = loadPractice(client, data.manifest, definition, controller.signal);
+  const abort = setTimeout(() => controller.abort(), 0);
+  try { await assert.rejects(() => pending, error => error instanceof Error && error.name === 'AbortError'); }
+  finally { clearTimeout(abort); }
+  bank.questions[999]!.topicIds = ['unavailable-topic'];
+  await assert.rejects(() => loadPractice(client, data.manifest, definition, new AbortController().signal), /invalid questions or references/);
+});
 test('practice filters use OR within topics/types/difficulty, AND across dimensions and every selected tag', async () => {
   const { pool } = await practiceFixture(), any = emptyFilters();
   const learner = { ...any, topicIds: ['sample-planning'], difficulties: ['easy' as const], tags: ['sample'] };
