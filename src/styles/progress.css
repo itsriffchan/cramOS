@@ -8,6 +8,9 @@
 .progress-notice > details { margin-top: 0; }
 .progress-notice summary { cursor: pointer; }
 .progress-notice dialog { max-width: 580px; font-size: 15px; }
+.desktop-shell > .progress-notice { position: absolute; bottom: 2px; left: 12px; z-index: 105; max-width: 280px; padding: 0 8px; border-color: transparent; border-radius: 8px; background: var(--taskbar); }
+.desktop-shell > .progress-notice:has(> details[open]) { border-color: var(--control); background: var(--window); }
+.desktop-shell > .progress-notice > details > .progress-tools { top: auto; bottom: calc(100% + 8px); }
 .saved-sessions { padding: 0 4px 24px; }
 .saved-sessions ul { padding-left: 22px; }
 .saved-sessions li { margin-bottom: 14px; }

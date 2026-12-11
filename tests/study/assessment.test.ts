@@ -85,7 +85,10 @@ test('forward-only cancel preserves editability; confirmed Next, close, Back and
   assert((screen.getByRole('button', { name: /^Question 1,.*locked/ }) as HTMLButtonElement).disabled);
   assert.equal(screen.queryByRole('button', { name: 'Previous' }), null);
   await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' }));
-  route('#/year/2/continue');
+  await user.click(screen.getByRole('button', { name: 'Open Start launcher' }));
+  await user.click(screen.getByRole('link', { name: 'Switch year' }));
+  await user.click(await screen.findByRole('button', { name: /Second Year/ }));
+  await user.click(within(await screen.findByRole('navigation', { name: 'Desktop shortcuts' })).getByRole('link', { name: 'Continue studying' }));
   await user.click(await screen.findByRole('link', { name: 'Resume active assessment' }));
   await screen.findByRole('heading', { name: 'Question 2' }); assert.match(location.hash, /^#\/year\/1\/(assessment|attempt)\//);
   await user.click(screen.getByRole('link', { name: 'Back to folder' }));

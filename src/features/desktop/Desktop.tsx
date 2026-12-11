@@ -4,6 +4,8 @@ import type { ContentClient } from '../../content/loader';
 import { routeError, yearHome, type Collection, type Route } from '../../app/routes';
 import { WindowFrame } from '../../ui/WindowFrame';
 import { Icon } from '../../ui/Icon';
+import { Brand } from '../../ui/Brand';
+import { Taskbar } from '../../ui/Taskbar';
 import { Explorer } from './Explorer';
 import { FileOverview } from './FileOverview';
 import { restoreWindows, updateWindows, windowIds, type WindowAction, type WindowId } from './windows';
@@ -12,17 +14,12 @@ import { yearTitle } from './YearChooser';
 import type { ReviewerSessions } from '../reviewers/session';
 import type { StudySessions } from '../study/session';
 
-function Clock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => { const timer = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(timer); }, []);
-  return <time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' }).format(now)}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'Asia/Taipei' }).format(now)}</span></time>;
-}
 function loadRecent(): Record<string, number> {
   const value = preference.read('cramos-recent');
   return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([, time]) => typeof time === 'number' && Number.isFinite(time) && time > 0).slice(-100)) : {};
 }
 
-export function Desktop({ year, route, client, onInfo, sessions, studySessions }: { year: YearLevel; route: Route; client: ContentClient; onInfo: (title: string, text: string) => void; sessions: ReviewerSessions; studySessions: StudySessions }) {
+export function Desktop({ year, route, client, onInfo, sessions, studySessions, theme, onToggleTheme }: { year: YearLevel; route: Route; client: ContentClient; onInfo: (title: string, text: string) => void; sessions: ReviewerSessions; studySessions: StudySessions; theme: 'light' | 'dark'; onToggleTheme: () => void }) {
   const [catalog, setCatalog] = useState<{ value?: ContentManifest; error?: string }>({});
   const [retry, setRetry] = useState(0);
   const [windows, setWindows] = useState(() => restoreWindows(preference.read('cramos-windows')));
@@ -114,7 +111,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions }
   return <section class="desktop-stage" aria-label={`${yearTitle(year)} desktop`}>
     <h1 id="main-heading" class="sr-only" tabIndex={-1}>{yearTitle(year)} study desktop</h1>
     <nav class="desktop-shortcuts" aria-label="Desktop shortcuts"><a id="subjects-shortcut" href={yearHome(year)} onClick={event => { if (location.hash === yearHome(year)) { event.preventDefault(); show('explorer'); } }}><Icon name="folder" /><span>Subjects</span></a><a href={`${yearHome(year)}/continue`}><Icon name="book" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="spark" /><span>Study guide</span></a></nav>
-    <div class="wallpaper-note" aria-hidden="true"><p>A little progress.<br />A little more you.</p><small>YOUR SPACE TO FIGURE THINGS OUT</small></div>
+    <div class="wallpaper-brand" aria-hidden="true"><Brand caption={yearTitle(year)} /></div>
     {!manifest || error ? <section class="library-notice" aria-label="Library status">{catalog.error || error ? <><Icon name="info" /><h2>Let's find your place</h2><p role="alert">{catalog.error ?? error}</p>{catalog.error && <button onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload library</button>}<a class="button" href={yearHome(year)}>Back to subjects</a><a class="button" href="#/">Choose a year</a></> : <p role="status">Opening your study library…</p>}</section>
       : windowIds.map(id => {
         const state = windows.items[id]; const resource = resourceFor(id);
@@ -123,9 +120,12 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions }
           {id === 'explorer' ? <Explorer manifest={manifest!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={`${resource!.id}:${fileIds[id]}`} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={manifest!} sessions={sessions} studySessions={studySessions} {...(id === 'study' && fileIds.study?.startsWith('attempt:') ? { attemptId: fileIds.study.slice(8) } : {})} />}
         </WindowFrame>;
       })}
-    {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} workspace</p><a id="start-subjects" class="button" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" />Open subjects</a><a class="button" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="book" />Study guide</a><a class="button" href="#/">Switch year</a><button onClick={() => { setStartOpen(false); onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.'); }}>About local progress</button></section>}
-    <footer class="taskbar"><span class="taskbar-guest"><i />Guest workspace</span><nav aria-label="Taskbar"><button id="start-button" aria-label="Open Start launcher" aria-expanded={startOpen} aria-controls={startOpen ? 'start-launcher' : undefined} onClick={() => setStartOpen(open => !open)}><span class="start-mark" aria-hidden="true"><i /><i /><i /><i /></span></button>
+    {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} workspace</p><a id="start-subjects" class="button" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" />Open subjects</a><a class="button" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="book" />Study guide</a>
+      <a class="button" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="check" />Continue studying</a>
+      <div class="start-profile"><button class="start-profile-button" aria-label="About local progress" onClick={() => { setStartOpen(false); document.getElementById('start-button')?.focus(); onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.'); }}><Icon name="user" /><span><strong>Guest workspace</strong><small>Local progress</small></span></button><a class="button quiet" href="#/"><Icon name="arrow" />Switch year</a></div>
+    </section>}
+    <Taskbar theme={theme} onToggleTheme={onToggleTheme}><button id="start-button" aria-label="Open Start launcher" aria-expanded={startOpen} aria-controls={startOpen ? 'start-launcher' : undefined} onClick={() => setStartOpen(open => !open)}><span class="start-mark" aria-hidden="true"><i /><i /><i /><i /></span></button>
       {windowIds.filter(id => id === 'explorer' || windows.items[id].open).map(id => <button id={`task-${id}`} key={id} class={windows.items[id].open ? 'running' : ''} aria-label={`Show ${titleFor(id)}`} aria-pressed={focus === id && !windows.items[id].minimized} title={titleFor(id)} onClick={() => show(id)}><Icon name={id === 'explorer' ? 'folder' : id === 'reader' ? 'book' : 'check'} /></button>)}
-    </nav><Clock /></footer>
+    </Taskbar>
   </section>;
 }

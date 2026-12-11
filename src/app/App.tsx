@@ -14,6 +14,7 @@ import { createStudySessions } from '../features/study/session';
 import { createIndexedDbRepository } from '../persistence/indexedDb';
 import type { ProgressRepository } from '../persistence/repository';
 import { ProgressNotice } from '../ui/ProgressNotice';
+import { Taskbar } from '../ui/Taskbar';
 
 export function App({ client: injectedClient, repository }: { client?: ContentClient; repository?: ProgressRepository }) {
   const [client] = useState(() => injectedClient ?? createContentClient(new URL(import.meta.env?.BASE_URL ?? './', location.href).href));
@@ -40,6 +41,7 @@ export function App({ client: injectedClient, repository }: { client?: ContentCl
   useEffect(() => { if (year) { setLastYear(year); preference.write('cramos-last-year', year); } }, [year]);
   useEffect(() => { document.title = year ? `CramOS — ${yearTitle(year)} workspace` : 'CramOS — your study space'; }, [year]);
   const onInfo = (title: string, text: string) => setInfo({ title, text });
+  const toggleTheme = () => setTheme(previous => previous === 'dark' ? 'light' : 'dark');
   return <main class={year ? 'desktop-shell' : 'workspace'} onClick={event => {
     // Reopening a file/folder at its current hash still needs to restore its window.
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -48,14 +50,13 @@ export function App({ client: injectedClient, repository }: { client?: ContentCl
     if (href?.startsWith('#/') && href === location.hash && (!anchor?.target || anchor.target === '_self')) { event.preventDefault(); setRoute(parseRoute(href)); }
   }}><Wallpaper />
     <a class="skip-link" href="#main-heading" onClick={event => { event.preventDefault(); (document.querySelector<HTMLElement>('.window.focused h2') ?? document.getElementById('main-heading'))?.focus(); }}>Skip to main content</a>
-    <header class="app-header"><Brand caption={year ? yearTitle(year) : 'your study desktop'} /><ProgressNotice sessions={studySessions} /><div class="header-actions">
-      <button aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name="moon" />Dark mode</button>
-      {year && <a class="button quiet" href="#/">Switch year</a>}
+    {year ? <ProgressNotice sessions={studySessions} /> : <header class="app-header"><Brand /><ProgressNotice sessions={studySessions} /><div class="header-actions">
+      <button aria-pressed={theme === 'dark'} onClick={toggleTheme}><Icon name="moon" />Dark mode</button>
       <button onClick={() => onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.')}><Icon name="user" />Local progress</button>
-    </div></header>
+    </div></header>}
     {route.type === 'invalid' ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Let's find your place</h1><p role="alert">{route.message}</p><a class="button" href="#/">Choose a year</a></section>
-      : year && !loaded ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Your saved study space</h1><p>Opening browser progress. Use Retry if storage is unavailable.</p></section>
-      : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} sessions={sessions} studySessions={studySessions} />
+      : year && !loaded ? <section class="desktop-stage" aria-label={`${yearTitle(year)} desktop`}><section class="library-notice"><h1 id="main-heading" tabIndex={-1}>Your saved study space</h1><p>Opening browser progress. Use Retry if storage is unavailable.</p></section><Taskbar theme={theme} onToggleTheme={toggleTheme}><a class="button quiet" href="#/">Choose a year</a></Taskbar></section>
+      : year ? <Desktop key={year} year={year} route={route} client={client} onInfo={onInfo} sessions={sessions} studySessions={studySessions} theme={theme} onToggleTheme={toggleTheme} />
       : <><YearChooser lastYear={lastYear} pending={route.type === 'content'} onChoose={year => { location.hash = route.type === 'content' ? contentUrl(year, route.kind, route.id) : yearHome(year); }} /><footer class="entry-footer"><span>One workspace. A little more focus.</span><span>Guest workspace · sample content</span></footer></>}
     {info && <InfoDialog title={info.title} text={info.text} onClose={() => setInfo(null)} />}
   </main>;

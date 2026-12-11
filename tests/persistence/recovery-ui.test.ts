@@ -13,16 +13,37 @@ Object.assign(dom.window.HTMLDialogElement.prototype, { showModal(this: HTMLDial
 const { render, screen, within, cleanup, waitFor, fireEvent } = await import('@testing-library/preact');
 const { default: userEvent } = await import('@testing-library/user-event');
 const { h } = await import('preact'); const { App } = await import('../../src/app/App');
-beforeEach(() => { dom.window.history.replaceState(null, '', '/cramos/'); localStorage.clear(); }); afterEach(cleanup); after(() => dom.window.close());
+beforeEach(() => { dom.window.history.replaceState(null, '', '/cramos/'); localStorage.clear(); document.documentElement.dataset.theme = 'light'; }); afterEach(cleanup); after(() => dom.window.close());
 const user = () => userEvent.setup({ document });
 const go = (hash: string) => { dom.window.history.replaceState(null, '', hash); fireEvent(window, new dom.window.HashChangeEvent('hashchange')); };
 async function start() { await user().click(await screen.findByRole('button', { name: 'Start assessment' })); await screen.findByRole('radio', { name: 'Recall its main idea' }); }
+
+test('Start profile opens local progress information and restores focus to its persistent launcher', async () => {
+  const data = await fixture();
+  go('#/year/1'); render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher) }));
+  await screen.findByRole('heading', { name: 'File explorer' });
+  const actions = user(), launcher = screen.getByRole('button', { name: 'Open Start launcher' });
+  await actions.click(launcher);
+  const pane = screen.getByRole('region', { name: 'A good place to start.' });
+  assert(within(pane).getByRole('link', { name: 'Switch year' }));
+  assert(within(pane).getByText('Guest workspace'));
+  await actions.click(within(pane).getByRole('button', { name: 'About local progress' }));
+  assert.equal(screen.queryByRole('region', { name: 'A good place to start.' }), null);
+  const dialog = screen.getByRole('dialog', { name: 'Your progress stays on this browser.' });
+  assert(within(dialog).getByText(/Accounts and cloud sync are deferred/));
+  await actions.click(within(dialog).getByRole('button', { name: 'Got it' }));
+  await waitFor(() => assert.equal(document.activeElement, launcher));
+  assert(screen.getByRole('complementary', { name: 'Progress saving' }));
+});
 
 test('storage opening failure is visible; cancelling temporary mode keeps study blocked and Retry can restore saving', async () => {
   const data = await fixture(), base = createIndexedDbRepository(); let fail = true;
   const repository = { ...base, load: async (owner: string) => { if (fail) throw new DOMException('Denied', 'SecurityError'); return base.load(owner); } };
   go('#/year/1'); render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher), repository }));
   assert(await screen.findByRole('alert')); assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null);
+  assert(within(screen.getByRole('navigation', { name: 'Taskbar' })).getByRole('link', { name: 'Choose a year' }));
+  await user().click(screen.getByRole('button', { name: 'Dark mode' }));
+  assert.equal(document.documentElement.dataset.theme, 'dark');
   await user().click(screen.getByRole('button', { name: 'Continue without saving' })); await user().click(screen.getByRole('button', { name: 'Cancel' }));
   assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null);
   fail = false; await user().click(screen.getByRole('button', { name: 'Retry saving' })); assert(await screen.findByRole('heading', { name: 'File explorer' }));

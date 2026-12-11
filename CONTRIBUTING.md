@@ -6,7 +6,7 @@ CramOS has a runnable Preact/TypeScript/Vite foundation, authored sample content
 
 For the mockup, use a desktop browser and open `mockup/index.html` directly. It is self-contained and needs no server, package install or remote assets. Year selection and previews are illustrative; accounts, scoring and saved progress are not implemented. Real subjects remain TBA.
 
-Use **Dark mode** in the chooser or desktop header to preview the optional dark appearance. Light is the default; only the theme preference is remembered in browser storage when available. For visual changes, check both themes across explorer, study controls, results and dialogs, including focus and selection states. Theme switching must preserve the current study view and responses.
+Use **Dark mode** in the chooser header or the moon button beside the desktop taskbar clock to preview the optional dark appearance. Light is the default; only the theme preference is remembered in browser storage when available. The desktop has no top bar: Start contains the Guest/local-progress profile and Switch year action, and the wordmark is part of the wallpaper. For visual changes, check both themes across explorer, study controls, results and dialogs, including focus and selection states. Theme switching must preserve the current study view and responses.
 
 Use Node 24.14.1 from `.nvmrc` (or a newer compatible Node 24 patch). From the repository root:
 
@@ -78,7 +78,7 @@ For practice changes, verify authored restrictions cannot be broadened, OR withi
 
 ## Durable progress workflow
 
-The header reports Loading, Ready, Saving, Saved, Failed or temporary use. Saved appears only after transaction completion. Answer drafts update immediately; text writes debounce 250 ms and flush on blur. Navigation, forward commit, submit and abandon await a save, preserve locks and leave the old state in place on failure. Browser close is best-effort: wait for Saved and export a backup. Do not promise pending writes survive forced termination.
+The save indicator in the chooser header or desktop taskbar reports Loading, Ready, Saving, Saved, Failed or temporary use. On the desktop, its tools open upward and remain available even if progress loading fails before the windows open. Saved appears only after transaction completion. Answer drafts update immediately; text writes debounce 250 ms and flush on blur. Navigation, forward commit, submit and abandon await a save, preserve locks and leave the old state in place on failure. Browser close is best-effort: wait for Saved and export a backup. Do not promise pending writes survive forced termination.
 
 `src/persistence/records.ts` validates schemas, keys, references, score consistency and immutable revisions. `indexedDb.ts` creates database version 1 transactionally, enforces owner/CAS/active rules, quarantines corrupt copies without deleting valid history and rejects unknown database versions. No previous durable database existed; the supported legacy migration is an explicit version-1 visit-export import. Retry preserves drafts; temporary mode never overwrites disk. Recovery downloads include private learner answers and should be handled accordingly.
 

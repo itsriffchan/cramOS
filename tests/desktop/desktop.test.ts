@@ -47,7 +47,10 @@ test('library folders open validated overviews lazily and appearance preserves t
   const overview = await screen.findByRole('heading', { name: 'Inside this reviewer' });
   assert.equal(data.requested.length, 2);
   assert(!data.requested.some(file => file.includes('sample-bank.')));
-  await actions.click(screen.getByRole('button', { name: 'Dark mode' }));
+  const appearance = screen.getByRole('button', { name: 'Dark mode' });
+  assert(appearance.closest('footer')?.contains(screen.getByRole('navigation', { name: 'Taskbar' })));
+  assert.equal(document.querySelector('.desktop-shell > header'), null);
+  await actions.click(appearance);
   assert.equal(document.documentElement.dataset.theme, 'dark');
   assert.equal(localStorage.getItem('cramos-theme'), 'dark');
   assert(overview.isConnected);

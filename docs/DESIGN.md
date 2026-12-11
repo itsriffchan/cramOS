@@ -8,7 +8,9 @@ An airy periwinkle desktop, original folded-ribbon wallpaper, rounded pale windo
 
 Opening screen: small CramOS wordmark above the centered prompt “Where are we studying today?”, with First Year, Second Year and Third Year as equal cards in one horizontal row. Each has an original abstract avatar and subtitle. Optional sign-in is secondary; the year cards themselves continue as guest. Year choices remain accessible to signed-in users and do not create separate accounts.
 
-Desktop: brand and year at upper left; Switch year and optional account action at upper right. A small column of shortcuts leads to Subjects, Continue studying and Study guide. Subject shortcuts can be pinned after real subjects are known. The default main explorer can sit centered; a subdued background message gives the desktop breathing space. Avoid decorative statistics or invented user history.
+Desktop: use the full viewport with no top bar. Put the original CramOS wordmark and year subtly into the wallpaper; it is decorative, behind windows and never intercepts input. A small column of shortcuts leads to Subjects, Continue studying and Study guide. Subject shortcuts can be pinned after real subjects are known. The default main explorer can sit centered. Avoid decorative statistics, slogans or invented user history.
+
+Keep the taskbar at 48px, with at least 44px activation areas. Save status sits at its left and expands upward to recovery tools; errors, temporary use and quarantined records remain visible and automatically expanded. Window launchers are centered, and the theme toggle sits beside the clock at right. Put the Guest/local-progress profile and Switch year action at the bottom of Start, with subject, guide and Continue studying links above. Accounts remain deferred; year choices are filters, not accounts. The chooser keeps its header. Use the shared taskbar height for window bottom bounds and Start: normal windows leave 20px above it; maximized windows and Start leave 8px. The standalone mockup remains the original visual reference.
 
 ## Screens and hierarchy
 
@@ -23,14 +25,15 @@ ENTRY
                  One workspace. A little more focus.
 
 DESKTOP
-  CramOS / First Year                             Switch year / Local progress
   [Subjects]    + Subjects ---------------------------------- [_][□][×]
   [Continue]    | Home > First Year > Subjects | Search...             |
   [Guide]       | Sidebar     | Sample subject [example]                |
                 | Subjects    |   Reviewers   Assessments   Practice    |
                 | Continue    |   Real subject names are TBA            |
                 +------------------------------------------------------+
-                    [Start] [Subjects] [active study]             clock
+                                                    CramOS / First Year
+  [Save status]     [Start] [Subjects] [active study]       [Theme] clock
+                    Start footer: [Guest / Local progress] [Switch year]
 
 STUDY
   [subject breadcrumb] [mode label] [Elapsed 00:04:12] [window controls]
@@ -81,7 +84,7 @@ Check actual foreground/background combinations during implementation: 4.5:1 for
 
 ## Appearance modes
 
-Optional dark mode is part of the current design. Preserve the existing light appearance as the default; offer a labeled **Dark mode** toggle in both the year chooser header and desktop header. Its accessible name stays constant and `aria-pressed` communicates whether dark mode is enabled. Tab and Enter/Space operate it through native button behavior, without a global shortcut. Both toggle instances always reflect the same state.
+Optional dark mode is part of the current design. Preserve the existing light appearance as the default; offer a labeled **Dark mode** toggle in the year chooser header and an icon button with the same accessible name in the desktop taskbar. Its accessible name stays constant and `aria-pressed` communicates whether dark mode is enabled; its tooltip identifies the next appearance. Tab and Enter/Space operate it through native button behavior, without a global shortcut. Both toggle instances always reflect the same state.
 
 Dark uses deep navy surfaces with lavender-blue accents, retaining the original shapes, spacing and year illustrations. Apply it to wallpaper, year cards, desktop shortcuts, explorer/sidebar, menus, window chrome, reviewer, all four question controls, results, dialogs and focus states. Use semantic theme tokens and scoped CSS; never invert the page with a filter. Keep native fields and browser-rendered selects consistent through `color-scheme`.
 
@@ -103,7 +106,7 @@ Check readable text, input boundaries, selection, hover and focus in both themes
 
 The implemented reviewer uses a readable material column with section navigation, examples/summary surfaces, cited media and explicit saved read status. Section actions focus and scroll their heading while preserving the file URL. Optional self-check groups load on request and remain ungraded; revealing locks that response until Reset. Focus moves into feedback on reveal, back to the check heading on reset, and back to Open self-checks when hidden. No timer or aggregate score is shown in a reviewer. Read marks and reading position now persist on this browser; clearing a mark requires confirmation. Self-checks remain visit-only.
 
-Fixed assessments now use the same native fields and theme tokens. Setup summarizes the fixed question count, threshold, elapsed-only timing, scoring and navigation, and explains browser-local saving. The runner shows one question, an elapsed timer without live announcements, textual answer/flag/lock status in its navigator, and Submit at any point. Exam mode disables other question buttons; Next confirms the permanent lock, including an explicit incomplete-answer warning. Dialogs initially focus Cancel, support Escape cancellation and restore the invoking control. New questions and results focus their headings. Results display one decimal percentage, points, threshold, timing and all/missed/flagged review with both answers, explanation and attribution. The header save indicator expands to Retry, explicit temporary-use acknowledgement, export and damaged-record recovery. Continue studying provides saved-history links and a labeled recovery-file input. Pending/failed states never display Saved; a failed forward commit/submission leaves the prior question/result intact. Retakes retain older results. Browser rendering and native dialog focus trapping still require acceptance checks.
+Fixed assessments now use the same native fields and theme tokens. Setup summarizes the fixed question count, threshold, elapsed-only timing, scoring and navigation, and explains browser-local saving. The runner shows one question, an elapsed timer without live announcements, textual answer/flag/lock status in its navigator, and Submit at any point. Exam mode disables other question buttons; Next confirms the permanent lock, including an explicit incomplete-answer warning. Dialogs initially focus Cancel, support Escape cancellation and restore the invoking control. New questions and results focus their headings. Results display one decimal percentage, points, threshold, timing and all/missed/flagged review with both answers, explanation and attribution. The save indicator in the chooser header or desktop taskbar expands to Retry, explicit temporary-use acknowledgement, export and damaged-record recovery. Continue studying provides saved-history links and a labeled recovery-file input. Pending/failed states never display Saved; a failed forward commit/submission leaves the prior question/result intact. Retakes retain older results. Browser rendering and native dialog focus trapping still require acceptance checks.
 
 Folders mean navigable collections; paper with lines means reviewer; checklist means assessment; spark/grid means generated practice; bookmark/flag means review marker; play/clock means resumable attempt. Every icon has a text label or accessible name. Subject icons share the folder silhouette and differ only in accent/optional initials; never imply subject taxonomy through color alone.
 
@@ -113,7 +116,7 @@ Study windows use semantic headings, fieldsets and landmarks. Use `role="status"
 
 Practice setup now presents native grouped topic/difficulty/type/tag checkboxes, a labeled integer count, live eligible count, and explicit smaller-count choice. The initial suggestion may adapt to the pool; later filtering never changes the requested count automatically. Zero matches and below-minimum pools explain how to clear/change filters. Authored restrictions remain after clearing learner choices. Loading failures offer Retry; closed setup requests are aborted. The same exam-mode notice, native controls, dialogs, save indicator, elapsed display and result review serve both graded modes. Retakes preserve prior results and reuse saved filter/count presets with a new seed; unknown presets require clearing. No sample question/key preview or progress count appears during setup.
 
-Current local-only delivery uses a Local progress button in the chooser/desktop and About local progress in Start. Its dialog explains browser-local saves, the save indicator and manual export/import. Accounts and cloud sync are explicitly deferred; no sign-in form or cloud-ready badge is shown.
+Current local-only delivery uses a Local progress button in the chooser and a Guest profile button named About local progress in the Start footer. Its dialog explains browser-local saves, the save indicator and manual export/import. Closing it restores focus to the persistent Start launcher. Accounts and cloud sync are explicitly deferred; no sign-in form or cloud-ready badge is shown. Switching years from Start returns to the chooser without resetting the active attempt or theme.
 
 ## Responsive scope
 

@@ -10,6 +10,8 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 
 **Unresolved:** real subject/topic lists and material volume; content permissions and citations; final colors/wallpaper; hosting, domain, account provider, sign-in method, retention and account-removal policy. Example content is explicitly fictional sample material. Provider choice is required before delivering production sync. Small-screen optimization and offline content caching are future work, not implied by a performance goal.
 
+**Desktop chrome:** no top bar in the study desktop. Use a decorative CramOS wallpaper wordmark, a 48px taskbar for appearance/save controls and window launchers, and a Start profile area for local progress and year switching. The chooser keeps its header. Account switching belongs in that profile area if accounts are implemented later; this layout change does not enable or provision accounts.
+
 Current delivery decision: keep CramOS local-only for now. Browser-local saving and manual recovery export/import remain supported. No account provider or hosting service was selected. Proposed email one-time codes, retain-until-deletion and account-removal defaults were not accepted; the user wants different rules if accounts are revisited. Earlier account/sync requirements below describe future scope rather than current release work.
 
 ## Product and vocabulary

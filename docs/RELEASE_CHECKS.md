@@ -81,3 +81,11 @@ The five moderate audit findings follow `@preact/preset-vite → vite-prerender-
 - Static token contrast: 36 pairs per theme passed the thresholds described above. Native-browser acceptance and real-device performance/memory were not run.
 
 No commit, push, service provisioning or deployment was performed. Keep a future commit focused on this coherent release-hardening change, with its checks and documentation together.
+
+## Taskbar-only desktop follow-up
+
+The desktop top bar is removed. The study stage now fills the viewport, with a decorative CramOS/year wordmark replacing the wallpaper slogan. The taskbar remains 48px with 44px activation targets: save/recovery at left, window launchers in the center, and theme beside the clock at right. Recovery tools open upward and automatically expand on failures, temporary use or quarantined records. Normal windows leave 20px above the taskbar, and maximized windows/Start leave 8px. The chooser retains its header; the original mockup is unchanged.
+
+Start contains subject/guide/Continue links and a footer with the Guest/local-progress profile and Switch year. The profile opens existing local-progress information and returns focus to Start when dismissed. Account switching belongs here if accounts are implemented later; no provider or account support was added. Shared Taskbar chrome also supplies theme and year recovery before private progress initialization succeeds, while the save disclosure remains mounted outside it.
+
+Verified locally: `npm run check` (strict TypeScript, content/planning checks and **112 passing tests**) and `npm run check:release` (production build, asset/content integrity and gzip budgets). Tests exercise taskbar appearance without closing the reviewer, Start profile focus restoration, usable theme/year recovery after storage opening fails, and actual Start → year chooser → another year → resume navigation preserving locked exam answers. No dependencies changed. Latest gzip counts: startup JS 45,704 bytes; remaining deferred JS 45,764 bytes; initial CSS 6,648 bytes. Rendered layout, native focus/contrast and performance acceptance remain pending because browser integration is unavailable. Keep this desktop-chrome feature, its tests and related documentation in one focused commit.
