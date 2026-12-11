@@ -79,7 +79,7 @@ Verified: `npm run check` (90 tests, strict TypeScript, authored content and pla
 
 ## 6. Generated practice exams
 
-Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. Step 7 requires the account/provider decisions below before integration.
+Status: implementation, automated checks and local HTTP verification complete. Browser visual, native dialog, screen-reader and real-browser IndexedDB acceptance remain pending because the browser connection is unavailable. The user deferred Step 7 in favor of local-only operation; release checks in Step 8 remain available.
 
 Add topic/difficulty/type/tag filters, count bounds and insufficient-pool handling, using the shared engine and existing banks. Generate seeded samples without replacement; retakes may overlap but never repeat within an attempt. Exercise forward-only mode, save/resume and results for generated attempts. Complete CR-004 and practice-mode parity.
 
@@ -91,9 +91,15 @@ Verified: `npm run check` (107 passing tests plus planning/content checks and st
 
 ## 7. Optional accounts and sync
 
-Before service integration, resolve provider, hosting, sign-in method, retention and account-removal policy with the user. Add optional authentication, owner isolation, guest import choice, conditional revisions, idempotent writes and explicit conflict resolution. Verify two accounts/devices, lost connectivity, conflicting active attempts and sign-out namespace boundaries. Guest use remains complete. Covers CR-010.
+Status: deferred by explicit user choice to keep CramOS local-only for now. No provider, hosting, sign-in or retention defaults were accepted. The user wants different sign-in/retention rules if this is revisited. No cloud adapter, SDK, account records or external service was added. UI now explains local progress and manual export/import instead of offering sign-in.
+
+Local-only update verified: `npm run check` (107 passing tests, typecheck, content/planning checks) and `npm run build`. No sign-in, remote sync or provider dependency is included. Native-browser acceptance remains pending.
+
+If accounts are revisited, before service integration resolve provider, hosting, sign-in method, retention and account-removal policy with the user. Add optional authentication, owner isolation, guest import choice, conditional revisions, idempotent writes and explicit conflict resolution. Verify two accounts/devices, lost connectivity, conflicting active attempts and sign-out namespace boundaries. Guest use remains complete. Covers CR-010.
 
 ## 8. Release checks and real content
+
+For the current local-only delivery, account-service provisioning and cloud authorization acceptance are deferred with Step 7; they do not block local release checks. Preserve local owner isolation and recovery tests.
 
 Obtain authorized subject/content lists and verify answers/sources. Complete keyboard/screen-reader/contrast checks, both themes, documented desktop browser/device coverage, bundle analysis and measured performance/memory budgets. Confirm invalid content blocks deployment and remote ownership rules are enforced. Choose hosting and release only with the user's deployment instruction. Covers CR-011–014 and the remaining release acceptance criteria.
 

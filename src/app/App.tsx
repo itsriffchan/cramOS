@@ -51,7 +51,7 @@ export function App({ client: injectedClient, repository }: { client?: ContentCl
     <header class="app-header"><Brand caption={year ? yearTitle(year) : 'your study desktop'} /><ProgressNotice sessions={studySessions} /><div class="header-actions">
       <button aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name="moon" />Dark mode</button>
       {year && <a class="button quiet" href="#/">Switch year</a>}
-      <button onClick={() => onInfo('Your space, wherever you study.', 'Optional sign-in will let you sync progress across devices. Sign-in is not available yet; you can explore as a guest.')}><Icon name="user" />{year ? 'Guest' : 'Optional sign in'}</button>
+      <button onClick={() => onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.')}><Icon name="user" />Local progress</button>
     </div></header>
     {route.type === 'invalid' ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Let's find your place</h1><p role="alert">{route.message}</p><a class="button" href="#/">Choose a year</a></section>
       : year && !loaded ? <section class="route-recovery"><h1 id="main-heading" tabIndex={-1}>Your saved study space</h1><p>Opening browser progress. Use Retry if storage is unavailable.</p></section>

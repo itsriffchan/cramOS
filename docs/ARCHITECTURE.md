@@ -1,6 +1,6 @@
 # CramOS architecture
 
-Status: foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress implemented locally; browser visual acceptance is pending. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes guarded routes, validated content loading, reader/self-checks, assessment setup/runner/results, pure grading/navigation/timing, themes and tests. Optional account services remain a later step.
+Status: foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress implemented locally; browser visual acceptance is pending. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes guarded routes, validated content loading, reader/self-checks, assessment setup/runner/results, pure grading/navigation/timing, themes and tests. Optional account services are deferred by the user; current delivery is local-only.
 
 ## Technology recommendation
 
@@ -116,6 +116,8 @@ Practice setup is part of `StudyWindow`, using `PracticeSetup`, `StudyOptions` a
 The initial count may suggest min(default, eligible) within the authored minimum. Later filter changes retain the explicit/current count; too many matches require an explicit smaller-count choice or edited filters. Below-minimum/zero pools block Start. Retakes use a new UUID/seed and preserve old results, with saved count/filters as setup presets. Unavailable presets block Start until explicitly cleared. Both modes share one active-session guard, transactional forward commits/submission, elapsed timer and post-submit reveal. Saved routes and resume/retake links use the recorded kind, including removed-content resume. Abandoned history opens a snapshot status, never fetches a missing definition just to display it, and never reveals graded answer feedback.
 
 ## Persistence, sync and account boundary
+
+User decision: keep local-only operation for now. The following account/remote contracts are future design constraints, not implemented services or approved provider choices. Sign-in and retention policy must be revisited with the user before implementation. Current account controls have been replaced with Local progress information, and manual recovery export/import is the supported transfer path.
 
 Implemented guest storage: IndexedDB database `cramos-progress`, version 1, stores `attempts`, `reading`, `quarantine` with compound owner keys and owner indexes. Initial schema creation is transactional; an older app rejects newer database versions. The first durable format has no earlier database shape to reinterpret. Saved records undergo structural and semantic validation; inconsistent result snapshots are quarantined rather than rescored. Quarantine copies and removal from the active store share a transaction and compare the original again, so failed/colliding migration cannot delete a newer copy. Reset affects only the selected isolated record.
 

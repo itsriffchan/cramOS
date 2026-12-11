@@ -1,6 +1,6 @@
 # CramOS requirements
 
-Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest saving are implemented locally. Optional accounts remain planned; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
+Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest saving are implemented locally. Accounts and cloud sync are deferred by the user; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
 
 ## Decisions and open items
 
@@ -9,6 +9,8 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 **Recommended defaults, open to revision:** JSON file authoring; Preact + TypeScript + Vite; desktop folders and bounded study windows with taskbar, Start launcher and breadcrumbs; assessment answers after submission; practice counts 1–50 with a suggested 20 where enough questions exist; 75% passing threshold; unlimited retakes; all-or-nothing scoring. These are design recommendations, not additional user approvals.
 
 **Unresolved:** real subject/topic lists and material volume; content permissions and citations; final colors/wallpaper; hosting, domain, account provider, sign-in method, retention and account-removal policy. Example content is explicitly fictional sample material. Provider choice is required before delivering production sync. Small-screen optimization and offline content caching are future work, not implied by a performance goal.
+
+Current delivery decision: keep CramOS local-only for now. Browser-local saving and manual recovery export/import remain supported. No account provider or hosting service was selected. Proposed email one-time codes, retain-until-deletion and account-removal defaults were not accepted; the user wants different rules if accounts are revisited. Earlier account/sync requirements below describe future scope rather than current release work.
 
 ## Product and vocabulary
 
@@ -109,7 +111,7 @@ Visible focus ring on every interactive element. Opening a window focuses its he
 | CR-007 | MVP | Graded attempt shows elapsed time, includes time away, has no countdown, pause or expiration submission |
 | CR-008 | MVP | Pre-submit views never display answer keys/explanations; submission confirms blanks and produces immutable results |
 | CR-009 | MVP | Successful saves survive reload with identical selection, order, mode and answers; failed writes never report Saved |
-| CR-010 | MVP | Guest works without sign-in; signed-in progress appears on a second device; one account cannot access another's progress; conflicts preserve both versions for explicit resolution |
+| CR-010 | Deferred | Guest works without sign-in; signed-in progress appears on a second device; one account cannot access another's progress; conflicts preserve both versions for explicit resolution |
 | CR-011 | MVP | Invalid authored content fails validation with file and field errors; invalid graded sets cannot start |
 | CR-012 | MVP | Full chooser→study→submit flow passes keyboard-only review, focus checks, screen-reader smoke check and contrast checks |
 | CR-013 | MVP | Production bundle, load, interaction and memory budgets in architecture are measured on declared test hardware before performance claims |

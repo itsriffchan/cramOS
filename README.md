@@ -1,8 +1,8 @@
 # CramOS
 
-A Windows 11 inspired study desktop for first- to third-year students: reviewers, curated assessments and generated practice exams, with light/dark appearance and optional account sync planned.
+A Windows 11 inspired study desktop for first- to third-year students: reviewers, curated assessments and generated practice exams, with light/dark appearance and browser-local progress.
 
-The foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Practice exams use the same graded engine and saving rules. Real subjects remain TBA. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
+The foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Practice exams use the same graded engine and saving rules. Current scope is local-only; accounts and cloud sync are deferred. Real subjects remain TBA. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
 
 Use Node 24.14.1 from `.nvmrc`, then:
 
@@ -23,7 +23,7 @@ To try an assessment: choose a year → sample subject → Assessments → Study
 
 Answers, order, flags, committed answers, elapsed time and results save in IndexedDB on this browser. Wait for Saved before leaving; free text saves after at most 250 ms of inactivity, with a flush on blur. Continue studying lists the active session and submitted/abandoned history. Saved links open the original snapshot even when the definition changes or disappears. Retakes keep previous results.
 
-Open progress saving in the header to export recovery JSON. Continue studying accepts recovery imports, including older visit exports. Conflicting copies never overwrite newer saves. Storage failures offer Retry or explicitly acknowledged temporary use; export before leaving temporary mode. Damaged/unsupported records are isolated with export and per-record reset. Browser data can be cleared or evicted, and a pending write may not finish if the browser is forcibly closed. Optional account sync and full offline content caching remain future work.
+Open progress saving in the header to export recovery JSON. Continue studying accepts recovery imports, including older visit exports. Conflicting copies never overwrite newer saves. Storage failures offer Retry or explicitly acknowledged temporary use; export before leaving temporary mode. Damaged/unsupported records are isolated with export and per-record reset. Browser data can be cleared or evicted, and a pending write may not finish if the browser is forcibly closed. Accounts/cloud sync are deferred by user choice; use export/import to transfer progress manually. Sign-in and retention policies remain undecided. Full offline content caching remains future work.
 
 To build a practice exam: choose a year, open the sample subject, then Practice exams and Build a study routine practice exam. Opening setup loads only its referenced subject banks. Narrow topics, difficulty, question types or tags and choose a whole count within the file range (at most 50). Empty filter groups mean any; all selected tags must match. The eligible count updates immediately. Start is blocked for zero/insufficient matches; Use N questions explicitly accepts a smaller count. Counts never silently shrink after changing filters.
 

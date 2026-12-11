@@ -14,7 +14,7 @@ Desktop: brand and year at upper left; Switch year and optional account action a
 
 ```text
 ENTRY
-  CramOS                                           Optional sign in
+  CramOS                                           Local progress
 
                     Your study space, ready.
                   Choose your year to settle in.
@@ -23,7 +23,7 @@ ENTRY
                  One workspace. A little more focus.
 
 DESKTOP
-  CramOS / First Year                             Switch year / Guest
+  CramOS / First Year                             Switch year / Local progress
   [Subjects]    + Subjects ---------------------------------- [_][□][×]
   [Continue]    | Home > First Year > Subjects | Search...             |
   [Guide]       | Sidebar     | Sample subject [example]                |
@@ -112,6 +112,8 @@ Use native radio/checkbox/select controls and distinct blank labels. Explanation
 Study windows use semantic headings, fieldsets and landmarks. Use `role="status"` for meaningful save/load messages; elapsed clock is not a live region. Announce new question headings on navigation. Buttons are not divs with click handlers. Full keyboard table and forward-only exceptions: [REQUIREMENTS.md](REQUIREMENTS.md#keyboard-and-assistive-technology).
 
 Practice setup now presents native grouped topic/difficulty/type/tag checkboxes, a labeled integer count, live eligible count, and explicit smaller-count choice. The initial suggestion may adapt to the pool; later filtering never changes the requested count automatically. Zero matches and below-minimum pools explain how to clear/change filters. Authored restrictions remain after clearing learner choices. Loading failures offer Retry; closed setup requests are aborted. The same exam-mode notice, native controls, dialogs, save indicator, elapsed display and result review serve both graded modes. Retakes preserve prior results and reuse saved filter/count presets with a new seed; unknown presets require clearing. No sample question/key preview or progress count appears during setup.
+
+Current local-only delivery uses a Local progress button in the chooser/desktop and About local progress in Start. Its dialog explains browser-local saves, the save indicator and manual export/import. Accounts and cloud sync are explicitly deferred; no sign-in form or cloud-ready badge is shown.
 
 ## Responsive scope
 
