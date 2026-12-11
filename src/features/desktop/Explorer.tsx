@@ -34,5 +34,5 @@ export function Explorer({ manifest, year, subjectId, collection, view, recent, 
             : <div class="empty-state"><Icon name="folder" /><h4>{query ? 'No matching files' : 'A little space for what comes next'}</h4><p>{query ? 'Try a different title or tag, or clear the search.' : 'Content for this folder is still to come.'}</p>{query ? <button onClick={() => setQuery('')}>Clear search</button> : <a class="button" href="#/">Switch year</a>}</div>}
           {!query && !collection && <div class="sample-banner"><Icon name="info" /><p>{subject ? 'Choose a folder to explore its study files.' : 'Real subjects are still to come. The sample folder lets you explore the workspace.'}</p></div>}
         </>}
-      </div></div><footer class="window-status"><span>{view === 'library' ? `${items.length} items` : 'Your workspace'}</span><span>Guest · study content TBA</span></footer></div>;
+      </div></div><footer class="window-status"><span>{view === 'library' ? `${items.length} items` : 'Your workspace'}</span></footer></div>;
 }

@@ -62,7 +62,7 @@ test('library folders open validated overviews lazily and appearance preserves t
   assert(await screen.findByRole('heading', { name: 'Inside this reviewer' }));
 });
 
-test('minimize removes window controls, taskbar restores focus, snap and maximize are keyboard operable', async () => {
+test('minimize removes window controls, taskbar restores focus, and maximize is keyboard operable', async () => {
   await mount('#/year/1'); const actions = user();
   const minimize = await screen.findByRole('button', { name: 'Minimize File explorer' });
   minimize.focus(); await actions.keyboard('{Enter}');
@@ -73,12 +73,11 @@ test('minimize removes window controls, taskbar restores focus, snap and maximiz
   const heading = await screen.findByRole('heading', { name: 'File explorer' });
   await waitFor(() => assert.equal(document.activeElement, heading));
   const region = screen.getByRole('region', { name: 'File explorer' });
-  await actions.click(within(region).getByRole('button', { name: 'Left' }));
-  assert(region.classList.contains('snap-left'));
+  assert.equal(within(region).queryByRole('button', { name: 'Left' }), null);
   await actions.click(screen.getByRole('button', { name: 'Maximize File explorer' }));
   assert(region.classList.contains('maximized'));
   await actions.click(screen.getByRole('button', { name: 'Restore File explorer' }));
-  assert(region.classList.contains('snap-left') && !region.classList.contains('maximized'));
+  assert(!region.classList.contains('maximized'));
   await actions.click(screen.getByRole('button', { name: 'Close File explorer' }));
   await waitFor(() => assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null));
   await actions.click(screen.getByRole('button', { name: 'Show File explorer' }));

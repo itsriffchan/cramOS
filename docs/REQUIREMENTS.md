@@ -12,6 +12,8 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 
 **Desktop chrome:** no top bar in the study desktop. Use a decorative CramOS wallpaper wordmark, a 48px taskbar for appearance/save controls and window launchers, and a Start profile area for local progress and year switching. The chooser keeps its header. Account switching belongs in that profile area if accounts are implemented later; this layout change does not enable or provision accounts.
 
+**Window manipulation:** allow title-bar movement and corner resizing, with scoped keyboard alternatives, minimum sizes, taskbar/viewport bounds and existing snap/maximize recovery. Manual geometry is workspace-local and must not modify study responses, timing or progress records. Performance remains a measured target, not a guarantee on every device. ProzillaOS's [official feature documentation](https://os.prozilla.dev/docs/about/features) confirms draggable/resizable windows; live inspection remains blocked by browser tooling.
+
 Current delivery decision: keep CramOS local-only for now. Browser-local saving and manual recovery export/import remain supported. No account provider or hosting service was selected. Proposed email one-time codes, retain-until-deletion and account-removal defaults were not accepted; the user wants different rules if accounts are revisited. Earlier account/sync requirements below describe future scope rather than current release work.
 
 ## Product and vocabulary
@@ -95,7 +97,7 @@ Avoid global character shortcuts and browser/OS key overrides. All actions have 
 | Next/Previous/Submit | Tab to action, Enter/Space | Focused enabled action | Previous absent in forward-only mode; Enter in an input never submits globally |
 | Dismiss menu or cancel dialog | Escape | Open menu/dialog | Does not close active attempt or submit; nonmodal study windows have explicit Close buttons |
 | Search | Tab to labeled search field | Search control | Ctrl+F remains browser Find |
-| Move/resize without dragging | Maximize/Restore and Snap controls | Window controls | No interception of Alt+Tab, Alt+F4, Ctrl+W or OS keys |
+| Move a window | Drag its title bar; Escape cancels the drag | Title bar is the drag handle; Minimize, Maximize/Restore and Close stay buttons | No Move button, resize marker, or interception while typing or of Alt+Tab, Alt+F4, Ctrl+W or OS keys |
 | Switch app window | Tab to taskbar button, Enter/Space | Labeled taskbar button | Minimized windows restore and receive heading focus |
 
 Visible focus ring on every interactive element. Opening a window focuses its heading; closing restores its launcher. Modal confirmations trap focus, make background inert, support Escape to cancel and restore invoking control. Nonmodal windows are labeled regions, not modal dialogs. Screen readers receive title/section changes, save failures and submission summaries via polite live regions; timer updates are not live announcements. Question stems label their fieldsets, every blank/select has a distinct accessible label, errors are associated with fields, and state is never conveyed by color alone. Exact interaction tokens: [DESIGN.md](DESIGN.md).

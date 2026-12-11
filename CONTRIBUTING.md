@@ -92,6 +92,8 @@ The save indicator in the chooser header or desktop taskbar reports Loading, Rea
 
 Desktop is the current layout scope. Do preserve browser zoom, scrolling and accessible controls. Phone/tablet design and full offline availability remain future features.
 
+Window movement changes require geometry bounds and lifecycle tests, plus manual pointer capture/cancel, title-bar control clicks, viewport shrink and taskbar clearance in both themes when browser access is available. Pointer samples belong in refs and one pending animation frame, not in the study store or per-move Preact/storage updates. Verify answers and focus survive layout changes. Manual geometry remains in memory; persistent layout preferences still restore only snap/maximize choices.
+
 ## Pull requests and reports
 
 A PR should explain the problem, resulting behavior, relevant requirement IDs, what was checked, and material limitations. Include before/after screenshots for visual work when capture is available; cite sources for content corrections. Mention contract migrations, account changes or performance impact when applicable. Avoid claiming commands exist before they are verified.

@@ -49,6 +49,11 @@ test('setup enables browser saving and loads no question bank before Start', asy
 test('four controls, free navigation, flags and post-submit review produce an exact 75% result', async () => {
   await mount(); const user = await start();
   await user.click(screen.getByRole('radio', { name: 'Recall its main idea' }));
+  const draft = screen.getByRole('radio', { name: 'Recall its main idea' }) as HTMLInputElement;
+  const bar = screen.getByRole('heading', { name: 'Study routine assessment' }).closest('header')!;
+  fireEvent.pointerDown(bar, { clientX: 200, clientY: 30, button: 0, pointerId: 1, isPrimary: true });
+  fireEvent.pointerUp(bar, { clientX: 240, clientY: 40, button: 0, pointerId: 1, isPrimary: true });
+  assert(draft.isConnected && draft.checked);
   await user.click(screen.getByRole('button', { name: 'Next' }));
   await user.click(await screen.findByRole('checkbox', { name: 'Notebook' })); await user.click(screen.getByRole('checkbox', { name: 'Calendar' }));
   await user.click(screen.getByRole('button', { name: 'Flag for review' }));
