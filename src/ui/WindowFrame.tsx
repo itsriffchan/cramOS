@@ -2,7 +2,10 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Icon, type IconName } from './Icon';
 import type { WindowAction, WindowId, WindowState } from '../features/desktop/windows';
+import type { ResizeEdge } from '../features/desktop/geometry';
 import { useWindowGeometry } from './useWindowGeometry';
+
+const resizeEdges: readonly ResizeEdge[] = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'];
 
 export function WindowFrame(props: {
   id: WindowId; title: string; icon: IconName; state: WindowState; focused: boolean; level: number;
@@ -20,5 +23,6 @@ export function WindowFrame(props: {
       <button title="Close" aria-label={`Close ${title}`} onClick={() => onAction({ type: 'close', id })}><Icon name="close" /></button>
     </div></header>
     <div class="window-content">{props.children}</div>
+    {!state.maximized && resizeEdges.map(edge => <div key={edge} aria-hidden="true" class={`window-resize window-resize-${edge}`} onPointerDown={event => geometry.begin(event, `resize-${edge}`)} {...geometry.pointer} />)}
   </section>;
 }

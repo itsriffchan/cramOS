@@ -4,7 +4,7 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 
 ## Decisions and open items
 
-**Confirmed:** CramOS; Windows 11 inspired, clean, cute desktop; three horizontally centered entry choices for First Year, Second Year, Third Year; year-specific shortcuts; audience in years 1–3; four question types; elapsed running timer; optional forward-only exam mode; optional account with progress sync. Mobile layout is future scope. Inspiration: [ProzillaOS](https://os.prozilla.dev/). Browser inspection of that reference was unavailable; no visual or performance measurements of it were made.
+**Confirmed:** CramOS; calm periwinkle/navy theming with Windows-11-style centered taskbar; three horizontally centered entry choices for First Year, Second Year, Third Year; year-specific shortcuts; audience in years 1–3; four question types; elapsed running timer; optional forward-only exam mode; optional account with progress sync. Mobile layout is future scope. Inspiration: [ProzillaOS](https://os.prozilla.dev/) (inspected visually at `1280×800` for desktop icon grid, compact multi-window proportions, two-pane Start drawer, and layered app icons).
 
 **Recommended defaults, open to revision:** JSON file authoring; Preact + TypeScript + Vite; desktop folders and bounded study windows with taskbar, Start launcher and breadcrumbs; assessment answers after submission; practice counts 1–50 with a suggested 20 where enough questions exist; 75% passing threshold; unlimited retakes; all-or-nothing scoring. These are design recommendations, not additional user approvals.
 
@@ -12,7 +12,7 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 
 **Desktop chrome:** no top bar in the study desktop. Use a decorative CramOS wallpaper wordmark, a 48px taskbar for appearance/save controls and window launchers, and a Start profile area for local progress and year switching. The chooser keeps its header. Account switching belongs in that profile area if accounts are implemented later; this layout change does not enable or provision accounts.
 
-**Window manipulation:** allow title-bar movement and corner resizing, with scoped keyboard alternatives, minimum sizes, taskbar/viewport bounds and existing snap/maximize recovery. Manual geometry is workspace-local and must not modify study responses, timing or progress records. Performance remains a measured target, not a guarantee on every device. ProzillaOS's [official feature documentation](https://os.prozilla.dev/docs/about/features) confirms draggable/resizable windows; live inspection remains blocked by browser tooling.
+**Window manipulation:** allow title-bar movement and edge/corner resizing, with scoped keyboard alternatives, minimum sizes, taskbar/viewport bounds and existing snap/maximize recovery. Manual geometry is workspace-local and must not modify study responses, timing or progress records. Performance remains a measured target, not a guarantee on every device.
 
 Current delivery decision: keep CramOS local-only for now. Browser-local saving and manual recovery export/import remain supported. No account provider or hosting service was selected. Proposed email one-time codes, retain-until-deletion and account-removal defaults were not accepted; the user wants different rules if accounts are revisited. Earlier account/sync requirements below describe future scope rather than current release work.
 

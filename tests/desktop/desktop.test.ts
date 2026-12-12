@@ -58,6 +58,9 @@ test('library folders open validated overviews lazily and appearance preserves t
   await actions.click(screen.getByRole('button', { name: 'Close A small study routine' }));
   const link = await screen.findByRole('link', { name: /^A small study routine Reviewers/ });
   await waitFor(() => assert.equal(document.activeElement, link));
+  await actions.click(screen.getByRole('button', { name: 'Open Start launcher' }));
+  assert(within(screen.getByRole('region', { name: 'A good place to start.' })).getByRole('link', { name: /Sample subject/ }));
+  await actions.keyboard('{Escape}');
   await actions.click(link); // Same hash; no native hashchange event is emitted.
   assert(await screen.findByRole('heading', { name: 'Inside this reviewer' }));
 });

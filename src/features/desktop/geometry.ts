@@ -1,7 +1,8 @@
 export interface WindowRect { x: number; y: number; width: number; height: number }
 export interface WindowArea { width: number; height: number }
 export type RelativeBounds = WindowRect;
-export type WindowGesture = 'move' | 'resize';
+export type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+export type WindowGesture = 'move' | 'resize' | `resize-${ResizeEdge}`;
 const gap = 8;
 const limit = (value: number, low: number, high: number) => Math.max(low, Math.min(Number.isFinite(value) ? value : low, high));
 
@@ -20,8 +21,27 @@ export function clampWindow(rect: WindowRect, area: WindowArea): WindowRect {
 export function changeWindow(start: WindowRect, area: WindowArea, kind: WindowGesture, dx: number, dy: number): WindowRect {
   const rect = clampWindow(start, area);
   if (kind === 'move') return clampWindow({ ...rect, x: rect.x + dx, y: rect.y + dy }, area);
-  const maxWidth = Math.max(1, area.width - rect.x - gap), maxHeight = Math.max(1, area.height - rect.y - gap);
-  return { ...rect, width: limit(rect.width + dx, Math.min(480, maxWidth), maxWidth), height: limit(rect.height + dy, Math.min(410, maxHeight), maxHeight) };
+  const edge = kind === 'resize' ? 'se' : kind.slice(7);
+  let { x, y, width, height } = rect;
+  if (edge.includes('e')) {
+    const maxWidth = Math.max(1, area.width - x - gap);
+    width = limit(width + dx, Math.min(480, maxWidth), maxWidth);
+  }
+  if (edge.includes('s')) {
+    const maxHeight = Math.max(1, area.height - y - gap);
+    height = limit(height + dy, Math.min(410, maxHeight), maxHeight);
+  }
+  if (edge.includes('w')) {
+    const right = rect.x + rect.width, minWidth = Math.min(480, Math.max(1, right - gap));
+    x = limit(rect.x + dx, gap, Math.max(gap, right - minWidth));
+    width = right - x;
+  }
+  if (edge.includes('n')) {
+    const bottom = rect.y + rect.height, minHeight = Math.min(410, Math.max(1, bottom - gap));
+    y = limit(rect.y + dy, gap, Math.max(gap, bottom - minHeight));
+    height = bottom - y;
+  }
+  return { x, y, width, height };
 }
 export function relativeBounds(rect: WindowRect, area: WindowArea): RelativeBounds {
   const safe = clampWindow(rect, area);

@@ -1,9 +1,5 @@
 export type IconName = 'folder' | 'book' | 'check' | 'spark' | 'arrow' | 'search' | 'home' | 'clock' | 'user' | 'close' | 'maximize' | 'minimize' | 'moon' | 'info' | 'chevron';
-const paths: Record<IconName, string> = {
-  folder: 'M3 7a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 4h18',
-  book: 'M5 3h14v18H5Zm4 0v18m3-12h4m-4 4h4M5 17h14',
-  check: 'M5 3h14v18H5Zm3 5 1 1 2-2m2 1h3m-8 5h3m2 0h3m-8 4h8',
-  spark: 'm12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',
+const paths: Record<Exclude<IconName, 'folder' | 'book' | 'check' | 'spark'>, string> = {
   arrow: 'M4 12h16m-6-6 6 6-6 6', search: 'm16 16 5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   home: 'm3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8', clock: 'M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   user: 'M4 22v-3a8 8 0 0 1 16 0v3M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0', close: 'm6 6 12 12M18 6 6 18',
@@ -11,5 +7,34 @@ const paths: Record<IconName, string> = {
   info: 'M12 11v6m0-10v.5m9 4.5a9 9 0 1 1-18 0 9 9 0 0 1 18 0', chevron: 'm9 6 6 6-6 6',
 };
 export function Icon({ name, class: className = '' }: { name: IconName; class?: string }) {
+  if (name === 'folder') {
+    return <svg class={`icon icon-app icon-folder ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path class="icon-back" d="M2.5 6.5A2.5 2.5 0 0 1 5 4h4.4a2 2 0 0 1 1.5.68L12.6 6.5H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20.5H5A2.5 2.5 0 0 1 2.5 18Z" />
+      <rect class="icon-sheet" x="5" y="8" width="14" height="4" rx="1.2" />
+      <path class="icon-front" d="M2.5 10a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v8a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 18Z" />
+      <path class="icon-highlight" d="M4.5 9.5h15" />
+    </svg>;
+  }
+  if (name === 'book') {
+    return <svg class={`icon icon-app icon-book ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+      <rect class="icon-front" x="3.5" y="2.5" width="17" height="19" rx="3.5" />
+      <rect class="icon-sheet" x="7" y="4.5" width="11.5" height="15" rx="1.8" />
+      <path class="icon-back" d="M14.5 4.5h2.5v5l-1.25-1.1L14.5 9.5Z" />
+      <path class="icon-detail" d="M9 9.5h4.5M9 13h7.5M9 16.5h5.5" />
+    </svg>;
+  }
+  if (name === 'check') {
+    return <svg class={`icon icon-app icon-check ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+      <rect class="icon-front" x="3.5" y="2.5" width="17" height="19" rx="3.5" />
+      <rect class="icon-sheet" x="5.75" y="4.75" width="12.5" height="14.5" rx="2" />
+      <path class="icon-detail" d="M8 9.2 9.5 10.7 12.2 8M14 9.5h2.5M8 13.7l1.5 1.5 2.7-2.7M14 14h2.5M8 17.5h8.5" />
+    </svg>;
+  }
+  if (name === 'spark') {
+    return <svg class={`icon icon-app icon-spark ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path class="icon-front" d="M11 2.5 13.6 8.4 19.5 11l-5.9 2.6L11 19.5 8.4 13.6 2.5 11l5.9-2.6Z" />
+      <path class="icon-back" d="M18.5 15.5 19.7 18l2.5 1.2-2.5 1.2-1.2 2.5-1.2-2.5-2.5-1.2 2.5-1.2Z" />
+    </svg>;
+  }
   return <svg class={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>;
 }

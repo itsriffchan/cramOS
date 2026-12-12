@@ -8,6 +8,8 @@ test('moving and resizing keep the title and resize corner inside the area above
   assert.deepEqual(changeWindow(start, area, 'move', -10000, 10000), { x: 8, y: 144, width: 700, height: 600 });
   assert.deepEqual(changeWindow(start, area, 'resize', 10000, 10000), { x: 150, y: 20, width: 1122, height: 724 });
   assert.deepEqual(changeWindow(start, area, 'resize', -10000, -10000), { x: 150, y: 20, width: 480, height: 410 });
+  assert.deepEqual(changeWindow(start, area, 'resize-nw', -10000, -10000), { x: 8, y: 8, width: 842, height: 612 });
+  assert.deepEqual(changeWindow(start, area, 'resize-nw', 10000, 10000), { x: 370, y: 210, width: 480, height: 410 });
   const small = clampWindow(start, { width: 400, height: 300 });
   assert.deepEqual(small, { x: 8, y: 8, width: 384, height: 284 });
 });

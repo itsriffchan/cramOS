@@ -108,3 +108,21 @@ test('unmount cancels queued work and title-bar controls do not initiate drags',
   pointer(bar, 'pointerdown', 200, 30); pointer(bar, 'pointermove', 240, 40); assert.equal(queued.size, 1);
   fireEvent.click(close); assert.equal(queued.size, 0); assert.equal(actions.filter(action => action.type === 'layout').length, 0);
 });
+
+test('edge and corner resize handles coalesce frames, commit bounds on release, and disappear when maximized', () => {
+  const { frame, actions, flush, renders } = mount();
+  const handle = frame().querySelector<HTMLElement>('.window-resize-se')!;
+  assert(handle);
+  pointer(handle, 'pointerdown', 850, 620);
+  const before = renders();
+  pointer(handle, 'pointermove', 910, 650);
+  pointer(handle, 'pointermove', 950, 670);
+  assert.equal(queued.size, 1); assert.equal(actions.filter(action => action.type === 'layout').length, 0);
+  flush();
+  assert.equal(frame().style.width, '800px'); assert.equal(frame().style.height, '650px');
+  assert.equal(renders(), before);
+  pointer(handle, 'pointerup', 950, 670);
+  assert.equal(actions.filter(action => action.type === 'layout').length, 1);
+  fireEvent.click(screen.getByRole('button', { name: 'Maximize Test app' }));
+  assert.equal(frame().querySelector('.window-resize-se'), null);
+});

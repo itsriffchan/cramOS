@@ -107,6 +107,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
     return manifest?.resources.find(resource => resource.id === fileIds[id]);
   };
   const titleFor = (id: WindowId) => id === 'explorer' ? 'File explorer' : resourceFor(id)?.title ?? 'Study file';
+  const yearSubjects = useMemo(() => manifest?.subjects.filter(subject => subject.yearLevels.includes(year)) ?? [], [manifest, year]);
   const focus = windows.order.at(-1);
   return <section class="desktop-stage" aria-label={`${yearTitle(year)} desktop`}>
     <h1 id="main-heading" class="sr-only" tabIndex={-1}>{yearTitle(year)} study desktop</h1>
@@ -120,9 +121,29 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
           {id === 'explorer' ? <Explorer manifest={manifest!} year={year} subjectId={folder.subjectId} collection={folder.collection} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={`${resource!.id}:${fileIds[id]}`} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={manifest!} sessions={sessions} studySessions={studySessions} {...(id === 'study' && fileIds.study?.startsWith('attempt:') ? { attemptId: fileIds.study.slice(8) } : {})} />}
         </WindowFrame>;
       })}
-    {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} workspace</p><a id="start-subjects" class="button" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" />Open subjects</a><a class="button" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="book" />Study guide</a>
-      <a class="button" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="check" />Continue studying</a>
-      <div class="start-profile"><button class="start-profile-button" aria-label="About local progress" onClick={() => { setStartOpen(false); document.getElementById('start-button')?.focus(); onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.'); }}><Icon name="user" /><span><strong>Guest workspace</strong><small>Local progress</small></span></button><a class="button quiet" href="#/"><Icon name="arrow" />Switch year</a></div>
+    {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title">
+      <div class="start-rail">
+        <div class="start-rail-top">
+          <p class="eyebrow">Workspace</p>
+          <p class="start-year">{yearTitle(year)}</p>
+        </div>
+        <div class="start-rail-actions">
+          <button class="start-profile-button" aria-label="About local progress" onClick={() => { setStartOpen(false); document.getElementById('start-button')?.focus(); onInfo('Your progress stays on this browser.', 'CramOS is local-only for now. The save indicator shows whether progress is saved. Use Export progress to keep a recovery copy, and import it from Continue studying on another browser. Accounts and cloud sync are deferred.'); }}><Icon name="user" /><span><strong>Guest workspace</strong><small>Local progress</small></span></button>
+          <a class="button quiet" href="#/"><Icon name="arrow" />Switch year</a>
+        </div>
+      </div>
+      <div class="start-main">
+        <div class="start-header"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} study tools</p></div>
+        <div class="start-apps">
+          <a id="start-subjects" class="start-app" href={yearHome(year)} onClick={() => { setStartOpen(false); show('explorer'); }}><Icon name="folder" /><span><strong>Open subjects</strong><small>Browse folders</small></span></a>
+          <a class="start-app" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="book" /><span><strong>Continue studying</strong><small>Resume or import</small></span></a>
+          <a class="start-app" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="spark" /><span><strong>Study guide</strong><small>How modes work</small></span></a>
+        </div>
+        {yearSubjects.length > 0 && <div class="start-subjects-list">
+          <p class="eyebrow">Subjects</p>
+          {yearSubjects.map(subject => <a class="start-subject-link" key={subject.id} href={`${yearHome(year)}/subject/${encodeURIComponent(subject.id)}`} onClick={() => setStartOpen(false)}><Icon name="folder" /><span>{subject.title}</span></a>)}
+        </div>}
+      </div>
     </section>}
     <Taskbar theme={theme} onToggleTheme={onToggleTheme}><button id="start-button" aria-label="Open Start launcher" aria-expanded={startOpen} aria-controls={startOpen ? 'start-launcher' : undefined} onClick={() => setStartOpen(open => !open)}><span class="start-mark" aria-hidden="true"><i /><i /><i /><i /></span></button>
       {windowIds.filter(id => id === 'explorer' || windows.items[id].open).map(id => <button id={`task-${id}`} key={id} class={windows.items[id].open ? 'running' : ''} aria-label={`Show ${titleFor(id)}`} aria-pressed={focus === id && !windows.items[id].minimized} title={titleFor(id)} onClick={() => show(id)}><Icon name={id === 'explorer' ? 'folder' : id === 'reader' ? 'book' : 'check'} /></button>)}
