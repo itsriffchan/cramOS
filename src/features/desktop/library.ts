@@ -4,9 +4,9 @@ import type { IconName } from '../../ui/Icon';
 import type { Sort } from './preferences';
 export interface LibraryItem { id: string; title: string; detail: string; tags: string[]; icon: IconName; href: string; type: string }
 export const collectionInfo: Record<Collection, { title: string; description: string; icon: IconName; kind: ContentResource['kind'] }> = {
-  reviewers: { title: 'Reviewers', description: 'Read, recall, revisit', icon: 'book', kind: 'reviewer' },
-  assessments: { title: 'Assessments', description: 'Curated checks of understanding', icon: 'check', kind: 'assessment' },
-  practice: { title: 'Practice exams', description: 'Build a quiz from the bank', icon: 'spark', kind: 'practice-exam' },
+  reviewers: { title: 'Reviewers', description: 'Read, recall, revisit', icon: 'shelf', kind: 'reviewer' },
+  assessments: { title: 'Assessments', description: 'Curated checks of understanding', icon: 'paper', kind: 'assessment' },
+  practice: { title: 'Practice exams', description: 'Build a quiz from the bank', icon: 'deck', kind: 'practice-exam' },
 };
 export function libraryItems(manifest: ContentManifest, year: YearLevel, subjectId: string | null, collection: Collection | null, search: string, sort: Sort, recent: Record<string, number>): LibraryItem[] {
   const subjects = manifest.subjects.filter(subject => subject.yearLevels.includes(year));

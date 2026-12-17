@@ -1,0 +1,50 @@
+.icon.app-mark { stroke: none; }
+.mark-shelf { color: #754458; }
+.mark-paper { color: #a24c32; }
+.mark-deck { color: #584393; }
+.mark-resume { color: #246779; }
+.mark-compass { color: #577650; }
+.desktop-shortcuts .app-mark { width: 54px; height: 54px; }
+
+.mode-app { --ink: var(--text); --wash: var(--panel); }
+.mode-app-header { background: var(--wash); color: var(--ink); }
+.mode-app-header .mode-app-name { color: inherit; font-size: 30px; }
+.mode-app-body .app-card { position: relative; }
+.mode-app-body .app-card strong { font-size: 16px; }
+.mode-app-body .app-card small { font-size: 13px; }
+.mode-app-body .app-grid { grid-template-columns: repeat(auto-fit,minmax(min(170px,100%),1fr)); }
+.studio-reviewers { --ink: #63374b; --wash: #f5e8e3; }
+.studio-reviewers .mode-app-name, .studio-reviewers .app-card strong,
+.studio-reviewers .file-row strong { font-family: Georgia, serif; }
+.studio-reviewers .app-grid { padding: 0 8px 5px; border-bottom: 7px solid #946e62; gap: 10px; }
+.studio-reviewers .app-card { max-width: 235px; min-height: 155px; border-radius: 3px 11px 6px 3px; padding-left: 23px; background: var(--wash); border-inline-start: 8px double var(--ink); }
+.studio-reviewers .file-list { border-inline-start: 3px double var(--ink); padding-left: 14px; }
+
+.studio-assessments { --ink: #793b27; --wash: #fcf0e6; }
+.studio-assessments .mode-app-header { padding-block: 20px; border-bottom: 3px double var(--ink); }
+.studio-assessments .app-grid { display: flex; flex-direction: column; gap: 0; border-top: 2px solid var(--ink); }
+.studio-assessments .app-card { display: grid; align-items: center; grid-template-columns: 38px 1fr auto; gap: 14px; min-height: 68px; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.studio-assessments .app-card > .icon { width: 34px; height: 34px; margin: 0; }
+.studio-assessments .app-card small { font-variant-numeric: tabular-nums; }
+
+.studio-practice { --ink: #4d3b81; --wash: #ece7fa; display: grid; grid-template-columns: minmax(125px,27%) 1fr; }
+.studio-practice .mode-app-header { align-items: flex-start; flex-direction: column; justify-content: center; padding: 20px; border-inline-end: 1px solid var(--line); background-image: radial-gradient(color-mix(in srgb,var(--ink) 20%,transparent) 1px,transparent 1px); background-size: 12px 12px; }
+.studio-practice .mode-app-body { min-width: 0; padding: 26px 22px; }
+.studio-practice .app-card { border-radius: 16px; border: 1px solid var(--ink); box-shadow: 3px 4px var(--wash), 4px 5px var(--ink); }
+.studio-practice .file-row { margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+
+.session-journal, .study-handbook { padding: 26px clamp(16px,4vw,40px); }
+.session-journal header, .study-handbook header { display: flex; align-items: center; gap: 14px; }
+.session-journal header .icon, .study-handbook header .icon { width: 42px; height: 42px; }
+.session-journal h3, .study-handbook h3 { font-size: 26px; margin-block: 10px; }
+.session-journal .saved-sessions { border-left: 3px solid #50899a; padding-left: 22px; margin: 20px 0 0 18px; }
+.session-journal .empty-state { padding: 14px 18px; background: var(--panel); border-radius: 12px; }
+.study-handbook { max-width: 66ch; margin: auto; }
+.study-handbook h3, .study-handbook h4 { font-family: Georgia, serif; }
+.study-handbook section { display: flex; align-items: baseline; gap: 14px; border-top: 1px solid var(--line); padding-block: 14px; }
+.study-handbook h4, .study-handbook p { margin: 4px 0; }
+.study-handbook section h4 { font-size: 20px; }
+.study-handbook p { line-height: 1.55; }
+:root[data-theme='dark'] .studio-reviewers { --ink: #f0cbd7; --wash: #382a35; }
+:root[data-theme='dark'] .studio-assessments { --ink: #edc1a4; --wash: #342c2a; }
+:root[data-theme='dark'] .studio-practice { --ink: #d7c8fc; --wash: #302b42; }

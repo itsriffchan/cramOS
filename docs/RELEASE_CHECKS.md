@@ -6,6 +6,8 @@ Desktop app revision, 2026-12-16: `npm run check` passed 121 tests and `npm run 
 
 ## Repeatable commands
 
+The December 17 app appearance revision passed the release artifact gate at 49,669 bytes initial JavaScript gzip and 8,447 bytes initial CSS gzip. Browser visual acceptance remains pending.
+
 ```sh
 npm ci
 npm run check

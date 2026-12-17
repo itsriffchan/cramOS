@@ -54,6 +54,8 @@ App hierarchy: Year desktop → Reviewers / Assessments / Practice app → subje
 
 ## Window model
 
+Each desktop app has an original mark shared by its launcher, Start entry and window. Reviewers uses book covers on a shelf, Assessments uses ruled paper rows, and Practice uses a side panel and stacked cards. Continue studying groups resume and history in a journal. Study guide is a readable handbook with direct links to the three modes.
+
 - Reviewers, Assessments and Practice have independent app windows and taskbar entries. The legacy subject/utility view, graded study window and reviewer reader retain their bounded window slots. Opening another reviewer file reuses the reader window. No multi-monitor simulation or nested windows.
 - Single click or keyboard activation opens a shortcut. No double-click dependency. Restore existing instances instead of duplicating a running exam.
 - Window chrome exposes Minimize, Maximize/Restore and Close in a 44px title bar, with accessible names and tooltips. There is no Move button, Position strip, or visible resize-corner marker; invisible edge and corner resize zones allow dragging any border or corner to resize non-maximized windows. Dragging the title bar moves the window. Keep controls in viewport and constrain windows above the taskbar. The explorer status line is a single 22px row with the item count on the left and vertically centered, or “Your workspace” outside the library.

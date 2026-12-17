@@ -6,6 +6,7 @@ import { WindowFrame } from '../../ui/WindowFrame';
 import { Icon } from '../../ui/Icon';
 import { Brand } from '../../ui/Brand';
 import { Taskbar } from '../../ui/Taskbar';
+import { UtilityApp } from './UtilityApp';
 import { Explorer } from './Explorer';
 import { SubjectApp } from './SubjectApp';
 import { ModeApp } from './ModeApp';
@@ -113,17 +114,25 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
     return manifest?.resources.find(resource => resource.id === fileIds[id]);
   };
   const titleFor = (id: WindowId) => id === 'reviewers' || id === 'assessments' || id === 'practice' ? collectionInfo[id].title : id === 'explorer' ? (folder.subjectId ? manifest?.subjects.find(subject => subject.id === folder.subjectId)?.title ?? 'Subject app' : folder.view === 'continue' ? 'Continue studying' : folder.view === 'guide' ? 'Study guide' : 'Subject apps') : resourceFor(id)?.title ?? 'Study file';
+  function windowIcon(id: WindowId) {
+    if (id === 'reviewers' || id === 'assessments' || id === 'practice') return collectionInfo[id].icon;
+    if (id === 'reader') return 'shelf';
+    if (id === 'study') return resourceFor(id)?.kind === 'practice-exam' ? 'deck' : 'paper';
+    if (folder.view === 'continue') return 'resume';
+    if (folder.view === 'guide') return 'compass';
+    return folder.subjectId ? 'subject' : 'folder';
+  }
   const focus = windows.order.at(-1);
   return <section class="desktop-stage" aria-label={`${yearTitle(year)} desktop`}>
     <h1 id="main-heading" class="sr-only" tabIndex={-1}>{yearTitle(year)} study desktop</h1>
-    <nav class="desktop-shortcuts" aria-label="Desktop apps">{(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info]) => <a key={collection} href={modeUrl(year, collection)}><Icon name={info.icon} /><span>{info.title}</span></a>)}<a href={`${yearHome(year)}/continue`}><Icon name="clock" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="book" /><span>Study guide</span></a></nav>
+    <nav class="desktop-shortcuts" aria-label="Desktop apps">{(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info]) => <a key={collection} href={modeUrl(year, collection)}><Icon name={info.icon} /><span>{info.title}</span></a>)}<a href={`${yearHome(year)}/continue`}><Icon name="resume" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="compass" /><span>Study guide</span></a></nav>
     <div class="wallpaper-brand" aria-hidden="true"><Brand caption={yearTitle(year)} /></div>
     {!manifest || error ? <section class="library-notice" aria-label="Library status">{catalog.error || error ? <><Icon name="info" /><h2>Let's find your place</h2><p role="alert">{catalog.error ?? error}</p>{catalog.error && <button onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload library</button>}<a class="button" href={yearHome(year)}>Back to subjects</a><a class="button" href="#/">Choose a year</a></> : <p role="status">Opening your study library…</p>}</section>
       : windowIds.map(id => {
         const state = windows.items[id]; const resource = resourceFor(id);
         if (!state.open || state.minimized || (id === 'reader' || id === 'study') && !resource) return null;
-        return <WindowFrame key={id} id={id} title={titleFor(id)} icon={id === 'reviewers' || id === 'assessments' || id === 'practice' ? collectionInfo[id].icon : id === 'explorer' ? folder.subjectId ? 'subject' : 'folder' : id === 'reader' ? 'book' : 'check'} state={state} focused={focus === id} level={windows.order.indexOf(id)} focusTicket={focusRequest.id === id ? focusRequest.ticket : 0} onAction={action}>
-          {id === 'reviewers' || id === 'assessments' || id === 'practice' ? <ModeApp manifest={manifest!} year={year} collection={id} subjectId={modeSubjects[id]} recent={recent} /> : id === 'explorer' ? folder.subjectId && folder.view === 'library' ? <SubjectApp manifest={manifest!} year={year} subjectId={folder.subjectId} collection={folder.collection} recent={recent} /> : <Explorer manifest={manifest!} year={year} subjectId={null} collection={null} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={`${resource!.id}:${fileIds[id]}`} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={manifest!} sessions={sessions} studySessions={studySessions} {...(id === 'study' && fileIds.study?.startsWith('attempt:') ? { attemptId: fileIds.study.slice(8) } : {})} />}
+        return <WindowFrame key={id} id={id} title={titleFor(id)} icon={windowIcon(id)} state={state} focused={focus === id} level={windows.order.indexOf(id)} focusTicket={focusRequest.id === id ? focusRequest.ticket : 0} onAction={action}>
+          {id === 'reviewers' || id === 'assessments' || id === 'practice' ? <ModeApp manifest={manifest!} year={year} collection={id} subjectId={modeSubjects[id]} recent={recent} /> : id === 'explorer' ? folder.view !== 'library' ? <UtilityApp view={folder.view} year={year} sessions={studySessions} /> : folder.subjectId ? <SubjectApp manifest={manifest!} year={year} subjectId={folder.subjectId} collection={folder.collection} recent={recent} /> : <Explorer manifest={manifest!} year={year} subjectId={null} collection={null} view={folder.view} recent={recent} studySessions={studySessions} /> : <FileOverview key={`${resource!.id}:${fileIds[id]}`} client={client} resource={resource!} year={year} onOpened={markOpened} manifest={manifest!} sessions={sessions} studySessions={studySessions} {...(id === 'study' && fileIds.study?.startsWith('attempt:') ? { attemptId: fileIds.study.slice(8) } : {})} />}
         </WindowFrame>;
       })}
     {startOpen && <section id="start-launcher" class="start-launcher" aria-labelledby="start-title">
@@ -141,13 +150,13 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
         <div class="start-header"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} study tools</p></div>
         <div class="start-apps">
           {(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info], index) => <a id={index === 0 ? 'start-subjects' : undefined} key={collection} class="start-app" href={modeUrl(year, collection)} onClick={() => setStartOpen(false)}><Icon name={info.icon} /><span><strong>{info.title}</strong><small>{info.description}</small></span></a>)}
-          <a class="start-app" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="book" /><span><strong>Continue studying</strong><small>Resume or import</small></span></a>
-          <a class="start-app" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="spark" /><span><strong>Study guide</strong><small>How modes work</small></span></a>
+          <a class="start-app" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="resume" /><span><strong>Continue studying</strong><small>Resume or import</small></span></a>
+          <a class="start-app" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="compass" /><span><strong>Study guide</strong><small>How modes work</small></span></a>
         </div>
       </div>
     </section>}
     <Taskbar theme={theme} onToggleTheme={onToggleTheme}><button id="start-button" aria-label="Open Start launcher" aria-expanded={startOpen} aria-controls={startOpen ? 'start-launcher' : undefined} onClick={() => setStartOpen(open => !open)}><span class="start-mark" aria-hidden="true"><i /><i /><i /><i /></span></button>
-      {windowIds.filter(id => windows.items[id].open).map(id => <button id={`task-${id}`} key={id} class="running" aria-label={`Show ${titleFor(id)}`} aria-pressed={focus === id && !windows.items[id].minimized} title={titleFor(id)} onClick={() => show(id)}><Icon name={id === 'reviewers' || id === 'assessments' || id === 'practice' ? collectionInfo[id].icon : id === 'explorer' ? folder.subjectId ? 'subject' : 'folder' : id === 'reader' ? 'book' : 'check'} /></button>)}
+      {windowIds.filter(id => windows.items[id].open).map(id => <button id={`task-${id}`} key={id} class="running" aria-label={`Show ${titleFor(id)}`} aria-pressed={focus === id && !windows.items[id].minimized} title={titleFor(id)} onClick={() => show(id)}><Icon name={windowIcon(id)} /></button>)}
     </Taskbar>
   </section>;
 }
