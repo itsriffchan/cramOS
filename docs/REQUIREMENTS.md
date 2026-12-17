@@ -6,7 +6,7 @@ Status: product specification, 11 December 2026. The app/content foundation, des
 
 **Confirmed:** CramOS; calm periwinkle/navy theming with Windows-11-style centered taskbar; three horizontally centered entry choices for First Year, Second Year, Third Year; year-specific shortcuts; audience in years 1–3; four question types; elapsed running timer; optional forward-only exam mode; optional account with progress sync. Mobile layout is future scope. Inspiration: [ProzillaOS](https://os.prozilla.dev/) (inspected visually at `1280×800` for desktop icon grid, compact multi-window proportions, two-pane Start drawer, and layered app icons).
 
-**Recommended defaults, open to revision:** JSON file authoring; Preact + TypeScript + Vite; desktop folders and bounded study windows with taskbar, Start launcher and breadcrumbs; assessment answers after submission; practice counts 1–50 with a suggested 20 where enough questions exist; 75% passing threshold; unlimited retakes; all-or-nothing scoring. These are design recommendations, not additional user approvals.
+**Recommended defaults, open to revision:** JSON file authoring; Preact + TypeScript + Vite; bounded app windows with taskbar and Start launcher; assessment answers after submission; practice counts 1–50 with a suggested 20 where enough questions exist; 75% passing threshold; unlimited retakes; all-or-nothing scoring. These are design recommendations, not additional user approvals.
 
 **Unresolved:** real subject/topic lists and material volume; content permissions and citations; final colors/wallpaper; hosting, domain, account provider, sign-in method, retention and account-removal policy. Example content is explicitly fictional sample material. Provider choice is required before delivering production sync. Small-screen optimization and offline content caching are future work, not implied by a performance goal.
 
@@ -32,11 +32,11 @@ CramOS is a study workspace for first- to third-year students. A year choice fil
 
 ## Primary flows
 
-1. Open CramOS → choose year → desktop → subject folder → Reviewers, Assessments or Practice exams → open material. Returning to the site shows the chooser again; the last year is highlighted.
+1. Open CramOS → choose year → desktop Reviewers, Assessments or Practice app → choose subject → open material. Returning to the site shows the chooser again; the last year is highlighted.
 2. Reviewer → read sections → optionally attempt local self-checks → reveal explanations → mark read. Self-checks do not create a scored assessment attempt.
 3. Assessment → see authored count, threshold, reveal rules and navigation → optionally enable exam mode → start → answer/flag → confirm submission → results and missed-question review.
 4. Practice exam → choose topics, difficulty, types and count → see eligible count → optionally enable exam mode → start a seeded selection → submit → results → retake with new selection.
-5. Resume from Continue studying or a subject folder. Optional sign-in → explicitly offer to import guest history → sync; signing out returns to a separate guest namespace.
+5. Resume from Continue studying or a study app's subject view. Optional sign-in → explicitly offer to import guest history → sync; signing out returns to a separate guest namespace.
 
 ## Mode behavior matrix
 

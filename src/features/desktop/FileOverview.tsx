@@ -27,7 +27,7 @@ export function FileOverview({ client, resource, year, onOpened, manifest, sessi
     return () => controller.abort();
   }, [client, resource, retry, onOpened]);
   const collection = resource.kind === 'reviewer' ? 'reviewers' : resource.kind === 'assessment' ? 'assessments' : 'practice';
-  return <article class="file-overview"><a class="back-link" href={subjectUrl(year, resource.subjectId, collection)}>Back to folder</a>
+  return <article class="file-overview"><a class="back-link" href={subjectUrl(year, resource.subjectId, collection)}>Back to study apps</a>
     {state.error ? <div class="empty-state" role="alert"><Icon name="info" /><h3>This file couldn't be opened</h3><p>{state.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>
       : state.Study ? <state.Study client={client} resource={resource} manifest={manifest} year={year} sessions={studySessions} {...(attemptId ? { attemptId } : {})} />
       : !state.document ? <p role="status">Opening study file…</p>

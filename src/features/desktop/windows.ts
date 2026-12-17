@@ -1,5 +1,5 @@
 import { validBounds, type RelativeBounds } from './geometry';
-export const windowIds = ['explorer', 'reader', 'study'] as const;
+export const windowIds = ['explorer', 'reviewers', 'assessments', 'practice', 'reader', 'study'] as const;
 export type WindowId = typeof windowIds[number];
 export type Snap = 'center' | 'left' | 'right';
 export interface WindowState { open: boolean; minimized: boolean; snap: Snap; maximized: boolean; bounds?: RelativeBounds }

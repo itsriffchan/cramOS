@@ -99,7 +99,7 @@ test('exam mode resumes from a saved route after reload without bank requests or
   let bankRequest = false; const offline: typeof fetch = async input => { if (String(input).includes('sample-bank.')) bankRequest = true; return new Response('offline', { status: 503 }); };
   go(savedUrl(1, saved.id)); render(h(App, { client: createContentClient('https://example.test/cramos/', offline), repository }));
   await screen.findByRole('heading', { name: 'Question 2' }); assert((screen.getByRole('button', { name: /^Question 1,.*locked/ }) as HTMLButtonElement).disabled); assert(!bankRequest);
-  assert(screen.getByRole('link', { name: 'Back to folder' }).getAttribute('href')?.endsWith('/practice'));
+  assert(screen.getByRole('link', { name: 'Back to study apps' }).getAttribute('href')?.endsWith('/practice'));
   await submit(); const result = (await repository.load(guestOwner)).attempts[0]!.attempt; assert.equal(result.kind, 'practice-exam'); assert.deepEqual(result.questions, saved.questions); assert.equal(result.result!.earned, 0);
   assert.equal(data.requested.filter(item => item.includes('sample-bank.')).length, 1); repository.close();
 });

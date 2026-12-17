@@ -21,7 +21,7 @@ async function start() { await user().click(await screen.findByRole('button', { 
 test('Start profile opens local progress information and restores focus to its persistent launcher', async () => {
   const data = await fixture();
   go('#/year/1'); render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher) }));
-  await screen.findByRole('heading', { name: 'File explorer' });
+  await screen.findByRole('link', { name: 'Reviewers' });
   const actions = user(), launcher = screen.getByRole('button', { name: 'Open Start launcher' });
   await actions.click(launcher);
   const pane = screen.getByRole('region', { name: 'A good place to start.' });
@@ -40,13 +40,13 @@ test('storage opening failure is visible; cancelling temporary mode keeps study 
   const data = await fixture(), base = createIndexedDbRepository(); let fail = true;
   const repository = { ...base, load: async (owner: string) => { if (fail) throw new DOMException('Denied', 'SecurityError'); return base.load(owner); } };
   go('#/year/1'); render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher), repository }));
-  assert(await screen.findByRole('alert')); assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null);
+  assert(await screen.findByRole('alert')); assert.equal(screen.queryByRole('heading', { name: 'Subject apps' }), null);
   assert(within(screen.getByRole('navigation', { name: 'Taskbar' })).getByRole('link', { name: 'Choose a year' }));
   await user().click(screen.getByRole('button', { name: 'Dark mode' }));
   assert.equal(document.documentElement.dataset.theme, 'dark');
   await user().click(screen.getByRole('button', { name: 'Continue without saving' })); await user().click(screen.getByRole('button', { name: 'Cancel' }));
-  assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null);
-  fail = false; await user().click(screen.getByRole('button', { name: 'Retry saving' })); assert(await screen.findByRole('heading', { name: 'File explorer' }));
+  assert.equal(screen.queryByRole('heading', { name: 'Subject apps' }), null);
+  fail = false; await user().click(screen.getByRole('button', { name: 'Retry saving' })); assert(await screen.findByRole('link', { name: 'Reviewers' }));
   assert.equal(screen.queryByText('Saved on this browser.'), null); base.close();
 });
 

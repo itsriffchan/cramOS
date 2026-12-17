@@ -8,7 +8,7 @@ An airy periwinkle desktop, original folded-ribbon wallpaper, rounded pale windo
 
 Opening screen: small CramOS wordmark above the centered prompt “Where are we studying today?”, with First Year, Second Year and Third Year as equal cards in one horizontal row. Each has an original abstract avatar and subtitle. Optional sign-in is secondary; the year cards themselves continue as guest. Year choices remain accessible to signed-in users and do not create separate accounts.
 
-Desktop: use the full viewport with no top bar. Put the original CramOS wordmark and year subtly into the wallpaper; it is decorative, behind windows and never intercepts input. A multi-column desktop grid (`106×106px` tiles) leads to Subjects, Continue studying and Study guide. Subject shortcuts can be pinned after real subjects are known. Default windows open at compact staggered sizes (`760×520px` Explorer, `740×536px` Reader/Study) so multiple windows and the desktop remain visible. Avoid decorative statistics, slogans or invented user history.
+Desktop: use the full viewport with no top bar. Put the original CramOS wordmark and year subtly into the wallpaper; it is decorative, behind windows and never intercepts input. A multi-column desktop app grid (`106×106px` tiles) launches Reviewers, Assessments, Practice exams, Continue studying and Study guide. No file browser opens automatically. Each study-mode app has its own window and taskbar entry; within it, choose a subject and then a material. Review files remain a collection inside Reviewers. Default windows open at compact staggered sizes (`760×520px` study app, `740×536px` Reader/Study) so multiple windows and the desktop remain visible. Avoid decorative statistics, slogans or invented user history.
 
 Keep the centered Windows-11-style taskbar at 48px, with at least 44px activation areas. Save status sits at its left and expands upward to recovery tools; errors, temporary use and quarantined records remain visible and automatically expanded. Window launchers are centered, and the theme toggle sits beside the clock at right. Start opens centered above the taskbar as a two-pane drawer with the Guest/local-progress profile and Switch year in its left utility rail, and study tools plus current-year subjects in the main pane. Accounts remain deferred; year choices are filters, not accounts. The chooser keeps its header. Use the shared taskbar height for window bottom bounds and Start: normal windows leave space around the workspace, maximized windows and Start leave 8px above the taskbar. The standalone mockup remains the original visual reference.
 
@@ -25,14 +25,15 @@ ENTRY
                  One workspace. A little more focus.
 
 DESKTOP
-  [Subjects]    + Subjects ---------------------------------- [_][□][×]
-  [Continue]    | Home > First Year > Subjects | Search...             |
-  [Guide]       | Sidebar     | Sample subject [example]                |
-                | Subjects    |   Reviewers   Assessments   Practice    |
+  [Reviewers]   + Reviewers --------------------------------- [_][□][×]
+  [Assessments]| Choose a subject                                      |
+  [Practice]   |   Sample subject [example]                            |
+  [Continue]   | Open subject → review materials                       |
+  [Guide]      +------------------------------------------------------+
                 | Continue    |   Real subject names are TBA            |
                 +------------------------------------------------------+
                                                     CramOS / First Year
-  [Save status]     [Start] [Subjects] [active study]       [Theme] clock
+  [Save status]     [Start] [Reviewers] [active study]      [Theme] clock
                     Start footer: [Guest / Local progress] [Switch year]
 
 STUDY
@@ -49,11 +50,11 @@ RESULTS
 
 The numeric navigator supports orientation; avoid a prominent “questions remaining” counter. Never show a time countdown. Setup uses plain wording for the authored assessment versus assembled practice exam distinction. Exam mode is a labeled checkbox with its irreversible navigation rule, not a hidden preference.
 
-Folder hierarchy: Year → Subjects → Subject → Reviewers / Assessments / Practice exams → file. Breadcrumbs are real links in the implementation, with current item marked `aria-current`. “Up” moves one content level, distinct from browser Back. Search is scoped to the selected year and matches titles/tags; include an accessible Clear action. Default sort is title ascending; offer title descending, content type, and most recently opened (local progress only). Empty results offer Clear filters; content TBA offers Switch year. Do not invent actual subject titles.
+App hierarchy: Year desktop → Reviewers / Assessments / Practice app → subject → material. Each mode has a dedicated app window, subject selection, and a material list. Review files may be organized as collections within Reviewers; the desktop itself contains apps. Existing subject and collection URLs remain valid for bookmarks. Mode lists support title/tag search, Clear search, and title/type/recent sorting. Do not invent actual subject titles.
 
 ## Window model
 
-- MVP has one explorer, one graded study window, and optionally one reviewer. Maximum three nonmodal windows; opening another reviewer reuses its window. No multi-monitor simulation or nested windows.
+- Reviewers, Assessments and Practice have independent app windows and taskbar entries. The legacy subject/utility view, graded study window and reviewer reader retain their bounded window slots. Opening another reviewer file reuses the reader window. No multi-monitor simulation or nested windows.
 - Single click or keyboard activation opens a shortcut. No double-click dependency. Restore existing instances instead of duplicating a running exam.
 - Window chrome exposes Minimize, Maximize/Restore and Close in a 44px title bar, with accessible names and tooltips. There is no Move button, Position strip, or visible resize-corner marker; invisible edge and corner resize zones allow dragging any border or corner to resize non-maximized windows. Dragging the title bar moves the window. Keep controls in viewport and constrain windows above the taskbar. The explorer status line is a single 22px row with the item count on the left and vertically centered, or “Your workspace” outside the library.
 - Title-bar dragging is the window gesture. Escape cancels a live drag. Reloading or switching years resets position and size. Maximized windows must be restored before dragging. Minimum size is 480×410px where space permits, shrinking the minimum to fit smaller available bounds. Windows stay above the taskbar with an 8px safety margin.

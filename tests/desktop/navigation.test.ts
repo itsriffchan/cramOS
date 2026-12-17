@@ -52,7 +52,7 @@ test('window lifecycle stays bounded, restores minimized windows and preserves s
   state = updateWindows(state, { type: 'maximize', id: 'explorer' });
   state = updateWindows(state, { type: 'maximize', id: 'explorer' });
   assert.equal(state.items.explorer.snap, 'left');
-  assert.equal(Object.keys(state.items).length, 3);
+  assert.equal(Object.keys(state.items).length, 6);
 });
 
 test('restoring preferences accepts bounded layouts but never arbitrary geometry/open flags', () => {

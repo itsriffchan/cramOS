@@ -10,7 +10,7 @@ export const collectionInfo: Record<Collection, { title: string; description: st
 };
 export function libraryItems(manifest: ContentManifest, year: YearLevel, subjectId: string | null, collection: Collection | null, search: string, sort: Sort, recent: Record<string, number>): LibraryItem[] {
   const subjects = manifest.subjects.filter(subject => subject.yearLevels.includes(year));
-  const subjectItems: LibraryItem[] = subjects.map(subject => ({ id: subject.id, title: subject.title, detail: subject.tags?.includes('sample') ? 'Illustrative subject · content TBA' : `${subject.topics.length} topics`, tags: subject.tags ?? [], icon: 'folder', href: subjectUrl(year, subject.id), type: 'Subject' }));
+  const subjectItems: LibraryItem[] = subjects.map(subject => ({ id: subject.id, title: subject.title, detail: subject.tags?.includes('sample') ? 'Subject app · content TBA' : `${subject.topics.length} topics`, tags: subject.tags ?? [], icon: 'folder', href: subjectUrl(year, subject.id), type: 'Subject app' }));
   const resources: LibraryItem[] = manifest.resources.flatMap(resource => {
     const info = Object.entries(collectionInfo).find(([, info]) => info.kind === resource.kind);
     const subject = subjects.find(subject => subject.id === resource.subjectId);
@@ -22,7 +22,7 @@ export function libraryItems(manifest: ContentManifest, year: YearLevel, subject
   let items: LibraryItem[];
   if (query) items = [...subjectItems, ...resources].filter(item => `${item.title} ${item.tags.join(' ')}`.toLowerCase().includes(query));
   else if (!subjectId) items = subjectItems;
-  else if (!collection) items = Object.entries(collectionInfo).map(([id, info]) => ({ id: `${subjectId}-${id}`, title: info.title, detail: info.description, tags: [], icon: info.icon, href: subjectUrl(year, subjectId, id as Collection), type: 'Folder' }));
+  else if (!collection) items = Object.entries(collectionInfo).map(([id, info]) => ({ id: `${subjectId}-${id}`, title: info.title, detail: info.description, tags: [], icon: info.icon, href: subjectUrl(year, subjectId, id as Collection), type: 'Study app' }));
   else {
     const allowed = new Set(manifest.resources.filter(resource => resource.subjectId === subjectId && resource.kind === collectionInfo[collection].kind).map(resource => resource.id));
     items = resources.filter(item => allowed.has(item.id));

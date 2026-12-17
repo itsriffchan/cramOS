@@ -128,7 +128,9 @@ test('read mark persists across reload; self-check response survives close/reope
   await user.click(within(section('Read, close, recall')).getByRole('button', { name: 'Open self-checks' }));
   await user.click(await screen.findByRole('radio', { name: 'Recall its main idea' }));
   await user.click(screen.getByRole('button', { name: 'Close A small study routine' }));
-  await user.click(screen.getByRole('link', { name: /^A small study routine Reviewers/ }));
+  await user.click(screen.getByRole('link', { name: 'Reviewers' }));
+  await user.click(await screen.findByRole('link', { name: /^Sample subject/ }));
+  await user.click(await screen.findByRole('link', { name: /^A small study routine/ }));
   const radio = await screen.findByRole('radio', { name: 'Recall its main idea' });
   assert((radio as HTMLInputElement).checked);
   assert.equal(screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-pressed'), 'true');

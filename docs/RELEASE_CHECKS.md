@@ -2,6 +2,8 @@
 
 Step 8 engineering work, recorded 2026-12-11. Current delivery remains **local-only with sample content**, as requested. This report does not approve public release. Accounts/sync stay deferred; phone/tablet layout stays future scope.
 
+Desktop app revision, 2026-12-16: `npm run check` passed 121 tests and `npm run check:release` passed with 48,750 bytes initial JavaScript gzip, 45,761 bytes deferred JavaScript gzip, and 7,658 bytes initial CSS gzip. This verifies emitted assets and budgets, not native-browser appearance or accessibility.
+
 ## Repeatable commands
 
 ```sh

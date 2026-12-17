@@ -23,27 +23,42 @@ async function mount(hash = '') {
 }
 async function openSample() {
   const actions = user();
-  await actions.click(await screen.findByRole('link', { name: /^Sample subject.*Illustrative/ }));
-  await screen.findByRole('heading', { name: 'Sample subject — content TBA' });
+  await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
+  await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
+  await screen.findByRole('heading', { name: 'Reviewers' });
   return actions;
 }
 
-test('keyboard entry opens a year and focuses its file explorer', async () => {
+test('keyboard entry opens a year with study apps on the desktop', async () => {
   await mount(); const actions = user();
   assert.equal(document.activeElement?.textContent, 'Your study space, ready.');
   await actions.tab();
   assert.match(document.activeElement?.textContent ?? '', /First Year/);
   await actions.keyboard('{Enter}');
-  const heading = await screen.findByRole('heading', { name: 'File explorer' });
-  await waitFor(() => assert.equal(document.activeElement, heading));
+  await screen.findByRole('link', { name: 'Reviewers' });
+  assert.equal(screen.queryByRole('region', { name: 'Subject apps' }), null);
   assert.equal(location.hash, '#/year/1');
+});
+
+test('study apps keep separate windows and subject views', async () => {
+  await mount('#/year/1'); const actions = user();
+  await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
+  await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
+  assert(await screen.findByRole('link', { name: /^A small study routine/ }));
+  await actions.click(screen.getByRole('link', { name: 'Assessments' }));
+  assert(await screen.findByRole('heading', { name: 'Assessments' }));
+  assert(screen.getByRole('region', { name: 'Reviewers' }));
+  assert(screen.getByRole('region', { name: 'Assessments' }));
+  await actions.click(screen.getByRole('button', { name: 'Show Reviewers' }));
+  assert(screen.getByRole('link', { name: /^A small study routine/ }));
 });
 
 test('library folders open validated overviews lazily and appearance preserves the active window', async () => {
   const data = await mount('#/year/1'); const actions = await openSample();
   assert.equal(data.requested.length, 1);
-  await actions.click(screen.getByRole('link', { name: /^Reviewers Read/ }));
-  await actions.click(await screen.findByRole('link', { name: /^A small study routine Reviewers/ }));
+  assert.equal(document.querySelector('.subject-app .explorer-toolbar'), null);
+  assert.equal(document.querySelector('.subject-app .sidebar'), null);
+  await actions.click(await screen.findByRole('link', { name: /^A small study routine/ }));
   const overview = await screen.findByRole('heading', { name: 'Inside this reviewer' });
   assert.equal(data.requested.length, 2);
   assert(!data.requested.some(file => file.includes('sample-bank.')));
@@ -56,10 +71,10 @@ test('library folders open validated overviews lazily and appearance preserves t
   assert(overview.isConnected);
   assert.equal(screen.getByRole('button', { name: 'Dark mode' }).getAttribute('aria-pressed'), 'true');
   await actions.click(screen.getByRole('button', { name: 'Close A small study routine' }));
-  const link = await screen.findByRole('link', { name: /^A small study routine Reviewers/ });
+  const link = await screen.findByRole('link', { name: /^A small study routine/ });
   await waitFor(() => assert.equal(document.activeElement, link));
   await actions.click(screen.getByRole('button', { name: 'Open Start launcher' }));
-  assert(within(screen.getByRole('region', { name: 'A good place to start.' })).getByRole('link', { name: /Sample subject/ }));
+  assert(within(screen.getByRole('region', { name: 'A good place to start.' })).getByRole('link', { name: /Practice exams/ }));
   await actions.keyboard('{Escape}');
   await actions.click(link); // Same hash; no native hashchange event is emitted.
   assert(await screen.findByRole('heading', { name: 'Inside this reviewer' }));
@@ -67,37 +82,39 @@ test('library folders open validated overviews lazily and appearance preserves t
 
 test('minimize removes window controls, taskbar restores focus, and maximize is keyboard operable', async () => {
   await mount('#/year/1'); const actions = user();
-  const minimize = await screen.findByRole('button', { name: 'Minimize File explorer' });
+  await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
+  const minimize = await screen.findByRole('button', { name: 'Minimize Reviewers' });
   minimize.focus(); await actions.keyboard('{Enter}');
-  await waitFor(() => assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null));
-  const task = screen.getByRole('button', { name: 'Show File explorer' });
+  await waitFor(() => assert.equal(screen.queryByRole('heading', { name: 'Reviewers' }), null));
+  const task = screen.getByRole('button', { name: 'Show Reviewers' });
   await waitFor(() => assert.equal(document.activeElement, task));
   await actions.keyboard('{Enter}');
-  const heading = await screen.findByRole('heading', { name: 'File explorer' });
+  const heading = await screen.findByRole('heading', { name: 'Reviewers' });
   await waitFor(() => assert.equal(document.activeElement, heading));
-  const region = screen.getByRole('region', { name: 'File explorer' });
+  const region = screen.getByRole('region', { name: 'Reviewers' });
   assert.equal(within(region).queryByRole('button', { name: 'Left' }), null);
-  await actions.click(screen.getByRole('button', { name: 'Maximize File explorer' }));
+  await actions.click(screen.getByRole('button', { name: 'Maximize Reviewers' }));
   assert(region.classList.contains('maximized'));
-  await actions.click(screen.getByRole('button', { name: 'Restore File explorer' }));
+  await actions.click(screen.getByRole('button', { name: 'Restore Reviewers' }));
   assert(!region.classList.contains('maximized'));
-  await actions.click(screen.getByRole('button', { name: 'Close File explorer' }));
-  await waitFor(() => assert.equal(screen.queryByRole('heading', { name: 'File explorer' }), null));
-  await actions.click(screen.getByRole('button', { name: 'Show File explorer' }));
-  assert(await screen.findByRole('heading', { name: 'File explorer' }));
+  await actions.click(screen.getByRole('button', { name: 'Close Reviewers' }));
+  await waitFor(() => assert.equal(screen.queryByRole('heading', { name: 'Reviewers' }), null));
+  await actions.click(screen.getByRole('link', { name: 'Reviewers' }));
+  assert(await screen.findByRole('heading', { name: 'Reviewers' }));
 });
 
 test('search has an explicit clear action and browser Back restores folder context', async () => {
   await mount('#/year/1'); const actions = await openSample();
-  await actions.click(screen.getByRole('link', { name: /^Assessments Curated/ }));
+  await actions.click(screen.getByRole('link', { name: 'Assessments' }));
+  await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
   await screen.findByRole('heading', { name: 'Assessments' });
   const search = screen.getByRole('searchbox', { name: 'Search this year' });
   await actions.type(search, 'not-a-real-file');
   assert(await screen.findByRole('heading', { name: 'No matching files' }));
   await actions.click(screen.getAllByRole('button', { name: 'Clear search' })[0]!);
-  await screen.findByRole('link', { name: /^Study routine assessment Assessments/ });
+  await screen.findByRole('link', { name: /^Study routine assessment/ });
   dom.window.history.back();
-  await screen.findByRole('heading', { name: 'Sample subject — content TBA' });
+  await screen.findByRole('heading', { name: 'Assessments' });
 });
 
 test('yearless file links require a year choice; invalid route recovery never creates attempts', async () => {
@@ -117,7 +134,9 @@ test('empty years have recovery controls and the Start launcher restores focus o
   data.responses.set('content/manifest.json', JSON.stringify(data.manifest));
   dom.window.history.replaceState(null, '', '#/year/3');
   render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher) }));
-  assert(await screen.findByRole('heading', { name: 'A little space for what comes next' }));
+  await screen.findByRole('link', { name: 'Reviewers' });
+  await user().click(screen.getByRole('link', { name: 'Reviewers' }));
+  assert(await screen.findByRole('heading', { name: 'No subjects yet' }));
   const actions = user(); const start = screen.getByRole('button', { name: 'Open Start launcher' });
   await actions.click(start);
   await waitFor(() => assert.equal(document.activeElement?.id, 'start-subjects'));
@@ -133,16 +152,16 @@ test('library failures can be retried without caching the failed response', asyn
   render(h(App, { client: createContentClient('https://example.test/cramos/', fetcher) }));
   assert(await screen.findByRole('alert'));
   fail = false; await user().click(screen.getByRole('button', { name: 'Reload library' }));
-  assert(await screen.findByRole('heading', { name: 'Your subjects' }));
+  assert(await screen.findByRole('link', { name: 'Reviewers' }));
 });
 
 test('repeated minimize/restore does not duplicate explorer instances or preload files', async () => {
   const data = await mount('#/year/1'); const actions = user();
-  await screen.findByRole('heading', { name: 'File explorer' });
+  await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
   for (let i = 0; i < 10; i++) {
-    await actions.click(screen.getByRole('button', { name: 'Minimize File explorer' }));
-    await actions.click(screen.getByRole('button', { name: 'Show File explorer' }));
-    assert.equal(screen.getAllByRole('region', { name: 'File explorer' }).length, 1);
+    await actions.click(await screen.findByRole('button', { name: 'Minimize Reviewers' }));
+    await actions.click(screen.getByRole('button', { name: 'Show Reviewers' }));
+    assert.equal(screen.getAllByRole('region', { name: 'Reviewers' }).length, 1);
   }
   assert.equal(data.requested.length, 1);
 });
@@ -155,6 +174,6 @@ test('blocked device storage leaves year selection, appearance and folders usabl
     await actions.click(screen.getByRole('button', { name: 'Dark mode' }));
     assert.equal(document.documentElement.dataset.theme, 'dark');
     await actions.click(screen.getByRole('button', { name: /Third Year/ }));
-    assert(await screen.findByRole('heading', { name: 'File explorer' }));
+    assert(await screen.findByRole('link', { name: 'Reviewers' }));
   } finally { Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage }); }
 });

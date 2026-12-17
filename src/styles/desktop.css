@@ -58,6 +58,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .icon-app .icon-highlight { fill: none; stroke: #ffffff80; stroke-width: 1.1; }
 .icon-app .icon-detail { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .icon-folder { color: var(--icon-folder); }
+.icon-subject { color: var(--icon-folder); }
 .icon-book { color: var(--icon-book); }
 .icon-check { color: var(--icon-check); }
 .icon-spark { color: var(--icon-spark); }
@@ -155,12 +156,35 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .files-heading .eyebrow { font-size: 9px; margin: 0 0 6px; }
 .files-heading .muted { font-size: 12px; margin: 5px 0 0; }
 .files-heading select { font-size: 11px; max-width: 145px; }
-.folder-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 24px; }
-.folder-card { display: block; padding: 20px 15px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.folder-card:hover, .file-row:hover { background: var(--hover); }
-.folder-card > .icon { width: 46px; height: 46px; margin-bottom: 13px; }
-.folder-card strong, .file-row strong { display: block; font-size: 13px; font-weight: 600; }
-.folder-card small, .file-row small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.app-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+.app-card { display: block; min-height: 126px; padding: 20px 15px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.app-card:hover, .file-row:hover { background: var(--hover); border-color: var(--control); }
+.app-card > .icon { width: 46px; height: 46px; margin-bottom: 13px; }
+.app-card strong, .file-row strong { display: block; font-size: 13px; font-weight: 600; }
+.app-card small, .file-row small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.app-count { display: inline-block; margin-top: 16px; padding: 4px 9px; border-radius: 999px; background: var(--selected); color: var(--text); font-size: 11px; }
+.subject-app { min-height: 100%; background: var(--window); }
+.subject-app-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 32px 36px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.subject-app-identity { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.subject-app-identity > .icon { width: 64px; height: 64px; flex-shrink: 0; }
+.subject-app h3, .subject-app h4 { margin: 0; color: var(--text); }
+.subject-app-name { margin: 0; color: var(--text); font-size: 25px; font-weight: 600; }
+.subject-app h4 { font-size: 21px; }
+.subject-app .eyebrow { margin: 0 0 5px; }
+.subject-app .muted { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.subject-app-content { padding: 28px 36px; }
+.subject-app-list-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.subject-app-list-head > div { flex: 1; min-width: 180px; }
+.subject-app-list-head select { font-size: 11px; }
+.mode-app { min-height: 100%; background: var(--window); }
+.mode-app-header { display: flex; align-items: center; gap: 20px; padding: 32px 36px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.mode-app-header > .icon { width: 64px; height: 64px; flex-shrink: 0; }
+.mode-app-header .eyebrow, .mode-app-body .eyebrow { margin: 0 0 5px; }
+.mode-app-header .mode-app-name { margin: 0; color: var(--text); font-size: 25px; font-weight: 600; }
+.mode-app-header p:last-child { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.mode-app-body { padding: 28px 36px; }
+.mode-app-body h4 { margin: 0; font-size: 21px; }
+.mode-app-body .back-link { display: inline-block; margin-bottom: 18px; }
 .file-list { margin-top: 22px; }
 .file-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 13px 5px; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .file-row > .icon { width: 28px; height: 28px; color: var(--accent); }

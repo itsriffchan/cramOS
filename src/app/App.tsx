@@ -37,7 +37,7 @@ export function App({ client: injectedClient, repository }: { client?: ContentCl
   const [lastYear, setLastYear] = useState<YearLevel | null>(() => { const value = preference.read('cramos-last-year'); return value === 1 || value === 2 || value === 3 ? value : null; });
   useEffect(() => { const listener = () => setRoute(parseRoute(location.hash)); window.addEventListener('hashchange', listener); return () => window.removeEventListener('hashchange', listener); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('cramos-theme', theme); } catch { /* Session-only appearance. */ } }, [theme]);
-  const year = route.type === 'library' || route.type === 'utility' || route.type === 'content' || route.type === 'saved' ? route.year : null;
+  const year = route.type === 'library' || route.type === 'mode' || route.type === 'utility' || route.type === 'content' || route.type === 'saved' ? route.year : null;
   useEffect(() => { if (year) { setLastYear(year); preference.write('cramos-last-year', year); } }, [year]);
   useEffect(() => { document.title = year ? `CramOS — ${yearTitle(year)} workspace` : 'CramOS — your study space'; }, [year]);
   const onInfo = (title: string, text: string) => setInfo({ title, text });

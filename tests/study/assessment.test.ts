@@ -93,10 +93,10 @@ test('forward-only cancel preserves editability; confirmed Next, close, Back and
   await user.click(screen.getByRole('button', { name: 'Open Start launcher' }));
   await user.click(screen.getByRole('link', { name: 'Switch year' }));
   await user.click(await screen.findByRole('button', { name: /Second Year/ }));
-  await user.click(within(await screen.findByRole('navigation', { name: 'Desktop shortcuts' })).getByRole('link', { name: 'Continue studying' }));
+  await user.click(within(await screen.findByRole('navigation', { name: 'Desktop apps' })).getByRole('link', { name: 'Continue studying' }));
   await user.click(await screen.findByRole('link', { name: 'Resume active assessment' }));
   await screen.findByRole('heading', { name: 'Question 2' }); assert.match(location.hash, /^#\/year\/1\/(assessment|attempt)\//);
-  await user.click(screen.getByRole('link', { name: 'Back to folder' }));
+  await user.click(screen.getByRole('link', { name: 'Back to study apps' }));
   await waitFor(() => assert(location.hash.endsWith('/assessments')));
   dom.window.history.back();
   await waitFor(() => assert.match(location.hash, /^#\/year\/1\/(assessment|attempt)\//));

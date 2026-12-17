@@ -1,5 +1,5 @@
-export type IconName = 'folder' | 'book' | 'check' | 'spark' | 'arrow' | 'search' | 'home' | 'clock' | 'user' | 'close' | 'maximize' | 'minimize' | 'moon' | 'info' | 'chevron';
-const paths: Record<Exclude<IconName, 'folder' | 'book' | 'check' | 'spark'>, string> = {
+export type IconName = 'subject' | 'folder' | 'book' | 'check' | 'spark' | 'arrow' | 'search' | 'home' | 'clock' | 'user' | 'close' | 'maximize' | 'minimize' | 'moon' | 'info' | 'chevron';
+const paths: Record<Exclude<IconName, 'subject' | 'folder' | 'book' | 'check' | 'spark'>, string> = {
   arrow: 'M4 12h16m-6-6 6 6-6 6', search: 'm16 16 5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   home: 'm3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8', clock: 'M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   user: 'M4 22v-3a8 8 0 0 1 16 0v3M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0', close: 'm6 6 12 12M18 6 6 18',
@@ -7,6 +7,7 @@ const paths: Record<Exclude<IconName, 'folder' | 'book' | 'check' | 'spark'>, st
   info: 'M12 11v6m0-10v.5m9 4.5a9 9 0 1 1-18 0 9 9 0 0 1 18 0', chevron: 'm9 6 6 6-6 6',
 };
 export function Icon({ name, class: className = '' }: { name: IconName; class?: string }) {
+  if (name === 'subject') return <svg class={`icon icon-app icon-subject ${className}`} viewBox="0 0 24 24" aria-hidden="true"><rect class="icon-front" x="3" y="2" width="18" height="20" rx="4" /><path class="icon-sheet" d="M7 5h11v14H7z" /><path class="icon-detail" d="M9 9h7M9 12h7M9 15h5" /><path class="icon-back" d="M3 7h3v4H3zM3 14h3v4H3z" /></svg>;
   if (name === 'folder') {
     return <svg class={`icon icon-app icon-folder ${className}`} viewBox="0 0 24 24" aria-hidden="true">
       <path class="icon-back" d="M2.5 6.5A2.5 2.5 0 0 1 5 4h4.4a2 2 0 0 1 1.5.68L12.6 6.5H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20.5H5A2.5 2.5 0 0 1 2.5 18Z" />
