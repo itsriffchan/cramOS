@@ -100,8 +100,6 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .wallpaper-brand .brand-caption { flex-basis: 100%; text-align: right; margin: -8px 0 0; font-size: 12px; letter-spacing: .08em; }
 .window { position: absolute; left: 152px; top: 32px; width: min(760px, calc(100% - 188px)); height: min(520px, calc(100% - var(--taskbar-height) - 64px)); min-width: min(480px, calc(100% - 16px)); min-height: min(410px, calc(100% - var(--taskbar-height) - 16px)); display: flex; flex-direction: column; background: var(--window); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-soft); overflow: hidden; }
 .window.focused { border-color: var(--control); box-shadow: var(--shadow); }
-.window-reader { left: 236px; top: 58px; width: min(740px, calc(100% - 268px)); height: min(536px, calc(100% - var(--taskbar-height) - 88px)); }
-.window-study { left: 296px; top: 82px; width: min(740px, calc(100% - 324px)); height: min(536px, calc(100% - var(--taskbar-height) - 108px)); }
 .window.snap-left:not(.maximized) { left: 12px; right: auto; top: 12px; bottom: calc(var(--taskbar-height) + 12px); width: calc(50% - 18px); height: auto; }
 .window.snap-right:not(.maximized) { left: auto; right: 12px; top: 12px; bottom: calc(var(--taskbar-height) + 12px); width: calc(50% - 18px); height: auto; }
 .window.maximized { inset: 8px 12px calc(var(--taskbar-height) + 8px); width: auto; height: auto; max-width: none; border-radius: 8px; }
@@ -120,6 +118,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .window-controls button:hover { background: var(--hover); }
 .window-controls button:last-child:hover { background: #a82c43; color: #fff; }
 .window-controls .icon { width: 14px; height: 14px; }
+.workspace-page { display: contents; }
+.window .library-notice { width: auto; margin: 20px; }
 .window-content { flex: 1; min-height: 0; overflow: auto; padding-bottom: 2px; }
 .window-resize { position: absolute; z-index: 4; touch-action: none; }
 .window-resize-n { top: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize; }

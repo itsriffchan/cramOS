@@ -4,6 +4,10 @@ Step 8 engineering work, recorded 2026-12-11. Current delivery remains **local-o
 
 Desktop app revision, 2026-12-16: `npm run check` passed 121 tests and `npm run check:release` passed with 48,750 bytes initial JavaScript gzip, 45,761 bytes deferred JavaScript gzip, and 7,658 bytes initial CSS gzip. This verifies emitted assets and budgets, not native-browser appearance or accessibility.
 
+## Single study window
+
+The December 18 revision uses one window and taskbar entry for all desktop shortcuts. DOM checks cover frame identity, maximize state, in-window Back, stable browser history and resuming a locked exam from another year. The production artifact gate passed with 48,486 bytes initial JavaScript gzip, 45,769 bytes deferred JavaScript gzip and 8,420 bytes initial CSS gzip. Native visual and accessibility checks remain pending because the interactive browser connection was unavailable.
+
 ## Repeatable commands
 
 The December 17 app appearance revision passed the release artifact gate at 49,669 bytes initial JavaScript gzip and 8,447 bytes initial CSS gzip. Browser visual acceptance remains pending.

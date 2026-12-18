@@ -20,12 +20,12 @@ export function libraryItems(manifest: ContentManifest, year: YearLevel, subject
   });
   const query = search.trim().toLowerCase();
   let items: LibraryItem[];
-  if (query) items = [...subjectItems, ...resources].filter(item => `${item.title} ${item.tags.join(' ')}`.toLowerCase().includes(query));
+  if (query && !(subjectId && collection)) items = [...subjectItems, ...resources].filter(item => `${item.title} ${item.tags.join(' ')}`.toLowerCase().includes(query));
   else if (!subjectId) items = subjectItems;
   else if (!collection) items = Object.entries(collectionInfo).map(([id, info]) => ({ id: `${subjectId}-${id}`, title: info.title, detail: info.description, tags: [], icon: info.icon, href: subjectUrl(year, subjectId, id as Collection), type: 'Study app' }));
   else {
     const allowed = new Set(manifest.resources.filter(resource => resource.subjectId === subjectId && resource.kind === collectionInfo[collection].kind).map(resource => resource.id));
-    items = resources.filter(item => allowed.has(item.id));
+    items = resources.filter(item => allowed.has(item.id) && `${item.title} ${item.tags.join(' ')}`.toLowerCase().includes(query));
   }
   return items.sort((a, b) => {
     if (sort === 'recent') { const delta = (recent[b.id] ?? 0) - (recent[a.id] ?? 0); if (delta) return delta; }

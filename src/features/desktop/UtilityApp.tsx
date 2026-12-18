@@ -1,5 +1,4 @@
-import { collections, modeUrl } from '../../app/routes';
-import type { YearLevel } from '../../types/content';
+import { collections } from '../../app/routes';
 import { Icon } from '../../ui/Icon';
 import { ContinueSession } from '../study/ContinueSession';
 import type { StudySessions } from '../study/session';
@@ -11,18 +10,18 @@ const instructions = {
   practice: 'Choose topics and a question count to build a practice exam from the available bank.',
 };
 
-export function UtilityApp({ view, year, sessions }: {
-  view: 'continue' | 'guide'; year: YearLevel; sessions: StudySessions;
+export function UtilityApp({ view, sessions }: {
+  view: 'continue' | 'guide'; sessions: StudySessions;
 }) {
   if (view === 'continue') return <section class="session-journal">
     <header><Icon name="resume" /><h3>Your study sessions</h3></header>
-    <ContinueSession sessions={sessions} year={year} />
+    <ContinueSession sessions={sessions} />
   </section>;
   return <article class="study-handbook">
     <header><Icon name="compass" /><h3>Three ways to study</h3></header>
     {collections.map(mode => <section key={mode}>
       <Icon name={collectionInfo[mode].icon} />
-      <div><h4><a href={modeUrl(year, mode)}>{collectionInfo[mode].title}</a></h4>
+      <div><h4>{collectionInfo[mode].title}</h4>
         <p>{instructions[mode]}</p></div>
     </section>)}
     <p>The timer counts up. In exam mode, moving to the next question locks your answer. Check the taskbar for save status.</p>

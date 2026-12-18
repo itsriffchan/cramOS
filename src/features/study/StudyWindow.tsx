@@ -13,8 +13,8 @@ import { StudyOptions } from './StudyOptions';
 import type { ResolvedQuestion } from '../../engine/attempt';
 import type { PracticeRequest } from '../../engine/practice';
 
-export interface StudyProps { client: ContentClient; resource: ContentResource; manifest: ContentManifest; year: YearLevel; sessions: StudySessions; attemptId?: string }
-export function StudyWindow({ client, resource, manifest, year, sessions, attemptId }: StudyProps) {
+export interface StudyProps { client: ContentClient; resource: ContentResource; manifest: ContentManifest; year: YearLevel; sessions: StudySessions; attemptId?: string; navigate: (href: string) => void }
+export function StudyWindow({ client, resource, manifest, year, sessions, attemptId, navigate }: StudyProps) {
   useStudySessions(sessions);
   const [definition, setDefinition] = useState<Assessment | PracticeExam>(), [retry, setRetry] = useState(0);
   const [error, setError] = useState(''), [starting, setStarting] = useState(false), [examMode, setExamMode] = useState(false);
@@ -50,7 +50,7 @@ export function StudyWindow({ client, resource, manifest, year, sessions, attemp
     downloadJson(sessions.backup(), `cramos-recovery-${latest.id}.json`);
   };
   const retake = () => {
-    if (attemptId && latest) { sessions.requestRetake(resource.id); location.hash = contentUrl(year, latest.kind === 'practice-exam' ? 'practice' : 'assessment', resource.id); }
+    if (attemptId && latest) { sessions.requestRetake(resource.id); navigate(contentUrl(year, latest.kind === 'practice-exam' ? 'practice' : 'assessment', resource.id)); }
     else setRetaking(true);
   };
   if (conflict) return <section class="study-setup"><h3>You have an active session</h3><p>{active.title} is still running. Resume it or abandon it before starting another study session.</p><a class="button primary" href={savedUrl(active.year, active.id)}>Resume active {active.kind === 'practice-exam' ? 'practice exam' : 'assessment'}</a><button disabled={!sessions.canEdit()} onClick={() => setAbandon(true)}>Abandon active session</button>

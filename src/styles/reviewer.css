@@ -61,4 +61,4 @@
 .self-check-feedback .source-details { margin-bottom: 17px; }
 .hide-self-checks { display: block; margin-top: 16px; }
 @container reader (max-width: 620px) { .reader-layout { grid-template-columns: 1fr; } .reader-sections { position: static; border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 14px; } }
-.window-reader .window-content { container-type: inline-size; container-name: reader; }
+.window-content:has(.reviewer-reader) { container-type: inline-size; container-name: reader; }

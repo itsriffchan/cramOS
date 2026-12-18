@@ -38,6 +38,8 @@ CramOS is a study workspace for first- to third-year students. A year choice fil
 4. Practice exam → choose topics, difficulty, types and count → see eligible count → optionally enable exam mode → start a seeded selection → submit → results → retake with new selection.
 5. Resume from Continue studying or a study app's subject view. Optional sign-in → explicitly offer to import guest history → sync; signing out returns to a separate guest namespace.
 
+The three study modes and both utilities share one window and taskbar entry. Opening a material, returning to its list, resuming a session and starting a retake are local view changes.
+
 ## Mode behavior matrix
 
 These are MVP defaults unless identified as configurable. Contract names and invariants live in [DATA_FORMAT.md](DATA_FORMAT.md). Both graded modes share one engine. “Exam mode” applies to either; it does not change the content type.

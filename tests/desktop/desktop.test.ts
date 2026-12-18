@@ -40,24 +40,23 @@ test('keyboard entry opens a year with study apps on the desktop', async () => {
   assert.equal(location.hash, '#/year/1');
 });
 
-test('study apps keep separate windows and subject views', async () => {
-  await mount('#/year/1'); const actions = user();
-  await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
-  await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
-  assert(await screen.findByRole('link', { name: /^A small study routine/ }));
+test('changing desktop shortcuts reuses the same maximized window and taskbar entry', async () => {
+  await mount('#/year/1'); const actions = await openSample();
+  const frame = screen.getByRole('region', { name: 'Reviewers' });
+  await actions.click(screen.getByRole('button', { name: 'Maximize Reviewers' }));
   await actions.click(screen.getByRole('link', { name: 'Assessments' }));
-  assert(await screen.findByRole('heading', { name: 'Assessments' }));
-  assert(screen.getByRole('region', { name: 'Reviewers' }));
-  assert(screen.getByRole('region', { name: 'Assessments' }));
-  await actions.click(screen.getByRole('button', { name: 'Show Reviewers' }));
-  assert(screen.getByRole('link', { name: /^A small study routine/ }));
+  assert.equal(await screen.findByRole('region', { name: 'Assessments' }), frame);
+  assert(frame.classList.contains('maximized'));
+  assert.equal(document.querySelectorAll('.running').length, 1);
 });
 
-test('library folders open validated overviews lazily and appearance preserves the active window', async () => {
+test('opening a reviewer and going back use one window without changing browser history', async () => {
   const data = await mount('#/year/1'); const actions = await openSample();
   assert.equal(data.requested.length, 1);
   assert.equal(document.querySelector('.subject-app .explorer-toolbar'), null);
   assert.equal(document.querySelector('.subject-app .sidebar'), null);
+  const frame = screen.getByRole('region', { name: 'Reviewers' });
+  const hash = location.hash, entries = history.length;
   await actions.click(await screen.findByRole('link', { name: /^A small study routine/ }));
   const overview = await screen.findByRole('heading', { name: 'Inside this reviewer' });
   assert.equal(data.requested.length, 2);
@@ -70,13 +69,17 @@ test('library folders open validated overviews lazily and appearance preserves t
   assert.equal(localStorage.getItem('cramos-theme'), 'dark');
   assert(overview.isConnected);
   assert.equal(screen.getByRole('button', { name: 'Dark mode' }).getAttribute('aria-pressed'), 'true');
-  await actions.click(screen.getByRole('button', { name: 'Close A small study routine' }));
+  assert.equal(overview.closest('.window'), frame);
+  assert.equal(document.querySelectorAll('.running').length, 1);
+  await actions.click(screen.getByRole('button', { name: 'Back' }));
   const link = await screen.findByRole('link', { name: /^A small study routine/ });
-  await waitFor(() => assert.equal(document.activeElement, link));
+  assert.equal(link.closest('.window'), frame);
+  assert.equal(location.hash, hash);
+  assert.equal(history.length, entries);
   await actions.click(screen.getByRole('button', { name: 'Open Start launcher' }));
   assert(within(screen.getByRole('region', { name: 'A good place to start.' })).getByRole('link', { name: /Practice exams/ }));
   await actions.keyboard('{Escape}');
-  await actions.click(link); // Same hash; no native hashchange event is emitted.
+  await actions.click(link);
   assert(await screen.findByRole('heading', { name: 'Inside this reviewer' }));
 });
 
@@ -103,18 +106,20 @@ test('minimize removes window controls, taskbar restores focus, and maximize is 
   assert(await screen.findByRole('heading', { name: 'Reviewers' }));
 });
 
-test('search has an explicit clear action and browser Back restores folder context', async () => {
+test('search stays within the selected mode and browser Back restores the previous desktop entry', async () => {
   await mount('#/year/1'); const actions = await openSample();
   await actions.click(screen.getByRole('link', { name: 'Assessments' }));
   await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
   await screen.findByRole('heading', { name: 'Assessments' });
-  const search = screen.getByRole('searchbox', { name: 'Search this year' });
+  const search = screen.getByRole('searchbox', { name: 'Search materials' });
   await actions.type(search, 'not-a-real-file');
   assert(await screen.findByRole('heading', { name: 'No matching files' }));
   await actions.click(screen.getAllByRole('button', { name: 'Clear search' })[0]!);
   await screen.findByRole('link', { name: /^Study routine assessment/ });
+  await actions.type(search, 'routine');
+  assert.equal(screen.queryByRole('link', { name: /^A small study routine/ }), null);
   dom.window.history.back();
-  await screen.findByRole('heading', { name: 'Assessments' });
+  await screen.findByRole('heading', { name: 'Reviewers' });
 });
 
 test('yearless file links require a year choice; invalid route recovery never creates attempts', async () => {

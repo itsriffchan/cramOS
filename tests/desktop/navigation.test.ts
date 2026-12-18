@@ -38,27 +38,28 @@ test('search is scoped to year and title/tags, excludes banks, and sorts recent 
 test('window lifecycle stays bounded, restores minimized windows and preserves snap across maximize', () => {
   let state = defaultWindows();
   for (let i = 0; i < 100; i++) {
-    state = updateWindows(state, { type: 'open', id: 'reader' });
-    state = updateWindows(state, { type: 'open', id: 'reader' });
-    assert.equal(state.order.filter(id => id === 'reader').length, 1);
-    state = updateWindows(state, { type: 'minimize', id: 'reader' });
-    assert(!state.order.includes('reader'));
-    state = updateWindows(state, { type: 'open', id: 'reader' });
-    assert(!state.items.reader.minimized);
-    state = updateWindows(state, { type: 'close', id: 'reader' });
+    state = updateWindows(state, { type: 'open', id: 'explorer' });
+    state = updateWindows(state, { type: 'open', id: 'explorer' });
+    assert.equal(state.order.filter(id => id === 'explorer').length, 1);
+    state = updateWindows(state, { type: 'minimize', id: 'explorer' });
+    assert(!state.order.includes('explorer'));
+    state = updateWindows(state, { type: 'open', id: 'explorer' });
+    assert(!state.items.explorer.minimized);
+    state = updateWindows(state, { type: 'close', id: 'explorer' });
   }
-  assert.deepEqual(state.order, ['explorer']);
+  assert.deepEqual(state.order, []);
+  state = updateWindows(state, { type: 'open', id: 'explorer' });
   state = updateWindows(state, { type: 'snap', id: 'explorer', snap: 'left' });
   state = updateWindows(state, { type: 'maximize', id: 'explorer' });
   state = updateWindows(state, { type: 'maximize', id: 'explorer' });
   assert.equal(state.items.explorer.snap, 'left');
-  assert.equal(Object.keys(state.items).length, 6);
+  assert.equal(Object.keys(state.items).length, 1);
 });
 
 test('restoring preferences accepts bounded layouts but never arbitrary geometry/open flags', () => {
   const state = restoreWindows({ explorer: { snap: 'off-screen', maximized: 'yes', left: 90000 }, reader: { snap: 'right', open: true, maximized: true } });
   assert.equal(state.items.explorer.snap, 'center');
-  assert.equal(state.items.reader.snap, 'right');
-  assert.equal(state.items.reader.open, false);
-  assert.equal(state.items.reader.maximized, true);
+  assert.equal(state.items.explorer.maximized, false);
+  assert.deepEqual(Object.keys(state.items), ['explorer']);
+  assert.equal(restoreWindows({ explorer: { snap: 'right', maximized: true } }).items.explorer.snap, 'right');
 });

@@ -1,12 +1,12 @@
 import { validBounds, type RelativeBounds } from './geometry';
-export const windowIds = ['explorer', 'reviewers', 'assessments', 'practice', 'reader', 'study'] as const;
+export const windowIds = ['explorer'] as const;
 export type WindowId = typeof windowIds[number];
 export type Snap = 'center' | 'left' | 'right';
 export interface WindowState { open: boolean; minimized: boolean; snap: Snap; maximized: boolean; bounds?: RelativeBounds }
 export interface Windows { items: Record<WindowId, WindowState>; order: WindowId[] }
 export type WindowAction = { type: 'open' | 'focus' | 'minimize' | 'close' | 'maximize'; id: WindowId } | { type: 'snap'; id: WindowId; snap: Snap } | { type: 'layout'; id: WindowId; bounds: RelativeBounds };
 export const defaultWindows = (): Windows => ({
-  items: Object.fromEntries(windowIds.map(id => [id, { open: id === 'explorer', minimized: false, snap: 'center', maximized: false }])) as Record<WindowId, WindowState>, order: ['explorer'],
+  items: { explorer: { open: true, minimized: false, snap: 'center', maximized: false } }, order: ['explorer'],
 });
 export function updateWindows(state: Windows, action: WindowAction): Windows {
   const current = state.items[action.id];
@@ -19,9 +19,7 @@ export function updateWindows(state: Windows, action: WindowAction): Windows {
   if (action.type === 'maximize') next.maximized = !current.maximized;
   if (action.type === 'snap') { next.snap = action.snap; next.maximized = false; delete next.bounds; }
   if (action.type === 'layout') { next.bounds = { ...action.bounds }; next.snap = 'center'; }
-  let order = state.order.filter(id => id !== action.id);
-  if (next.open && !next.minimized) order = [...order, action.id];
-  return { items: { ...state.items, [action.id]: next }, order };
+  return { items: { explorer: next }, order: next.open && !next.minimized ? ['explorer'] : [] };
 }
 
 export function restoreWindows(value: unknown): Windows {

@@ -25,7 +25,7 @@ Verified: clean `npm ci`; `npm run check` (planning/link checks, strict typechec
 
 ## 2. Desktop, library and navigation
 
-Current UI revision: the selected-year desktop launches Reviewers, Assessments and Practice as separate app windows. Each app offers subject selection followed by materials. The year route now shows the desktop without opening Explorer. Legacy subject/collection URLs remain valid. This local revision still needs native-browser visual and accessibility acceptance; earlier Step 2 delivery notes below record the original folder implementation.
+Current UI revision: the selected-year desktop opens Reviewers, Assessments and Practice as distinct views of one study window. Each app offers subject selection followed by materials. The year route now shows the desktop without opening Explorer. Legacy subject/collection URLs remain valid. This local revision still needs native-browser visual and accessibility acceptance; earlier Step 2 delivery notes below record the original folder implementation.
 
 Status: implementation and automated checks complete locally; browser visual/layout/zoom and screen-reader acceptance pending because the browser connection is unavailable. The reviewer extension is recorded in step 3.
 
