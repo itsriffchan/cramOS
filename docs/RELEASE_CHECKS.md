@@ -8,6 +8,10 @@ Desktop app revision, 2026-12-16: `npm run check` passed 121 tests and `npm run 
 
 The December 18 revision uses one window and taskbar entry for all desktop shortcuts. DOM checks cover frame identity, maximize state, in-window Back, stable browser history and resuming a locked exam from another year. The production artifact gate passed with 48,486 bytes initial JavaScript gzip, 45,769 bytes deferred JavaScript gzip and 8,420 bytes initial CSS gzip. Native visual and accessibility checks remain pending because the interactive browser connection was unavailable.
 
+## Reviewer bookshelf
+
+The ten desktop DOM tests passed, including opening a subject spine with Enter and returning from a reviewer in the same window. The release gate measured 48,569 bytes of initial JavaScript and 8,894 bytes of initial CSS after gzip. Native inspection of shelf layout, hover and reduced motion remains pending because the preview browser connection was unavailable.
+
 ## Repeatable commands
 
 The December 17 app appearance revision passed the release artifact gate at 49,669 bytes initial JavaScript gzip and 8,447 bytes initial CSS gzip. Browser visual acceptance remains pending.

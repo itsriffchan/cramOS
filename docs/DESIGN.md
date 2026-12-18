@@ -54,7 +54,7 @@ App hierarchy: Year desktop → Reviewers / Assessments / Practice app → subje
 
 ## Window model
 
-Each desktop app has an original mark shared by its launcher, Start entry and window. Reviewers uses book covers on a shelf, Assessments uses ruled paper rows, and Practice uses a side panel and stacked cards. Continue studying groups resume and history in a journal. Study guide is a readable handbook describing the three modes.
+Each desktop app has an original mark shared by its launcher, Start entry and window. Reviewers presents each subject as a vertical book spine with its title and file count on a shelf. Hover and keyboard focus highlight the binding and slightly enlarge it in place. With reduced motion enabled, the highlight alone marks the subject. Assessments uses ruled paper rows, and Practice uses a side panel and stacked cards. Continue studying groups resume and history in a journal. Study guide is a readable handbook describing the three modes.
 
 - Opening a material, resuming a saved session and retaking an exam replace the content of the current window. Back returns to the originating list or session. Desktop shortcuts switch the shared window to their entry view.
 - Single click or keyboard activation opens a shortcut. No double-click dependency. Restore existing instances instead of duplicating a running exam.

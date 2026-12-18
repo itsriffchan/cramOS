@@ -24,7 +24,11 @@ async function mount(hash = '') {
 async function openSample() {
   const actions = user();
   await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
-  await actions.click(await screen.findByRole('link', { name: /^Sample subject/ }));
+  const shelf = await screen.findByRole('list', { name: 'Reviewer subjects' });
+  const book = within(shelf).getByRole('link', { name: /^Sample subject.*1 file/ });
+  book.focus();
+  await actions.keyboard('{Enter}');
+  await screen.findByRole('link', { name: 'All subjects' });
   await screen.findByRole('heading', { name: 'Reviewers' });
   return actions;
 }
