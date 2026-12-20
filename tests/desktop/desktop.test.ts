@@ -25,7 +25,7 @@ async function openSample() {
   const actions = user();
   await actions.click(await screen.findByRole('link', { name: 'Reviewers' }));
   const shelf = await screen.findByRole('list', { name: 'Reviewer subjects' });
-  const book = within(shelf).getByRole('link', { name: /^Sample subject.*1 file/ });
+  const book = within(shelf).getByRole('link', { name: /^Sample subject.*\d+ modules?/ });
   book.focus();
   await actions.keyboard('{Enter}');
   await screen.findByRole('link', { name: 'All subjects' });
@@ -139,7 +139,8 @@ test('yearless file links require a year choice; invalid route recovery never cr
 });
 
 test('empty years have recovery controls and the Start launcher restores focus on Escape', async () => {
-  const data = await fixture(); data.manifest.subjects[0]!.yearLevels = [1];
+  const data = await fixture();
+  for (const subject of data.manifest.subjects) subject.yearLevels = [1];
   data.responses.set('content/manifest.json', JSON.stringify(data.manifest));
   dom.window.history.replaceState(null, '', '#/year/3');
   render(h(App, { client: createContentClient('https://example.test/cramos/', data.fetcher) }));

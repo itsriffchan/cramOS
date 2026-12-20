@@ -8,10 +8,18 @@ import type { ContentDocument, ContentFile, QuestionBank, Reviewer } from '../..
 
 const { files, mediaPaths } = await readContent();
 const validateContent = (input: ContentFile[], paths: ReadonlySet<string> = new Set()) => validateDocuments(input, new Set([...mediaPaths, ...paths]));
+// These mutation tests target the five examples documented in DATA_FORMAT.
+const exampleIds: Record<ContentDocument['kind'], string> = {
+  subject: 'sample-study-skills',
+  reviewer: 'sample-reviewer',
+  'question-bank': 'sample-bank',
+  assessment: 'sample-assessment',
+  'practice-exam': 'sample-practice',
+};
 function changed(kind: ContentDocument['kind'], change: (doc: ContentDocument) => void): ContentFile[] {
   return files.map(file => {
     const doc = JSON.parse(file.text) as ContentDocument;
-    if (doc.kind !== kind) return { ...file };
+    if (doc.kind !== kind || doc.id !== exampleIds[kind]) return { ...file };
     change(doc);
     return { ...file, text: JSON.stringify(doc) };
   });
@@ -26,13 +34,13 @@ function reviewerChange(change: (doc: Reviewer) => void) {
   return issuesAfter('reviewer', doc => { if (doc.kind === 'reviewer') change(doc); });
 }
 
-test('all five authored files validate and exactly match the documented examples', async () => {
+test('the whole catalog validates and each documented example matches its authored file', async () => {
   const result = await loadValidatedContent();
   assert.deepEqual(result.issues, []);
-  assert.equal(result.entries.length, 5);
   const markdown = await readFile(path.join(projectRoot, 'docs/DATA_FORMAT.md'), 'utf8');
   const examples = [...markdown.matchAll(/```json\s*\n([\s\S]*?)```/g)].map(match => JSON.parse(match[1]!));
-  for (const { document } of result.entries) assert.deepEqual(document, examples.find(example => example.id === document.id));
+  assert.equal(examples.length, 5);
+  for (const example of examples) assert.deepEqual(result.entries.find(entry => entry.document.id === example.id)?.document, example);
 });
 
 test('rejects duplicate JSON properties including escaped duplicate names', () => {
@@ -55,6 +63,20 @@ test('rejects unknown kinds without consulting object prototypes', () => {
 test('rejects unsupported versions, unknown fields and unsafe integer revisions', () => {
   for (const field of [{ formatVersion: '2.0.0' }, { unknown: true }, { revision: Number.MAX_SAFE_INTEGER + 1 }]) {
     assert(issuesAfter('subject', doc => Object.assign(doc, field)).some(issue => issue.code === 'SCHEMA'));
+  }
+});
+
+test('validates optional authored course codes without changing subject identity', () => {
+  for (const code of ['GED0001', 'CCS1234', 'CS0420', undefined]) {
+    assert.deepEqual(issuesAfter('subject', doc => {
+      if (doc.kind === 'subject') {
+        if (code === undefined) delete doc.courseCode;
+        else doc.courseCode = code;
+      }
+    }), []);
+  }
+  for (const code of ['ged0001', 'CS12', 'CCS 1234', 'CS####']) {
+    assert(issuesAfter('subject', doc => Object.assign(doc, { courseCode: code })).some(issue => issue.pointer === '/courseCode'));
   }
 });
 

@@ -8,6 +8,7 @@ import type { ReviewerSessions } from '../reviewers/session';
 import type { ContentManifest } from '../../types/content';
 import type { StudyProps } from '../study/StudyWindow';
 import type { StudySessions } from '../study/session';
+import { yearTitle } from './YearChooser';
 
 export function FileOverview({ client, resource, year, onOpened, manifest, sessions, studySessions, attemptId, onBack, navigate }: { client: ContentClient; resource: ContentResource; year: YearLevel; onOpened: (id: string) => void; manifest: ContentManifest; sessions: ReviewerSessions; studySessions: StudySessions; attemptId?: string; onBack: () => void; navigate: (href: string) => void }) {
   const [state, setState] = useState<{ document?: ContentDocument; Reader?: ComponentType<ReaderProps>; Study?: ComponentType<StudyProps>; error?: string }>({});
@@ -25,10 +26,17 @@ export function FileOverview({ client, resource, year, onOpened, manifest, sessi
     }).catch((error: unknown) => { if (!controller.signal.aborted) setState({ error: error instanceof Error ? error.message : 'This file could not be opened.' }); });
     return () => controller.abort();
   }, [client, resource, retry, onOpened]);
-  return <article class="file-overview"><button class="back-link" onClick={onBack}>Back</button>
-    {state.error ? <div class="empty-state" role="alert"><Icon name="info" /><h3>This file couldn't be opened</h3><p>{state.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>
+  const isReviewer = resource.kind === 'reviewer';
+  const subject = isReviewer ? manifest.subjects.find(item => item.id === resource.subjectId) : undefined;
+  const back = <button class="back-link" onClick={onBack}>{isReviewer && <Icon name="arrow" />}Back</button>;
+  const body = state.error ? <div class="empty-state" role="alert"><Icon name="info" /><h3>This file couldn't be opened</h3><p>{state.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>
       : state.Study ? <state.Study navigate={navigate} client={client} resource={resource} manifest={manifest} year={year} sessions={studySessions} {...(attemptId ? { attemptId } : {})} />
       : !state.document ? <p role="status">Opening study file…</p>
-      : state.document.kind === 'reviewer' && state.Reader ? <state.Reader key={`${state.document.id}@${state.document.revision}`} reviewer={state.document} resource={resource} manifest={manifest} client={client} sessions={sessions} /> : null}
-  </article>;
+      : state.document.kind === 'reviewer' && state.Reader ? <state.Reader key={`${state.document.id}@${state.document.revision}`} reviewer={state.document} resource={resource} manifest={manifest} client={client} sessions={sessions} /> : null;
+  return isReviewer ? <article class="file-overview reviewer-file">
+    <nav class="reviewer-wayfinding reviewer-file-bar" aria-label="Reviewer library">
+      {back}<span class="reviewer-wayfinding-year">{yearTitle(year)}</span>{subject && <span class="reviewer-wayfinding-place">{subject.title}</span>}
+    </nav>
+    <div class="reviewer-file-body">{body}</div>
+  </article> : <article class="file-overview">{back}{body}</article>;
 }

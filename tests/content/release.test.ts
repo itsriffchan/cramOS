@@ -48,6 +48,18 @@ test('release gate rejects oversized imported code, missing chunks and root-rela
   await assert.rejects(() => auditBundles(manifest, html, read), /Missing chunk descriptor/);
 });
 
+test('release gate verifies reachable stylesheets and their emitted assets without counting images as JS', async () => {
+  const { manifest, files, read, html } = bundles();
+  const asset = 'assets/reviewer-oak.webp';
+  manifest['src/assets/reviewer-oak.webp'] = { file: asset, src: 'src/assets/reviewer-oak.webp' };
+  files.set(asset, Buffer.from('wood texture'));
+  await assert.rejects(() => auditBundles(manifest, html, read), /Unreachable bundle descriptor/);
+  manifest['index.html']!.assets = [asset];
+  assert.equal((await auditBundles(manifest, html, read)).chunks, 4);
+  files.delete(asset);
+  await assert.rejects(() => auditBundles(manifest, html, read), /Missing asset/);
+});
+
 test('release gate rejects modified/stale content and paths outside the build', () => {
   const doc: Subject = { kind: 'subject', formatVersion: '1.0.0', id: 'example', title: 'Example', revision: 1, yearLevels: [1], topics: [] };
   const bytes = Buffer.from(`${JSON.stringify(doc)}\n`);

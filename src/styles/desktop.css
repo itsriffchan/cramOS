@@ -183,7 +183,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .mode-app-header .mode-app-name { margin: 0; color: var(--text); font-size: 25px; font-weight: 600; }
 .mode-app-header p:last-child { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 .mode-app-body { padding: 28px 36px; }
-.mode-app-body h4 { margin: 0; font-size: 21px; }
+.mode-app-body :is(h3, h4) { margin: 0; font-size: 21px; }
 .mode-app-body .back-link { display: inline-block; margin-bottom: 18px; }
 .file-list { margin-top: 22px; }
 .file-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 13px 5px; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }

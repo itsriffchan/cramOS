@@ -9,10 +9,14 @@ const resizeEdges: readonly ResizeEdge[] = ['n', 's', 'e', 'w', 'nw', 'ne', 'sw'
 
 export function WindowFrame(props: {
   id: WindowId; title: string; icon: IconName; state: WindowState; focused: boolean; level: number;
-  focusTicket: number; children: ComponentChildren; onAction: (action: WindowAction) => void;
+  focusTicket: number; focusTarget?: string | undefined; children: ComponentChildren; onAction: (action: WindowAction) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => { if (props.focusTicket > 0) heading.current?.focus(); }, [props.focusTicket]);
+  useLayoutEffect(() => {
+    if (props.focusTicket <= 0) return;
+    const target = props.focusTarget ? document.getElementById(props.focusTarget) : null;
+    (target ?? heading.current)?.focus();
+  }, [props.focusTicket, props.focusTarget]);
   const { id, title, state, onAction } = props;
   const geometry = useWindowGeometry(id, state, onAction);
   return <section ref={geometry.frame} class={`window window-${id} snap-${state.snap} ${state.bounds ? 'custom-layout' : ''} ${state.maximized ? 'maximized' : ''} ${props.focused ? 'focused' : ''}`} style={{ zIndex: props.level + 2 }} aria-labelledby={`${id}-title`}

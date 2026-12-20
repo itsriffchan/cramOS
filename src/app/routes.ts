@@ -6,7 +6,8 @@ export type ContentKind = 'reviewer' | 'assessment' | 'practice';
 export type Route =
   | { type: 'chooser' }
   | { type: 'library'; year: YearLevel; subjectId: string | null; collection: Collection | null }
-  | { type: 'mode'; year: YearLevel; collection: Collection; subjectId: string | null }
+  | { type: 'mode'; year: YearLevel; collection: Collection; subjectId: string | null; catalog?: never }
+  | { type: 'mode'; year: YearLevel; collection: 'reviewers'; subjectId: null; catalog: true }
   | { type: 'content'; year: YearLevel | null; kind: ContentKind; id: string }
   | { type: 'saved'; year: YearLevel; id: string }
   | { type: 'utility'; year: YearLevel; view: 'continue' | 'guide' }
@@ -17,6 +18,7 @@ const isKind = (text: string): text is ContentKind => ['reviewer', 'assessment',
 export const yearHome = (year: YearLevel) => `#/year/${year}`;
 export const subjectUrl = (year: YearLevel, subjectId: string, collection?: Collection) => `${yearHome(year)}/subject/${subjectId}${collection ? `/${collection}` : ''}`;
 export const modeUrl = (year: YearLevel, collection: Collection, subjectId?: string) => `${yearHome(year)}/app/${collection}${subjectId ? `/subject/${subjectId}` : ''}`;
+export const reviewerCatalogUrl = (year: YearLevel) => `${modeUrl(year, 'reviewers')}/catalog`;
 export const contentUrl = (year: YearLevel, kind: ContentKind, id: string) => `${yearHome(year)}/${kind}/${id}`;
 export const savedUrl = (year: YearLevel, id: string) => `${yearHome(year)}/attempt/${id}`;
 
@@ -32,6 +34,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 2) return { type: 'library', year, subjectId: null, collection: null };
   if (parts[2] === 'app' && collections.includes(parts[3] as Collection)) {
     if (parts.length === 4) return { type: 'mode', year, collection: parts[3] as Collection, subjectId: null };
+    if (parts.length === 5 && parts[3] === 'reviewers' && parts[4] === 'catalog') return { type: 'mode', year, collection: 'reviewers', subjectId: null, catalog: true };
     if (parts.length === 6 && parts[4] === 'subject' && validId(parts[5]!)) return { type: 'mode', year, collection: parts[3] as Collection, subjectId: parts[5]! };
   }
   if (parts.length === 3 && (parts[2] === 'guide' || parts[2] === 'continue')) return { type: 'utility', year, view: parts[2] };

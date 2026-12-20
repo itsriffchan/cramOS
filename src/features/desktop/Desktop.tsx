@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ContentManifest, ContentResource, YearLevel } from '../../types/content';
 import type { ContentClient } from '../../content/loader';
-import { modeUrl, parseRoute, routeError, yearHome, type Collection, type Route } from '../../app/routes';
+import { modeUrl, parseRoute, reviewerCatalogUrl, routeError, yearHome, type Collection, type Route } from '../../app/routes';
 import { WindowFrame } from '../../ui/WindowFrame';
 import { Icon } from '../../ui/Icon';
 import { Brand } from '../../ui/Brand';
@@ -9,6 +9,7 @@ import { Taskbar } from '../../ui/Taskbar';
 import { UtilityApp } from './UtilityApp';
 import { SubjectApp } from './SubjectApp';
 import { ModeApp } from './ModeApp';
+import { initialReviewerBrowse, ReviewerLibrary, reviewerCatalogSearchId } from './ReviewerLibrary';
 import { collectionInfo } from './library';
 import { FileOverview } from './FileOverview';
 import { restoreWindows, updateWindows, type WindowAction } from './windows';
@@ -18,6 +19,12 @@ import type { ReviewerSessions } from '../reviewers/session';
 import type { StudySessions } from '../study/session';
 
 const emptyManifest: ContentManifest = { formatVersion: '1.0.0', subjects: [], resources: [] };
+type WorkspacePage = { route: Route; returnFocus?: string | undefined };
+
+function reviewerBrowseHref(route: Route | undefined): string | undefined {
+  if (route?.type !== 'mode' || route.collection !== 'reviewers' || route.subjectId) return;
+  return route.catalog ? reviewerCatalogUrl(route.year) : modeUrl(route.year, 'reviewers');
+}
 
 function loadRecent(): Record<string, number> {
   const value = preference.read('cramos-recent');
@@ -28,9 +35,12 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
   const [catalog, setCatalog] = useState<{ value?: ContentManifest; error?: string }>({});
   const [retry, setRetry] = useState(0);
   const [windows, setWindows] = useState(() => updateWindows(restoreWindows(preference.read('cramos-windows')), { type: 'close', id: 'explorer' }));
-  const [focusTicket, setFocusTicket] = useState(1);
-  const [pages, setPages] = useState<Route[]>([route]);
-  const page = pages[pages.length - 1]!;
+  const [focus, setFocus] = useState<{ ticket: number; target?: string | undefined }>({ ticket: 1 });
+  const [pages, setPages] = useState<WorkspacePage[]>([{ route }]);
+  const entry = pages[pages.length - 1]!;
+  const page = entry.route;
+  const browseParent = reviewerBrowseHref(pages[pages.length - 2]?.route);
+  const [reviewerBrowse, setReviewerBrowse] = useState(initialReviewerBrowse);
   const [recent, setRecent] = useState(loadRecent);
   const [startOpen, setStartOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
@@ -40,7 +50,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
   const show = useCallback(() => {
     if (focusFrame.current !== null) { cancelAnimationFrame(focusFrame.current); focusFrame.current = null; }
     dispatch({ type: 'open', id: 'explorer' });
-    setFocusTicket(ticket => ticket + 1);
+    setFocus(previous => ({ ticket: previous.ticket + 1 }));
   }, [dispatch]);
   const markOpened = useCallback((id: string) => setRecent(previous => {
     const next = Object.fromEntries([...Object.entries(previous).filter(([key]) => key !== id), [id, Date.now()]].slice(-100));
@@ -58,7 +68,8 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
   // The URL selects a desktop entry point. Each ordinary action inside the
   // window changes only its local page, including cross-year saved sessions.
   useLayoutEffect(() => {
-    setPages([route]);
+    setPages([{ route }]);
+    setReviewerBrowse(initialReviewerBrowse);
     if (route.type === 'library' && !route.subjectId) {
       dispatch({ type: 'close', id: 'explorer' });
       return;
@@ -66,10 +77,15 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
     show();
   }, [route, dispatch, show]);
 
-  const navigate = (href: string) => {
+  const navigate = (href: string, source?: string) => {
+    if (href === browseParent) { back(); return; }
     const next = parseRoute(href);
-    setPages(previous => next.type === 'content' || next.type === 'saved' ? [...previous, next] : [next]);
-    setFocusTicket(ticket => ticket + 1);
+    const fromBrowse = reviewerBrowseHref(page) && 'year' in page && next.type === 'mode'
+      && next.collection === 'reviewers' && page.year === next.year && (next.catalog || next.subjectId);
+    if (next.type === 'mode' && next.catalog) setReviewerBrowse(previous => ({ ...initialReviewerBrowse, shelfPage: previous.shelfPage }));
+    const destination = { route: next, returnFocus: fromBrowse ? source : undefined };
+    setPages(previous => fromBrowse || next.type === 'content' || next.type === 'saved' ? [...previous, destination] : [destination]);
+    setFocus(previous => ({ ticket: previous.ticket + 1, target: next.type === 'mode' && next.catalog ? reviewerCatalogSearchId : undefined }));
   };
   const saved = page.type === 'saved' ? studySessions.find(page.id) : undefined;
   const manifest = catalog.value ?? (saved || page.type === 'utility' ? emptyManifest : undefined);
@@ -83,16 +99,17 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
   const resource = error ? undefined : page.type === 'content' ? manifest?.resources.find(item => item.id === page.id) : savedResource;
   const pageYear = 'year' in page ? page.year ?? year : year;
   const subject = !error && page.type === 'library' ? manifest?.subjects.find(item => item.id === page.subjectId) : undefined;
-  const collection = page.type === 'mode' ? page.collection : resource?.kind === 'reviewer' ? 'reviewers'
+  const reviewerPage = (page.type === 'mode' || page.type === 'library') && page.collection === 'reviewers' ? page : null;
+  const collection = reviewerPage ? 'reviewers' : page.type === 'mode' ? page.collection : resource?.kind === 'reviewer' ? 'reviewers'
     : resource?.kind === 'assessment' ? 'assessments' : resource?.kind === 'practice-exam' ? 'practice' : null;
   const title = resource?.title ?? (collection ? collectionInfo[collection].title : subject?.title
     ?? (page.type === 'utility' && page.view === 'continue' ? 'Continue studying' : page.type === 'utility' ? 'Study guide' : 'Study workspace'));
   const icon = collection ? collectionInfo[collection].icon : page.type === 'utility' ? (page.view === 'continue' ? 'resume' : 'compass') : 'subject';
   const back = () => {
     if (pages.length > 1) setPages(previous => previous.slice(0, -1));
-    else if (page.type === 'saved') setPages([{ type: 'utility', year, view: 'continue' }]);
-    else if (collection && resource) setPages([{ type: 'mode', year: pageYear, collection, subjectId: resource.subjectId }]);
-    setFocusTicket(ticket => ticket + 1);
+    else if (page.type === 'saved') setPages([{ route: { type: 'utility', year, view: 'continue' } }]);
+    else if (collection && resource) setPages([{ route: { type: 'mode', year: pageYear, collection, subjectId: resource.subjectId } }]);
+    setFocus(previous => ({ ticket: previous.ticket + 1, target: entry.returnFocus }));
   };
   const state = windows.items.explorer;
   useEffect(() => { preference.write('cramos-windows', { explorer: { snap: state.snap, maximized: state.maximized } }); }, [state.snap, state.maximized]);
@@ -133,18 +150,19 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
     <nav class="desktop-shortcuts" aria-label="Desktop apps">{(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info]) => <a key={collection} href={modeUrl(year, collection)}><Icon name={info.icon} /><span>{info.title}</span></a>)}<a href={`${yearHome(year)}/continue`}><Icon name="resume" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="compass" /><span>Study guide</span></a></nav>
     <div class="wallpaper-brand" aria-hidden="true"><Brand caption={yearTitle(year)} /></div>
     {!state.open && page.type === 'library' && !page.subjectId && notice}
-    {state.open && !state.minimized && <WindowFrame id="explorer" title={title} icon={icon} state={state} focused level={0} focusTicket={focusTicket} onAction={action}>
+    {state.open && !state.minimized && <WindowFrame id="explorer" title={title} icon={icon} state={state} focused level={0} focusTicket={focus.ticket} focusTarget={focus.target} onAction={action}>
         <div class="workspace-page" onClick={event => {
           if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           const anchor = event.target instanceof Element ? event.target.closest('a') : null;
           const href = anchor?.getAttribute('href');
           if (href?.startsWith('#/year/') && (!anchor?.target || anchor.target === '_self')) {
             event.preventDefault();
-            navigate(href);
+            navigate(href, anchor?.id);
           }
         }}>
           {!manifest || error ? notice : resource ? <FileOverview key={page.type === 'saved' ? page.id : resource.id} client={client} resource={resource} year={pageYear} onOpened={markOpened} manifest={manifest} sessions={sessions} studySessions={studySessions} onBack={back} navigate={navigate} {...(page.type === 'saved' ? { attemptId: page.id } : {})} />
-            : page.type === 'mode' ? <ModeApp manifest={manifest} year={pageYear} collection={page.collection} subjectId={page.subjectId} recent={recent} />
+            : reviewerPage ? <ReviewerLibrary manifest={manifest} year={reviewerPage.year} subjectId={reviewerPage.subjectId} catalog={reviewerPage.type === 'mode' && Boolean(reviewerPage.catalog)} browse={reviewerBrowse} onBrowse={setReviewerBrowse} recent={recent} backHref={browseParent} />
+            : page.type === 'mode' && page.collection !== 'reviewers' ? <ModeApp manifest={manifest} year={page.year} collection={page.collection} subjectId={page.subjectId} recent={recent} />
             : page.type === 'utility' ? <UtilityApp view={page.view} sessions={studySessions} />
             : page.type === 'library' && subject ? <SubjectApp manifest={manifest} year={pageYear} subjectId={subject.id} collection={page.collection} recent={recent} />
             : null}

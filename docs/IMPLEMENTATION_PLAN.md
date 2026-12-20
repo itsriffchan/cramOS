@@ -27,6 +27,8 @@ Verified: clean `npm ci`; `npm run check` (planning/link checks, strict typechec
 
 Current UI revision: the selected-year desktop opens Reviewers, Assessments and Practice as distinct views of one study window. Each app offers subject selection followed by materials. The year route now shows the desktop without opening Explorer. Legacy subject/collection URLs remain valid. This local revision still needs native-browser visual and accessibility acceptance; earlier Step 2 delivery notes below record the original folder implementation.
 
+[Reviewer library redesign](REVIEWER_LIBRARY_PLAN.md): the oak cabinet and tabletop computer share a one-page library room beneath the window title bar. The computer opens spine-based search directly. Query matches are highlighted in place, and larger collections use shelf pages. Off-term grouping depends on curriculum term assignments and an active-term rule. Native-browser acceptance remains open.
+
 Status: implementation and automated checks complete locally; browser visual/layout/zoom and screen-reader acceptance pending because the browser connection is unavailable. The reviewer extension is recorded in step 3.
 
 Migrate the approved year chooser, original wallpaper/icons, taskbar, Start launcher and explorer into cohesive Preact components. Add guarded hash routes, manifest-driven year/subject folders, scoped search/sorting, breadcrumbs, empty/loading/error states and bounded window lifecycle. Share theme state; no essential drag requirement. Lazy-load subject content. Verify keyboard focus restoration, theme persistence, Back/deep links, zero matching subjects and repeated open/close behavior. Covers CR-001, CR-002, CR-014, CR-016.

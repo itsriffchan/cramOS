@@ -10,6 +10,9 @@
 .reader-sections h3 { font-size: 12px; letter-spacing: 0; font-weight: 600; line-height: 1.5; margin: 0 0 12px; }
 .reader-sections button { display: block; width: 100%; background: transparent; border: 0; padding: 11px 10px; margin: 3px 0; text-align: left; font-size: 12px; line-height: 1.6; }
 .reader-sections button[aria-current='location'] { background: var(--selected); color: var(--text); }
+.reviewer-file .reader-title { font-family: Georgia, serif; }
+.reviewer-file .reader-sections { padding: .65rem; border: 1px solid var(--library-trim); border-radius: .35rem; background: var(--library-wash); color: var(--library-ink); }
+.reviewer-file .reader-sections button { min-height: 44px; overflow-wrap: anywhere; }
 .reader-material { min-width: 0; max-width: 72ch; }
 .reader-section { margin-bottom: 38px; }
 .reader-section > h3 { font-size: 23px; margin: 0 0 21px; padding-top: 5px; scroll-margin-top: 12px; }

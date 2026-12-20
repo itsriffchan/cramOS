@@ -40,6 +40,8 @@ CramOS is a study workspace for first- to third-year students. A year choice fil
 
 The three study modes and both utilities share one window and taskbar entry. Opening a material, returning to its list, resuming a session and starting a retake are local view changes.
 
+Within Reviewers, browse module titles and subject descriptions by pointer or keyboard, or use the tabletop computer to search the selected year’s subjects by title, course code, topic or tag. Shelf browsing and search use visible pages. Search highlights matching books and greys the other spines in place. Both paths open the same materials, and Back restores the originating shelf page and subject link while available. See the [Reviewer library plan](REVIEWER_LIBRARY_PLAN.md) for off-term grouping and its curriculum dependencies.
+
 ## Mode behavior matrix
 
 These are MVP defaults unless identified as configurable. Contract names and invariants live in [DATA_FORMAT.md](DATA_FORMAT.md). Both graded modes share one engine. “Exam mode” applies to either; it does not change the content type.

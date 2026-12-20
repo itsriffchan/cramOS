@@ -2,8 +2,9 @@
   "formatVersion": "1.0.0",
   "kind": "subject",
   "id": "sample-study-skills",
-  "revision": 1,
+  "revision": 2,
   "title": "Sample subject — content TBA",
+  "courseCode": "GED0000",
   "description": "Fictional fixture, not an approved curriculum subject.",
   "yearLevels": [
     1,

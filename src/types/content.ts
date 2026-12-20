@@ -18,7 +18,7 @@ interface Header {
 }
 export interface Topic { id: Id; title: string; description?: string }
 export interface Subject extends Header {
-  kind: 'subject'; yearLevels: YearLevel[]; topics: Topic[];
+  kind: 'subject'; yearLevels: YearLevel[]; topics: Topic[]; courseCode?: string;
 }
 export interface ReviewerBlock {
   id: Id; type: 'text' | 'example' | 'summary'; body: string;

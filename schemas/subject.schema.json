@@ -25,6 +25,10 @@
     "kind": {
       "const": "subject"
     },
+    "courseCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,8}[0-9]{4}$"
+    },
     "yearLevels": {
       "type": "array",
       "items": {

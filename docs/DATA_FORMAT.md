@@ -31,15 +31,16 @@ The implemented reader sanitizes by converting allowlisted tokens directly to es
 
 ## Subject
 
-Required: common header, `kind: "subject"`, `yearLevels` (nonempty unique array of 1/2/3), `topics` (nonempty array of Topic). Optional common `description`, `tags`. Topic requires `id`, `title`; optional `description` (empty default). Subject membership derives from each content document's `subjectId`; do not duplicate reviewer/exam lists in the subject file. Built-in icons are chosen by content type; no arbitrary asset field is needed.
+Required: common header, `kind: "subject"`, `yearLevels` (nonempty unique array of 1/2/3), `topics` (nonempty array of Topic). Optional common `description`, `tags`, and `courseCode` (2–8 uppercase ASCII letters followed by four digits, for example `GED0001`). The course code labels the library cover and is searchable in the OPAC. The subject ID remains the navigation and reference key. Topic requires `id`, `title`; optional `description` (empty default). Subject membership derives from each content document's `subjectId`; the library’s module preview reads reviewer titles from the manifest. Built-in icons are chosen by content type, including the cover-art placeholder.
 
 ```json
 {
   "formatVersion": "1.0.0",
   "kind": "subject",
   "id": "sample-study-skills",
-  "revision": 1,
+  "revision": 2,
   "title": "Sample subject — content TBA",
+  "courseCode": "GED0000",
   "description": "Fictional fixture, not an approved curriculum subject.",
   "yearLevels": [1, 2, 3],
   "tags": ["sample"],

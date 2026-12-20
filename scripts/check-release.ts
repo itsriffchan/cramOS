@@ -38,7 +38,14 @@ export async function auditBundles(manifest: Manifest, html: string, read: ReadA
   for (const key of startup) visit(key, initial, false);
   visit(entryKey, all, true);
   assert(all.size > initial.size, 'Study/reviewer views must remain lazy');
-  assert.equal(all.size, Object.keys(manifest).length, 'Unreachable bundle descriptor');
+  const linkedAssets = new Set([...all].flatMap(key => [...manifest[key]!.css ?? [], ...manifest[key]!.assets ?? []]));
+  for (const [key, descriptor] of Object.entries(manifest)) {
+    if (all.has(key)) continue;
+    // Vite emits separate descriptors for files referenced by CSS or a chunk.
+    assert(linkedAssets.has(descriptor.file) && !/\.[cm]?js$/i.test(descriptor.file)
+      && !descriptor.isDynamicEntry && !descriptor.imports?.length && !descriptor.dynamicImports?.length,
+    `Unreachable bundle descriptor: ${key}`);
+  }
   const assets = new Map<string, Buffer>();
   for (const chunk of Object.values(manifest)) {
     for (const file of [chunk.file, ...chunk.css ?? [], ...chunk.assets ?? []]) {
