@@ -1,0 +1,27 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "subject",
+  "id": "sample-timetable",
+  "title": "Timetable reading (sample)",
+  "courseCode": "CS0000",
+  "description": "An illustrative subject for browsing reviewers, assessments and practice exams.",
+  "yearLevels": [
+    1,
+    2,
+    3
+  ],
+  "tags": [
+    "sample"
+  ],
+  "topics": [
+    {
+      "id": "sample-timetable-times",
+      "title": "Reading times"
+    },
+    {
+      "id": "sample-timetable-intervals",
+      "title": "Time intervals"
+    }
+  ],
+  "revision": 3
+}

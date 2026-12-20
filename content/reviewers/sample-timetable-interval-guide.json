@@ -1,0 +1,75 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-timetable-interval-guide",
+  "revision": 1,
+  "title": "Working out time intervals",
+  "subjectId": "sample-timetable",
+  "topicIds": [
+    "sample-timetable-intervals"
+  ],
+  "tags": [
+    "sample"
+  ],
+  "sources": [
+    {
+      "id": "sample-timetable-interval-guide-source",
+      "title": "Working out time intervals",
+      "permission": "original",
+      "license": "Project-original example; release license pending",
+      "attribution": "CramOS original sample"
+    }
+  ],
+  "sections": [
+    {
+      "id": "break",
+      "heading": "Find the break between activities",
+      "blocks": [
+        {
+          "id": "break-text",
+          "type": "text",
+          "body": "Measure a break from the end of the first activity to the start of the next.",
+          "sourceIds": [
+            "sample-timetable-interval-guide-source"
+          ]
+        },
+        {
+          "id": "break-example",
+          "type": "example",
+          "body": "Drawing ends at 09:25 and printing starts at 09:35. Counting forward from 25 to 35 gives a 10-minute break.",
+          "sourceIds": [
+            "sample-timetable-interval-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-timetable-q-break"
+      ]
+    },
+    {
+      "id": "duration",
+      "heading": "Find the length of an activity",
+      "blocks": [
+        {
+          "id": "duration-text",
+          "type": "text",
+          "body": "For an activity duration, use the start and end of that same activity.",
+          "sourceIds": [
+            "sample-timetable-interval-guide-source"
+          ]
+        },
+        {
+          "id": "duration-example",
+          "type": "example",
+          "body": "Binding runs from 10:05 to 10:30. From 10:05 to 10:15 is 10 minutes, then another 15 minutes brings the total to 25.",
+          "sourceIds": [
+            "sample-timetable-interval-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-timetable-q-duration"
+      ]
+    }
+  ]
+}

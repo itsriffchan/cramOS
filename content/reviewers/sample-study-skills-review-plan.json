@@ -1,0 +1,75 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-study-skills-review-plan",
+  "revision": 1,
+  "title": "Planning your next review",
+  "subjectId": "sample-study-skills",
+  "topicIds": [
+    "sample-planning"
+  ],
+  "tags": [
+    "sample"
+  ],
+  "sources": [
+    {
+      "id": "sample-study-skills-review-plan-source",
+      "title": "Planning your next review",
+      "permission": "original",
+      "license": "Project-original example; release license pending",
+      "attribution": "CramOS original sample"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tools",
+      "heading": "Give each tool a job",
+      "blocks": [
+        {
+          "id": "tools-text",
+          "type": "text",
+          "body": "In the sample plan, the notebook holds your recall prompt. The calendar holds the date you will answer it again.",
+          "sourceIds": [
+            "sample-study-skills-review-plan-source"
+          ]
+        },
+        {
+          "id": "tools-example",
+          "type": "example",
+          "body": "Write **What was the main idea?** in the notebook. Put **Revisit my notebook prompt** on the calendar.",
+          "sourceIds": [
+            "sample-study-skills-review-plan-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-q-tools"
+      ]
+    },
+    {
+      "id": "visit",
+      "heading": "Set a return date",
+      "blocks": [
+        {
+          "id": "visit-text",
+          "type": "text",
+          "body": "Choose a specific day and put it beside the prompt. When that day arrives, try answering before reopening the notes.",
+          "sourceIds": [
+            "sample-study-skills-review-plan-source"
+          ]
+        },
+        {
+          "id": "visit-example",
+          "type": "example",
+          "body": "The sample calendar entry is for Tuesday. On Tuesday, answer the prompt from memory and then check the passage.",
+          "sourceIds": [
+            "sample-study-skills-review-plan-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-q-day"
+      ]
+    }
+  ]
+}

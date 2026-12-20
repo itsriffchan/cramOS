@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "question-bank",
+  "id": "sample-table-reading-bank",
+  "title": "Sample library checkout counts",
+  "subjectId": "sample-table-reading",
+  "sources": [
+    {
+      "id": "sample-table-reading-source",
+      "title": "Sample library checkout counts",
+      "attribution": "CramOS original sample",
+      "license": "Project-original example; release license pending",
+      "permission": "original",
+      "locator": "Worked scenarios in this question bank"
+    }
+  ],
+  "questions": [
+    {
+      "id": "sample-table-reading-q-peak",
+      "topicIds": [
+        "sample-table-reading-measurements"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "A library records 12 checkouts on Monday, 18 on Tuesday and 15 on Wednesday. Which day has the most checkouts?",
+      "points": 1,
+      "explanation": "Tuesday has 18 checkouts, more than either 12 or 15.",
+      "sourceIds": [
+        "sample-table-reading-source"
+      ],
+      "type": "single-choice",
+      "choices": [
+        {
+          "id": "monday",
+          "text": "Monday"
+        },
+        {
+          "id": "tuesday",
+          "text": "Tuesday"
+        },
+        {
+          "id": "wednesday",
+          "text": "Wednesday"
+        }
+      ],
+      "correctChoiceId": "tuesday"
+    },
+    {
+      "id": "sample-table-reading-q-middle",
+      "topicIds": [
+        "sample-table-reading-measurements"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Three branches record 9, 14 and 11 returns. Which count is the median?",
+      "points": 1,
+      "explanation": "In ascending order the counts are 9, 11 and 14. The middle count is 11.",
+      "sourceIds": [
+        "sample-table-reading-source"
+      ],
+      "type": "single-choice",
+      "choices": [
+        {
+          "id": "nine",
+          "text": "9"
+        },
+        {
+          "id": "eleven",
+          "text": "11"
+        },
+        {
+          "id": "fourteen",
+          "text": "14"
+        }
+      ],
+      "correctChoiceId": "eleven"
+    },
+    {
+      "id": "sample-table-reading-q-total",
+      "topicIds": [
+        "sample-table-reading-arithmetic"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "A library records 12 checkouts on Monday and 18 on Tuesday. How many checkouts are recorded across the two days? Enter a number.",
+      "points": 1,
+      "explanation": "Adding the two daily counts gives 12 + 18 = 30 checkouts.",
+      "sourceIds": [
+        "sample-table-reading-source"
+      ],
+      "type": "fill-blanks",
+      "blanks": [
+        {
+          "id": "answer",
+          "label": "Answer in digits",
+          "acceptedAnswers": [
+            "30"
+          ],
+          "normalization": {
+            "trim": true,
+            "caseSensitive": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "sample-table-reading-q-difference",
+      "topicIds": [
+        "sample-table-reading-arithmetic"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "The east branch records 24 checkouts and the west branch records 17. How many more checkouts did the east branch record? Enter a number.",
+      "points": 1,
+      "explanation": "The difference between the branch counts is 24 minus 17, or 7 checkouts.",
+      "sourceIds": [
+        "sample-table-reading-source"
+      ],
+      "type": "fill-blanks",
+      "blanks": [
+        {
+          "id": "answer",
+          "label": "Answer in digits",
+          "acceptedAnswers": [
+            "7"
+          ],
+          "normalization": {
+            "trim": true,
+            "caseSensitive": false
+          }
+        }
+      ]
+    }
+  ],
+  "revision": 1
+}

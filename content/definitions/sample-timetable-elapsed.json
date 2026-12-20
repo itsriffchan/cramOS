@@ -1,0 +1,41 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "assessment",
+  "id": "sample-timetable-elapsed",
+  "title": "Breaks and elapsed time",
+  "subjectId": "sample-timetable",
+  "description": "Use the sample timetable to calculate a break and an activity duration.",
+  "tags": [
+    "sample"
+  ],
+  "selection": {
+    "strategy": "fixed",
+    "questionIds": [
+      "sample-timetable-q-break",
+      "sample-timetable-q-duration"
+    ]
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "authored",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  },
+  "revision": 1
+}

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { buildContent } from '../../scripts/build-content';
-import { projectRoot } from '../../scripts/content-files';
+import { projectRoot, readContent } from '../../scripts/content-files';
 
 test('build writes deterministic hashed content, key-free metadata and valid resource URLs', async context => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'cramos-build-'));
@@ -18,11 +18,12 @@ test('build writes deterministic hashed content, key-free metadata and valid res
   const first = await buildContent(root);
   const second = await buildContent(root);
   assert.deepEqual(first, second);
-  assert.equal(first.resources.length, 5);
+  const { files } = await readContent(root);
+  assert.deepEqual(first.resources.map(resource => resource.id).sort(), files.map(file => JSON.parse(file.text).id).sort());
   const metadata = JSON.stringify(first);
   assert(!metadata.includes('correctChoiceId'));
   assert(!metadata.includes('acceptedAnswers'));
-  assert.deepEqual(first.resources.find(resource => resource.kind === 'assessment')!.questionBankIds, ['sample-bank']);
+  assert.deepEqual(first.resources.find(resource => resource.id === 'sample-assessment')!.questionBankIds, ['sample-bank']);
   for (const resource of first.resources) {
     const bytes = await readFile(path.join(root, 'public', resource.url));
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);

@@ -116,7 +116,11 @@ test('the computer opens spine search directly and back restores query and focus
   const computer = await within(frame).findByRole('link', { name: 'Library catalog (OPAC)' });
   computer.focus();
   await user.keyboard('{Enter}');
-  const search = await within(frame).findByRole('searchbox', { name: 'Search books' });
+  const catalog = await within(frame).findByRole('region', { name: 'Library catalog' });
+  assert.equal(within(frame).queryByRole('navigation', { name: 'Reviewer library' }), null);
+  assert(within(catalog).getByText('Second Year'));
+  const searchPanel = within(catalog).getByRole('search', { name: 'Library catalog' });
+  const search = within(searchPanel).getByRole('searchbox', { name: 'Search books' });
   assert(search.closest('.reviewer-library-single-page'));
   const spines = within(frame).getByRole('list', { name: 'Catalog books' });
   const otherBook = within(spines).getByRole('link', { name: /Reading data/ });
@@ -185,7 +189,7 @@ test('larger libraries page the books and search can reveal a match on a later p
   assert.equal(screen.getByRole('list', { name: 'Catalog books' }).children.length, 4);
   await user.type(search, 'zoology');
   assert.equal(screen.getByRole('link', { name: /^Zoology studies/ }).getAttribute('data-match'), 'yes');
-  assert.equal(within(screen.getByRole('region', { name: 'All books' })).getByRole('status').textContent, '1 book found');
+  assert.equal(within(screen.getByRole('region', { name: 'Library catalog' })).getByRole('status').textContent, '1 book found');
 });
 
 test('legacy reviewer collection bookmarks use the redesigned material list', async () => {

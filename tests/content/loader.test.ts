@@ -42,7 +42,7 @@ test('runtime parser rejects duplicate JSON properties and failed loads can be r
   const client = createContentClient('https://example.test/cramos/', data.fetcher);
   await assert.rejects(() => client.manifest(new AbortController().signal), /duplicate fields/);
   data.responses.set('content/manifest.json', JSON.stringify(data.manifest));
-  assert.equal((await client.manifest(new AbortController().signal)).subjects.length, 1);
+  assert.deepEqual((await client.manifest(new AbortController().signal)).subjects, data.manifest.subjects);
 });
 
 test('remote documents reject malformed structures and stale identity before returning typed data', async () => {

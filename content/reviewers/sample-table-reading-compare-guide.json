@@ -1,0 +1,75 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-table-reading-compare-guide",
+  "revision": 1,
+  "title": "Finding the largest and middle values",
+  "subjectId": "sample-table-reading",
+  "topicIds": [
+    "sample-table-reading-measurements"
+  ],
+  "tags": [
+    "sample"
+  ],
+  "sources": [
+    {
+      "id": "sample-table-reading-compare-guide-source",
+      "title": "Finding the largest and middle values",
+      "permission": "original",
+      "license": "Project-original example; release license pending",
+      "attribution": "CramOS original sample"
+    }
+  ],
+  "sections": [
+    {
+      "id": "peak",
+      "heading": "Match a value to its label",
+      "blocks": [
+        {
+          "id": "peak-text",
+          "type": "text",
+          "body": "To find the busiest day, compare the counts first. Then read the day attached to the largest count.",
+          "sourceIds": [
+            "sample-table-reading-compare-guide-source"
+          ]
+        },
+        {
+          "id": "peak-example",
+          "type": "example",
+          "body": "Monday had 12 checkouts, Tuesday had 18 and Wednesday had 15. The largest count is 18, so Tuesday was busiest.",
+          "sourceIds": [
+            "sample-table-reading-compare-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-table-reading-q-peak"
+      ]
+    },
+    {
+      "id": "median",
+      "heading": "Order the values",
+      "blocks": [
+        {
+          "id": "median-text",
+          "type": "text",
+          "body": "For three counts, sort them from smallest to largest. The middle count is the median.",
+          "sourceIds": [
+            "sample-table-reading-compare-guide-source"
+          ]
+        },
+        {
+          "id": "median-example",
+          "type": "example",
+          "body": "The branches recorded 9, 14 and 11 returns. In order they are **9, 11, 14**, so the median is 11.",
+          "sourceIds": [
+            "sample-table-reading-compare-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-table-reading-q-middle"
+      ]
+    }
+  ]
+}

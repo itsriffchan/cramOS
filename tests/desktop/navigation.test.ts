@@ -15,7 +15,7 @@ test('routes accept canonical folders, collection paths and yearless file bookma
 
 test('route guards reject absent subjects/files, wrong types and wrong-year bookmarks', async () => {
   const { manifest } = await fixture();
-  manifest.subjects[0]!.yearLevels = [1];
+  manifest.subjects.find(subject => subject.id === 'sample-study-skills')!.yearLevels = [1];
   assert(routeError(parseRoute('#/year/2/subject/sample-study-skills'), manifest));
   assert(routeError(parseRoute('#/year/2/reviewer/sample-reviewer'), manifest));
   assert(routeError(parseRoute('#/year/1/assessment/sample-reviewer'), manifest));
@@ -24,15 +24,16 @@ test('route guards reject absent subjects/files, wrong types and wrong-year book
 
 test('search is scoped to year and title/tags, excludes banks, and sorts recent metadata', async () => {
   const { manifest } = await fixture();
-  manifest.subjects[0]!.yearLevels = [1];
+  manifest.subjects.find(subject => subject.id === 'sample-study-skills')!.yearLevels = [1];
   const search = (year: 1 | 2, query: string) => libraryItems(manifest, year, null, null, query, 'title-asc', {});
-  assert.equal(search(2, 'sample').length, 0);
-  assert.equal(search(1, 'sample').length, 1); // sample tag exists on subject, not its definitions/reviewer
+  assert(!search(2, 'sample').some(item => item.id === 'sample-study-skills'));
+  assert(search(1, 'sample').some(item => item.id === 'sample-study-skills'));
   assert(search(1, 'routine').length === 3);
   assert(!search(1, 'routine').some(item => item.id === 'sample-bank'));
   const recent = libraryItems(manifest, 1, null, null, 'routine', 'recent', { 'sample-practice': 50 });
   assert.equal(recent[0]!.id, 'sample-practice');
-  assert.equal(libraryItems(manifest, 1, 'sample-study-skills', 'assessments', '', 'title-asc', {}).length, 1);
+  assert.deepEqual(libraryItems(manifest, 1, 'sample-study-skills', 'assessments', '', 'title-asc', {}).map(item => item.id),
+    ['sample-return-visit', 'sample-recall-check', 'sample-assessment']);
 });
 
 test('window lifecycle stays bounded, restores minimized windows and preserves snap across maximize', () => {

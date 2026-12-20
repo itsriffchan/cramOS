@@ -1,0 +1,75 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-table-reading-arithmetic-guide",
+  "revision": 1,
+  "title": "Adding and comparing counts",
+  "subjectId": "sample-table-reading",
+  "topicIds": [
+    "sample-table-reading-arithmetic"
+  ],
+  "tags": [
+    "sample"
+  ],
+  "sources": [
+    {
+      "id": "sample-table-reading-arithmetic-guide-source",
+      "title": "Adding and comparing counts",
+      "permission": "original",
+      "license": "Project-original example; release license pending",
+      "attribution": "CramOS original sample"
+    }
+  ],
+  "sections": [
+    {
+      "id": "combine",
+      "heading": "Combine two days",
+      "blocks": [
+        {
+          "id": "combine-text",
+          "type": "text",
+          "body": "When the question asks how many checkouts happened across two days, add the counts for those days.",
+          "sourceIds": [
+            "sample-table-reading-arithmetic-guide-source"
+          ]
+        },
+        {
+          "id": "combine-example",
+          "type": "example",
+          "body": "Monday contributed 12 and Tuesday contributed 18. Together the library recorded **30 checkouts**.",
+          "sourceIds": [
+            "sample-table-reading-arithmetic-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-table-reading-q-total"
+      ]
+    },
+    {
+      "id": "difference",
+      "heading": "Measure the gap",
+      "blocks": [
+        {
+          "id": "difference-text",
+          "type": "text",
+          "body": "When the question asks how many more checkouts one branch had, subtract the smaller count from the larger one.",
+          "sourceIds": [
+            "sample-table-reading-arithmetic-guide-source"
+          ]
+        },
+        {
+          "id": "difference-example",
+          "type": "example",
+          "body": "East recorded 24 checkouts and West recorded 17. Starting from 17, it takes 7 more to reach 24.",
+          "sourceIds": [
+            "sample-table-reading-arithmetic-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-table-reading-q-difference"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "reviewer",
+  "id": "sample-timetable-sequence-guide",
+  "revision": 1,
+  "title": "Reading a workshop timetable",
+  "subjectId": "sample-timetable",
+  "topicIds": [
+    "sample-timetable-times"
+  ],
+  "tags": [
+    "sample"
+  ],
+  "sources": [
+    {
+      "id": "sample-timetable-sequence-guide-source",
+      "title": "Reading a workshop timetable",
+      "permission": "original",
+      "license": "Project-original example; release license pending",
+      "attribution": "CramOS original sample"
+    }
+  ],
+  "sections": [
+    {
+      "id": "lookup",
+      "heading": "Find an activity by time",
+      "blocks": [
+        {
+          "id": "lookup-text",
+          "type": "text",
+          "body": "Match the requested start time to its activity. Read the hours and minutes together.",
+          "sourceIds": [
+            "sample-timetable-sequence-guide-source"
+          ]
+        },
+        {
+          "id": "lookup-example",
+          "type": "example",
+          "body": "Drawing starts at 09:10, printing at 09:35 and binding at 10:05. A 09:35 arrival coincides with the start of printing.",
+          "sourceIds": [
+            "sample-timetable-sequence-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-timetable-q-start"
+      ]
+    },
+    {
+      "id": "sequence",
+      "heading": "Identify the next start",
+      "blocks": [
+        {
+          "id": "sequence-text",
+          "type": "text",
+          "body": "For the next scheduled activity, look for the earliest start time after the current one.",
+          "sourceIds": [
+            "sample-timetable-sequence-guide-source"
+          ]
+        },
+        {
+          "id": "sequence-example",
+          "type": "example",
+          "body": "After printing at 09:35 come binding at 10:05 and packing at 10:20. Binding is the next start.",
+          "sourceIds": [
+            "sample-timetable-sequence-guide-source"
+          ]
+        }
+      ],
+      "selfCheckQuestionIds": [
+        "sample-timetable-q-order"
+      ]
+    }
+  ]
+}

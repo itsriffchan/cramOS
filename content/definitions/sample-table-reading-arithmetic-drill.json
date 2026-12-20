@@ -1,0 +1,55 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "practice-exam",
+  "id": "sample-table-reading-arithmetic-drill",
+  "revision": 1,
+  "title": "Checkout arithmetic drill",
+  "description": "Work on totals and differences using daily and branch counts.",
+  "subjectId": "sample-table-reading",
+  "selection": {
+    "strategy": "generated",
+    "bankIds": [
+      "sample-table-reading-bank"
+    ],
+    "filters": {
+      "topicIds": [
+        "sample-table-reading-arithmetic"
+      ],
+      "difficulties": [],
+      "questionTypes": [],
+      "tags": [
+        "sample"
+      ]
+    },
+    "count": {
+      "min": 1,
+      "max": 2,
+      "default": 2
+    }
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "shuffled",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  },
+  "tags": [
+    "sample"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "subject",
+  "id": "sample-table-reading",
+  "title": "Reading data (sample)",
+  "courseCode": "CCS0000",
+  "description": "An illustrative subject for browsing reviewers, assessments and practice exams.",
+  "yearLevels": [
+    1,
+    2,
+    3
+  ],
+  "tags": [
+    "sample"
+  ],
+  "topics": [
+    {
+      "id": "sample-table-reading-measurements",
+      "title": "Comparing counts"
+    },
+    {
+      "id": "sample-table-reading-arithmetic",
+      "title": "Totals and differences"
+    }
+  ],
+  "revision": 3
+}

@@ -1,0 +1,146 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "question-bank",
+  "id": "sample-timetable-bank",
+  "title": "Sample workshop timetable",
+  "subjectId": "sample-timetable",
+  "sources": [
+    {
+      "id": "sample-timetable-source",
+      "title": "Sample workshop timetable",
+      "attribution": "CramOS original sample",
+      "license": "Project-original example; release license pending",
+      "permission": "original",
+      "locator": "Worked scenarios in this question bank"
+    }
+  ],
+  "questions": [
+    {
+      "id": "sample-timetable-q-start",
+      "topicIds": [
+        "sample-timetable-times"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "A workshop lists drawing at 09:10, printing at 09:35 and binding at 10:05. Which activity starts at 09:35?",
+      "points": 1,
+      "explanation": "The timetable lists printing at 09:35.",
+      "sourceIds": [
+        "sample-timetable-source"
+      ],
+      "type": "single-choice",
+      "choices": [
+        {
+          "id": "drawing",
+          "text": "Drawing"
+        },
+        {
+          "id": "printing",
+          "text": "Printing"
+        },
+        {
+          "id": "binding",
+          "text": "Binding"
+        }
+      ],
+      "correctChoiceId": "printing"
+    },
+    {
+      "id": "sample-timetable-q-order",
+      "topicIds": [
+        "sample-timetable-times"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Printing starts at 09:35, binding at 10:05 and packing at 10:20. Which activity starts immediately after printing?",
+      "points": 1,
+      "explanation": "10:05 is the first listed start after 09:35, so binding comes next.",
+      "sourceIds": [
+        "sample-timetable-source"
+      ],
+      "type": "single-choice",
+      "choices": [
+        {
+          "id": "binding",
+          "text": "Binding"
+        },
+        {
+          "id": "printing",
+          "text": "Printing"
+        },
+        {
+          "id": "packing",
+          "text": "Packing"
+        }
+      ],
+      "correctChoiceId": "binding"
+    },
+    {
+      "id": "sample-timetable-q-break",
+      "topicIds": [
+        "sample-timetable-intervals"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Drawing ends at 09:25 and printing starts at 09:35. How many minutes is the break? Enter a number.",
+      "points": 1,
+      "explanation": "From 09:25 to 09:35 is 10 minutes.",
+      "sourceIds": [
+        "sample-timetable-source"
+      ],
+      "type": "fill-blanks",
+      "blanks": [
+        {
+          "id": "answer",
+          "label": "Answer in digits",
+          "acceptedAnswers": [
+            "10"
+          ],
+          "normalization": {
+            "trim": true,
+            "caseSensitive": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "sample-timetable-q-duration",
+      "topicIds": [
+        "sample-timetable-intervals"
+      ],
+      "difficulty": "easy",
+      "tags": [
+        "sample"
+      ],
+      "prompt": "Binding starts at 10:05 and ends at 10:30. How long does it last?",
+      "points": 1,
+      "explanation": "Subtracting 10:05 from 10:30 gives 25 minutes.",
+      "sourceIds": [
+        "sample-timetable-source"
+      ],
+      "type": "single-choice",
+      "choices": [
+        {
+          "id": "fifteen",
+          "text": "15 minutes"
+        },
+        {
+          "id": "twenty",
+          "text": "20 minutes"
+        },
+        {
+          "id": "twenty-five",
+          "text": "25 minutes"
+        }
+      ],
+      "correctChoiceId": "twenty-five"
+    }
+  ],
+  "revision": 1
+}

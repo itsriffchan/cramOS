@@ -1,0 +1,41 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "assessment",
+  "id": "sample-timetable-sequence",
+  "title": "Reading a workshop schedule",
+  "subjectId": "sample-timetable",
+  "description": "Read start times and put workshop activities in order.",
+  "tags": [
+    "sample"
+  ],
+  "selection": {
+    "strategy": "fixed",
+    "questionIds": [
+      "sample-timetable-q-start",
+      "sample-timetable-q-order"
+    ]
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "authored",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  },
+  "revision": 1
+}

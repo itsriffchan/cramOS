@@ -32,7 +32,11 @@ Closer tabletop framing: the desktop catalog illustration has a tighter crop aro
 
 The Reviewer library again uses the beige CRT with a green OPAC display, set on the wooden desk against the library backdrop. The five Reviewer library tests, planning checker, and production release gate passed. The browser access host was unavailable for visual inspection.
 
+The OPAC opens a green catalog terminal with a labeled search field above the spines. The result count, paging and return link sit below them. All 128 tests and the production release gate passed, with 51,756 bytes of initial JavaScript, 45,817 bytes of deferred JavaScript and 13,636 bytes of initial CSS after gzip. Static token checks put terminal text at 5.75:1 or higher and the checked control border at 3.42:1 against its hover background. Browser access was unavailable for rendered verification.
+
 ## Repeatable commands
+
+The sample catalog offers six reviewers, seven fixed assessments and six generated practice exams across three subjects in every year. The release gate verified all 25 catalog documents. A local-preview check loaded every reviewer self-check, resolved each fixed paper's question list and drew the default number of distinct questions for every practice exam.
 
 The December 17 app appearance revision passed the release artifact gate at 49,669 bytes initial JavaScript gzip and 8,447 bytes initial CSS gzip. Browser visual acceptance remains pending.
 
@@ -59,7 +63,7 @@ The gate sums gzip bytes per distinct file using Node's default gzip settings. S
 | Startup JS upper bound | 44.48 KiB gzip | 80 KiB |
 | All remaining deferred JS | 44.69 KiB gzip | 50 KiB |
 | Initial CSS | 6.31 KiB gzip | 35 KiB |
-| Catalogue | Five sample documents, one original SVG | Sources remain samples |
+| Catalogue | 25 sample documents, one original SVG | Sources remain samples |
 
 Final command output is authoritative if subsequent edits change these values. Bundle sizes do not establish rendering or interaction performance.
 

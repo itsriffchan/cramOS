@@ -43,7 +43,7 @@ Consult the architecture's contributor recipes before adding modules. New produc
 
 ## Study-content authoring
 
-These directories now hold the five sample documents from DATA_FORMAT. Add authored files here, and keep documented examples synchronized with the fixture files when changing their contracts.
+These directories hold the five documented examples from DATA_FORMAT and additional sample reviewers, assessments and generated practice exams for the local preview. Add authored files here, and keep documented examples synchronized with the fixture files when changing their contracts.
 
 | Task | Path and process |
 | --- | --- |

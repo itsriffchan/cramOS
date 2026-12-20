@@ -181,14 +181,21 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
   };
 
   return <section class="reviewer-catalog" aria-labelledby="reviewer-catalog-heading">
-    <div class="catalog-tools">
-      <a class="catalog-back" href={modeUrl(year, 'reviewers')}><Icon name="arrow" />Back to shelves</a>
-      <label class="search-box"><Icon name="search" /><span class="sr-only">Search books</span><input id={reviewerCatalogSearchId} ref={search} type="search" value={query} onInput={event => changeQuery(event.currentTarget.value)} placeholder="Title, code, topic or tag" /></label>
-      <button type="button" onClick={() => { changeQuery(''); search.current?.focus(); }} disabled={!query}>Clear search</button>
+    <div class="catalog-console">
+      <div class="catalog-heading">
+        <h3 id="reviewer-catalog-heading">Library catalog</h3>
+        <span>{yearTitle(year)}</span>
+      </div>
+      <div class="catalog-search" role="search" aria-label="Library catalog">
+        <label for={reviewerCatalogSearchId}>Search books</label>
+        <div class="catalog-query">
+          <input id={reviewerCatalogSearchId} ref={search} type="search" value={query} onInput={event => changeQuery(event.currentTarget.value)} placeholder="Title, course code, topic or tag" />
+          <button type="button" onClick={() => { changeQuery(''); search.current?.focus(); }} disabled={!query}>Clear search</button>
+        </div>
+      </div>
     </div>
-    <div class="catalog-shelf" aria-label="Book search">
-      <h3 id="reviewer-catalog-heading" class="sr-only">All books</h3>
-      {visible.length ? <ul class="catalog-spines" aria-label="Catalog books">
+    <div class="catalog-shelf">
+      {visible.length ? <ul class="catalog-spines" role="list" aria-label="Catalog books">
         {visible.map(({ subject, modules, description }) => {
           const match = bookMatches(subject, query);
           return <li key={subject.id}>
@@ -201,11 +208,12 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
           </li>;
         })}
       </ul> : <p class="catalog-empty">No books for this year yet.</p>}
-      <footer class="catalog-shelf-footer">
-        <p role="status">{hasQuery ? (matchCount ? `${matchCount} ${matchCount === 1 ? 'book' : 'books'} found` : 'No matching books') : `${subjects.length} ${subjects.length === 1 ? 'book' : 'books'}`}</p>
-        <ShelfPager page={page} pages={pages} onPage={catalogPage => onBrowse(previous => ({ ...previous, catalogPage }))} />
-      </footer>
     </div>
+    <footer class="catalog-shelf-footer">
+      <a class="catalog-back" href={modeUrl(year, 'reviewers')}><Icon name="arrow" />Back to shelves</a>
+      <p role="status">{hasQuery ? (matchCount ? `${matchCount} ${matchCount === 1 ? 'book' : 'books'} found` : 'No matching books') : `${subjects.length} ${subjects.length === 1 ? 'book' : 'books'}`}</p>
+      <ShelfPager page={page} pages={pages} onPage={catalogPage => onBrowse(previous => ({ ...previous, catalogPage }))} />
+    </footer>
   </section>;
 }
 
@@ -220,10 +228,9 @@ export function ReviewerLibrary({ manifest, year, subjectId, recent, catalog, br
   const showShelves = !subjectId && !catalog;
 
   return <div class={`reviewer-library${showShelves || catalog ? ' reviewer-library-single-page' : ''}`}>
-    {!showShelves && <nav class="reviewer-wayfinding" aria-label="Reviewer library">
+    {subjectId && <nav class="reviewer-wayfinding" aria-label="Reviewer library">
       <span class="reviewer-wayfinding-year"><Icon name="shelf" />{yearTitle(year)}</span>
-      {subject ? <a href={backHref ?? shelvesHref}><Icon name="arrow" />{backHref === catalogHref ? 'Back to catalog' : 'All subjects'}</a>
-        : catalog && <span class="reviewer-wayfinding-place">Library catalog</span>}
+      {subject && <a href={backHref ?? shelvesHref}><Icon name="arrow" />{backHref === catalogHref ? 'Back to catalog' : 'All subjects'}</a>}
     </nav>}
     <div class={`reviewer-library-body${showShelves ? ' reviewer-library-browse' : catalog ? ' reviewer-library-catalog' : ''}`}>
       {catalog ? <ReviewerCatalog year={year} subjects={subjects} browse={browse} onBrowse={onBrowse} />

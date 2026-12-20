@@ -1,0 +1,41 @@
+{
+  "formatVersion": "1.0.0",
+  "kind": "assessment",
+  "id": "sample-return-visit",
+  "title": "Planning a return visit",
+  "subjectId": "sample-study-skills",
+  "description": "Identify the tools and return day from the sample study routine.",
+  "tags": [
+    "sample"
+  ],
+  "selection": {
+    "strategy": "fixed",
+    "questionIds": [
+      "sample-q-tools",
+      "sample-q-day"
+    ]
+  },
+  "settings": {
+    "presentation": "single",
+    "questionOrder": "authored",
+    "shuffleChoices": true,
+    "navigation": "free",
+    "allowExamMode": true,
+    "allowSkip": true,
+    "allowFlag": true,
+    "timing": {
+      "mode": "elapsed",
+      "pauseAllowed": false
+    },
+    "reveal": {
+      "answers": "after-submit",
+      "explanations": "after-submit"
+    },
+    "scoring": {
+      "method": "all-or-nothing",
+      "passingPercent": 75
+    },
+    "retakes": "unlimited"
+  },
+  "revision": 1
+}
