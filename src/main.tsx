@@ -10,3 +10,4 @@ import './styles/progress.css';
 const root = document.getElementById('app');
 if (!root) throw new Error('CramOS application root is missing.');
 render(<App />, root);
+import './styles/assessments.css';

@@ -198,3 +198,25 @@ test('blocked device storage leaves year selection, appearance and folders usabl
     assert(await screen.findByRole('link', { name: 'Reviewers' }));
   } finally { Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage }); }
 });
+
+test('assessment desk exposes eight native subject links with accurate counts and year isolation', async () => {
+  const { manifest } = await fixture();
+  const template = manifest.subjects[0]!;
+  const paper = manifest.resources.find(resource => resource.kind === 'assessment')!;
+  const subjects = Array.from({ length: 8 }, (_, index) => ({
+    ...template, id: 'desk-subject-' + index, title: 'Long subject title ' + index,
+    courseCode: 'DEMO' + index, yearLevels: [1 as const],
+  }));
+  const resources = subjects.map((subject, index) => ({ ...paper, id: 'desk-paper-' + index, subjectId: subject.id }));
+  const { AssessmentDesk } = await import('../../src/features/desktop/AssessmentDesk');
+  render(h(AssessmentDesk, { manifest: { ...manifest, subjects, resources }, year: 1, subjectId: null, recent: {} }));
+  const desk = within(screen.getByRole('region', { name: 'Assessment subjects' }));
+  const links = desk.getAllByRole('link');
+  assert.equal(links.length, 8);
+  assert.match(links[7]!.getAttribute('href')!, /desk-subject-7$/);
+  assert.match(links[7]!.getAttribute('aria-label')!, /1 paper$/);
+  cleanup();
+  render(h(AssessmentDesk, { manifest: { ...manifest, subjects, resources }, year: 2, subjectId: null, recent: {} }));
+  assert(screen.getByRole('heading', { name: 'No subjects yet' }));
+  assert.equal(screen.queryAllByRole('link').length, 0);
+});

@@ -39,3 +39,9 @@ The desk uses a container query for two-column layouts. Eight folders use two ro
 Implemented the manifest-driven desk, native subject links, searchable paper list and fixed-assessment cover styling. Aggregate checks passed all 129 tests. The release gate passed with initial JavaScript 52,102 bytes gzip, deferred JavaScript 45,835 bytes and CSS 14,296 bytes before the final cover padding rule. Browser inspection confirmed the live sample desk, paper list and setup rendering. Final cover spacing was strengthened after that inspection. Full eight-subject production fixture coverage, dark-theme inspection, zoom and assistive-technology acceptance remain open. The existing sample catalog has three subjects. The standalone demo retains its eight fictional subjects.
 
 Final release gate passed after the cover spacing adjustment. Gzip sizes were 52,099 bytes initial JavaScript, 45,827 deferred JavaScript and 14,316 CSS. No dependency changes.
+
+## Demo fidelity follow-up
+
+The assessment design now carries through folder browsing, paper list, cover setup, active questions and saved results. Folders reproduce the demo's paperclips, angled covers, cream labels and lift on hover or keyboard focus. Reduced motion suppresses the lift. The shared answer fields retain their real event handlers and disabled state. The actual score summary receives the double-border ink stamp treatment. Full question explanations, sources, flags, retakes, recovery export and original frozen scores remain available.
+
+Styles are isolated under the fixed-assessment file container and imported after shared study styles. Practice and reviewers continue to use their existing appearance. Dark paper uses warm dark surfaces and readable cream text. Production subject titles and codes come from authored metadata, so generic book line art replaces the fictional demo's subject-specific illustrations.

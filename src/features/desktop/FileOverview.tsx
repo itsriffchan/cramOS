@@ -38,5 +38,5 @@ export function FileOverview({ client, resource, year, onOpened, manifest, sessi
       {back}<span class="reviewer-wayfinding-year">{yearTitle(year)}</span>{subject && <span class="reviewer-wayfinding-place">{subject.title}</span>}
     </nav>
     <div class="reviewer-file-body">{body}</div>
-  </article> : <article class="file-overview">{back}{body}</article>;
+  </article> : <article class={resource.kind === 'assessment' ? 'file-overview assessment-file' : 'file-overview'}>{back}{body}</article>;
 }
