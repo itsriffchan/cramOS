@@ -1,6 +1,6 @@
 # Contributing to CramOS
 
-CramOS has a runnable Preact/TypeScript/Vite foundation, authored sample content and a static desktop design reference. Read the [implementation plan](docs/IMPLEMENTATION_PLAN.md), [requirements](docs/REQUIREMENTS.md), [design](docs/DESIGN.md), [JSON contract](docs/DATA_FORMAT.md) and [architecture](docs/ARCHITECTURE.md). Developers and study-content authors share the same contract; a visual change must not quietly change grading or answer-reveal rules.
+CramOS has a runnable Preact/TypeScript/Vite foundation, authored sample content and a static desktop design reference. Read the [app roadmap](docs/DESIGN.md#app-roadmap), [requirements](docs/REQUIREMENTS.md), [design](docs/DESIGN.md), [JSON contract](docs/DATA_FORMAT.md) and [architecture](docs/ARCHITECTURE.md). Developers and study-content authors share the same contract; a visual change must not quietly change grading or answer-reveal rules.
 
 ## Prerequisites and current setup
 

@@ -147,7 +147,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
     if (launch) opener.current = launch;
   }}>
     <h1 id="main-heading" class="sr-only" tabIndex={-1}>{yearTitle(year)} study desktop</h1>
-    <nav class="desktop-shortcuts" aria-label="Desktop apps">{(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info]) => <a key={collection} href={modeUrl(year, collection)}><Icon name={info.icon} /><span>{info.title}</span></a>)}<a href={`${yearHome(year)}/continue`}><Icon name="resume" /><span>Continue studying</span></a><a href={`${yearHome(year)}/guide`}><Icon name="compass" /><span>Study guide</span></a></nav>
+    <nav class="desktop-shortcuts" aria-label="Desktop apps">{(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info]) => <a key={collection} href={modeUrl(year, collection)}><Icon name={info.icon} /><span>{info.title}</span></a>)}</nav>
     <div class="wallpaper-brand" aria-hidden="true"><Brand caption={yearTitle(year)} /></div>
     {!state.open && page.type === 'library' && !page.subjectId && notice}
     {state.open && !state.minimized && <WindowFrame id="explorer" title={title} icon={icon} state={state} focused level={0} focusTicket={focus.ticket} focusTarget={focus.target} onAction={action}>
@@ -183,7 +183,7 @@ export function Desktop({ year, route, client, onInfo, sessions, studySessions, 
         <div class="start-header"><h2 id="start-title">A good place to start.</h2><p>{yearTitle(year)} study tools</p></div>
         <div class="start-apps">
           {(Object.entries(collectionInfo) as [Collection, typeof collectionInfo[Collection]][]).map(([collection, info], index) => <a id={index === 0 ? 'start-subjects' : undefined} key={collection} class="start-app" href={modeUrl(year, collection)} onClick={() => setStartOpen(false)}><Icon name={info.icon} /><span><strong>{info.title}</strong><small>{info.description}</small></span></a>)}
-          <a class="start-app" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="resume" /><span><strong>Continue studying</strong><small>Resume or import</small></span></a>
+          <a class="start-app" href={`${yearHome(year)}/continue`} onClick={() => setStartOpen(false)}><Icon name="resume" /><span><strong>Continue studying</strong><small>Resume, history and import</small></span></a>
           <a class="start-app" href={`${yearHome(year)}/guide`} onClick={() => setStartOpen(false)}><Icon name="compass" /><span><strong>Study guide</strong><small>How modes work</small></span></a>
         </div>
       </div>

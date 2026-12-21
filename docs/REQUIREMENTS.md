@@ -1,6 +1,6 @@
 # CramOS requirements
 
-Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest saving are implemented locally. Accounts and cloud sync are deferred by the user; this is not the complete MVP. Track delivery in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
+Status: product specification, 11 December 2026. The app/content foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest saving are implemented locally. Accounts and cloud sync are deferred by the user; this is not the complete MVP. Track delivery in [app roadmap](DESIGN.md#app-roadmap), including pending browser acceptance. The separate [HTML mockup](../mockup/index.html) remains a visual reference, not a working study engine.
 
 ## Decisions and open items
 
@@ -36,11 +36,11 @@ CramOS is a study workspace for first- to third-year students. A year choice fil
 2. Reviewer → read sections → optionally attempt local self-checks → reveal explanations → mark read. Self-checks do not create a scored assessment attempt.
 3. Assessment → see authored count, threshold, reveal rules and navigation → optionally enable exam mode → start → answer/flag → confirm submission → results and missed-question review.
 4. Practice exam → choose topics, difficulty, types and count → see eligible count → optionally enable exam mode → start a seeded selection → submit → results → retake with new selection.
-5. Resume from Continue studying or a study app's subject view. Optional sign-in → explicitly offer to import guest history → sync; signing out returns to a separate guest namespace.
+5. Resume from Start → Continue studying or a study app's subject view. Optional sign-in → explicitly offer to import guest history → sync; signing out returns to a separate guest namespace.
 
 The three study modes and both utilities share one window and taskbar entry. Opening a material, returning to its list, resuming a session and starting a retake are local view changes.
 
-Within Reviewers, browse module titles and subject descriptions by pointer or keyboard, or use the tabletop computer to search the selected year’s subjects by title, course code, topic or tag. The catalog shows matching subjects in a paged table with course codes, titles and module counts. Both paths open the same materials, and Back restores the originating page and subject link while available. Returning to the catalog also restores its query. See the [Reviewer library plan](REVIEWER_LIBRARY_PLAN.md) for off-term grouping and its curriculum dependencies.
+Within Reviewers, browse module titles and subject descriptions by pointer or keyboard, or use the tabletop computer to search the selected year’s subjects by title, course code, topic or tag. The catalog shows matching subjects in a paged table with course codes, titles and module counts. Both paths open the same materials, and Back restores the originating page and subject link while available. Returning to the catalog also restores its query. See the [app roadmap](DESIGN.md#app-roadmap) for off-term grouping and its curriculum dependencies.
 
 ## Mode behavior matrix
 

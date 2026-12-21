@@ -1,6 +1,6 @@
 # CramOS architecture
 
-Status: foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress implemented locally; browser visual acceptance is pending. Read [implementation plan](IMPLEMENTATION_PLAN.md), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes guarded routes, validated content loading, reader/self-checks, assessment setup/runner/results, pure grading/navigation/timing, themes and tests. Optional account services are deferred by the user; current delivery is local-only.
+Status: foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress implemented locally; browser visual acceptance is pending. Read [app roadmap](DESIGN.md#app-roadmap), [requirements](REQUIREMENTS.md), [design](DESIGN.md) and the authoritative [data contract](DATA_FORMAT.md). Current code includes guarded routes, validated content loading, reader/self-checks, assessment setup/runner/results, pure grading/navigation/timing, themes and tests. Optional account services are deferred by the user; current delivery is local-only.
 
 ## Technology recommendation
 
@@ -172,16 +172,7 @@ Startup accounting includes the shell plus boot-time parser/catalogue/conditiona
 
 ## Implementation sequence and decisions
 
-Follow the detailed [implementation plan](IMPLEMENTATION_PLAN.md) as the active sequence:
-
-1. App and authored-content foundation (complete locally).
-2. Desktop, manifest-driven library, routes and window lifecycle.
-3. Reviewer and safe content rendering.
-4. Shared study engine and fixed assessments with all four question types.
-5. Private attempt schema and guest persistence, completing the durable guest study slice.
-6. Generated practice exam setup using the shared engine.
-7. Optional accounts and sync after provider/privacy decisions.
-8. Authorized real content, accessibility/performance checks and release preparation.
+Steps 1–6 run locally. Step 7 (accounts and sync) remains deferred by user choice. See the [app roadmap](DESIGN.md#app-roadmap) for proposed UI work and [release checks](RELEASE_CHECKS.md) for Step 8.
 
 The complete MVP still requires every applicable requirement; successful initialization alone is not product completion. Phone/tablet layouts and offline content caching remain future work.
 

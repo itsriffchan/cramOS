@@ -8,7 +8,7 @@ An airy periwinkle desktop, original folded-ribbon wallpaper, rounded pale windo
 
 Opening screen: small CramOS wordmark above the centered prompt “Where are we studying today?”, with First Year, Second Year and Third Year as equal cards in one horizontal row. Each has an original abstract avatar and subtitle. Optional sign-in is secondary; the year cards themselves continue as guest. Year choices remain accessible to signed-in users and do not create separate accounts.
 
-Desktop: use the full viewport with no top bar. Put the original CramOS wordmark and year subtly into the wallpaper; it is decorative, behind windows and never intercepts input. A multi-column desktop app grid (`106×106px` tiles) launches Reviewers, Assessments, Practice exams, Continue studying and Study guide. No file browser opens automatically. All five shortcuts share one movable study window and one taskbar entry. Choose a subject and open a material inside that window. Review files remain a collection inside Reviewers. The window opens at up to 760 by 520 pixels and keeps its size and position when the view changes. Avoid decorative statistics, slogans or invented user history.
+Desktop: use the full viewport with no top bar. Put the original CramOS wordmark and year subtly into the wallpaper; it is decorative, behind windows and never intercepts input. A multi-column desktop app grid (`106×106px` tiles) launches Reviewers, Assessments and Practice exams. Start also provides Continue studying and Study guide. No file browser opens automatically. All three shortcuts share one movable study window and one taskbar entry. Choose a subject and open a material inside that window. Review files remain a collection inside Reviewers. The window opens at up to 760 by 520 pixels and keeps its size and position when the view changes. Avoid decorative statistics, slogans or invented user history.
 
 Keep the centered Windows-11-style taskbar at 48px, with at least 44px activation areas. Save status sits at its left and expands upward to recovery tools; errors, temporary use and quarantined records remain visible and automatically expanded. Window launchers are centered, and the theme toggle sits beside the clock at right. Start opens centered above the taskbar as a two-pane drawer with the Guest/local-progress profile and Switch year in its left utility rail, and study tools plus current-year subjects in the main pane. Accounts remain deferred; year choices are filters, not accounts. The chooser keeps its header. Use the shared taskbar height for window bottom bounds and Start: normal windows leave space around the workspace, maximized windows and Start leave 8px above the taskbar. The standalone mockup remains the original visual reference.
 
@@ -54,7 +54,7 @@ App hierarchy: Year desktop → Reviewers / Assessments / Practice app → subje
 
 ## Window model
 
-Each desktop app has an original mark shared by its launcher, Start entry and window. The Reviewers shelf scene starts below the window controls. A three-tier oak cabinet takes three quarters of the library room, with a tabletop OPAC computer beside it. In narrow windows, a compact computer sits below the cabinet. Tall covers on the illuminated middle shelf page in place. The upper and lower shelves contain dimmed decoration and the active book’s module and description previews. Escape dismisses both cards. Opening a book provides the full description and modules, including on touch. The computer opens a nearly square green terminal beside a decorative tower against the library backdrop and focuses the search field. The terminal shows the selected year and a table of matching course codes, subject titles and module counts. Activate a row to open its subject. The return link, result count and page controls sit below the table. Shelves and catalog each page within the window, and returning from a subject restores the originating page and focus, along with the catalog query. Subject materials and reader navigation share the library styling. Future term grouping is tracked in the [Reviewer library plan](REVIEWER_LIBRARY_PLAN.md). Assessments uses ruled paper rows, and Practice uses a side panel and stacked cards. Continue studying groups resume and history in a journal. Study guide is a readable handbook describing the three modes.
+Each desktop app has an original mark shared by its launcher, Start entry and window. The Reviewers shelf scene starts below the window controls. A three-tier oak cabinet takes three quarters of the library room, with a tabletop OPAC computer beside it. In narrow windows, a compact computer sits below the cabinet. Tall covers on the illuminated middle shelf page in place. The upper and lower shelves contain dimmed decoration and the active book’s module and description previews. Escape dismisses both cards. Opening a book provides the full description and modules, including on touch. The computer opens a nearly square green terminal beside a decorative tower against the library backdrop and focuses the search field. The terminal shows the selected year and a table of matching course codes, subject titles and module counts. Activate a row to open its subject. The return link, result count and page controls sit below the table. Shelves and catalog each page within the window, and returning from a subject restores the originating page and focus, along with the catalog query. Subject materials and reader navigation share the library styling. Future term grouping is tracked in the [app roadmap](DESIGN.md#app-roadmap). Assessments uses ruled paper rows, and Practice uses a side panel and stacked cards. Continue studying groups resume and history in a journal. Study guide is a readable handbook describing the three modes.
 
 - Opening a material, resuming a saved session and retaking an exam replace the content of the current window. Back returns to the originating list or session. Desktop shortcuts switch the shared window to their entry view.
 - Single click or keyboard activation opens a shortcut. No double-click dependency. Restore existing instances instead of duplicating a running exam.
@@ -143,3 +143,39 @@ Desktop layouts at approximately 1024px and wider are the present design target,
 Create original inline SVG icons and CSS wallpaper. Do not extract Windows, Netflix or ProzillaOS graphics/fonts/sounds. Any later asset library needs a license check and attribution record in the media manifest; do not assume a reference site's assets are reusable. Educational images require descriptions and source/license metadata per [DATA_FORMAT.md](DATA_FORMAT.md).
 
 The self-contained HTML mockup has no external requests or dependencies. It demonstrates the year chooser, desktop, explorer, sample reviewer, question-type previews and result layout. Its sample controls do not score, authenticate, save progress or generate quizzes. The mockup labels this limit visibly, includes no real subjects, and must not be mistaken for the production application.
+
+## App roadmap
+
+The desktop now has three destinations. Start keeps the study guide and Continue studying, including history and recovery imports. Keep their existing URLs. The following visual changes are proposals. Build and review one at a time.
+
+Use the library as a reference for scale and materials. Give each app one recognizable object that does useful work. Keep the navy or periwinkle desktop visible around the window. Reserve detailed artwork for choosing materials. Once a learner starts answering, give the space to the question.
+
+### 1. Assessments — the exam desk
+
+Start with the default 760 × 520 window. A shallow oak desk holds three overlapping manila subject folders with exposed tabs, course codes and paper counts. Use the existing rust accent. Each folder is a single link. Page additional subjects with labeled buttons. Focus or hover shows the first few paper titles. Enter opens the folder.
+
+Inside, show a ruled paper list with search and sort. Selecting a paper opens a cream cover sheet showing its actual question count, passing threshold and navigation rules. Keep the exam-mode checkbox beside the warning that Next locks the answer. Give Start assessment one prominent position. On submission use a small ink-style score mark alongside the text result and a link to the first missed question when available.
+
+Build the folder view in ModeApp first, using manifest data only. Reuse ModeMaterials and the current assessment setup. Verify empty subjects, long names, Back to the same folder, both navigation modes and saved locks after reload before adding artwork to results.
+
+### 2. Practice exams — the index card box
+
+Use a violet card box with subject dividers. Inside each subject, the front of each card names an authored practice set and describes its scope. Choosing a card opens the existing builder. Keep the filters on the left and a paper slip on the right showing eligible questions, requested count and Start practice exam. Stack them in narrow windows. Use native checkboxes and a number field.
+
+For example, if 8 questions match a request for 12, keep 12 in the field and explain how to widen the filters or choose 8 explicitly. Show a count only after all referenced banks validate. Keep question text hidden until Start. Verify invalid banks, zero matches, retained filters, retakes and forward-only navigation with the shared engine.
+
+### 3. Shared runner, results and Start
+
+Keep one runner with the same flag, elapsed time, navigation and submission controls. Carry only the paper or card accent into the header. Keep answers and explanations behind submission. Let the results sheet switch between all questions and mistakes using the frozen result. Verify perfect scores, unanswered items and original results after retaking.
+
+In Start, give an active attempt the first row with its title and Resume. Keep history and import available even with no active attempt. Use the existing guide for short help about locks and local saves. Avoid separate desktop apps for results, timers, settings or recovery.
+
+### Review before moving on
+
+For each change, check the restored and maximized window at 1280 × 800 and 1440 × 900 in both themes. Walk the flow with keyboard alone, test focus return, reduced motion and 200% zoom. Keep all actions usable without dragging or hovering. Run the aggregate and release checks and record evidence in [Release checks](RELEASE_CHECKS.md).
+
+Reviewer term grouping waits for term labels, year assignments and an active-term rule. Keep all eligible subjects visible meanwhile. Later, preserve same-year bookmarks, include unassigned subjects on shelves and test multi-term and off-term catalog results. Update the contract, schemas, types, examples and validation together. Accounts and sync remain deferred.
+
+### Library artwork credits
+
+The [oak texture](../src/assets/reviewer-oak.webp), [room](../src/assets/reviewer-library-room.webp) and [desk](../src/assets/reviewer-catalog-table.webp) were generated with ImageGen. The [computer](../src/assets/reviewer-reference-computer.webp) was cut out from the user’s reference using ImageGen. Both OPAC views use that image. The [Interaction Library](https://library.jjangik.kr/) informed the cover interaction.

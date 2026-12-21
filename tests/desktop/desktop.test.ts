@@ -44,6 +44,17 @@ test('keyboard entry opens a year with study apps on the desktop', async () => {
   assert.equal(location.hash, '#/year/1');
 });
 
+test('desktop offers three study modes and Start keeps the utilities', async () => {
+  await mount('#/year/1');
+  const desktop = within(await screen.findByRole('navigation', { name: 'Desktop apps' }));
+  assert.deepEqual(desktop.getAllByRole('link').map(link => link.textContent), ['Reviewers', 'Assessments', 'Practice exams']);
+  const actions = user();
+  await actions.click(screen.getByRole('button', { name: 'Open Start launcher' }));
+  assert(screen.getByRole('link', { name: /^Continue studying/ }));
+  await actions.click(screen.getByRole('link', { name: /^Study guide/ }));
+  assert(await screen.findByRole('heading', { name: 'Three ways to study' }));
+});
+
 test('changing desktop shortcuts reuses the same maximized window and taskbar entry', async () => {
   await mount('#/year/1'); const actions = await openSample();
   const frame = screen.getByRole('region', { name: 'Reviewers' });

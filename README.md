@@ -2,7 +2,7 @@
 
 A Windows 11 inspired study desktop for first- to third-year students: reviewers, curated assessments and generated practice exams, with light/dark appearance and browser-local progress.
 
-The foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Practice exams use the same graded engine and saving rules. Current scope is local-only; accounts and cloud sync are deferred. Real subjects remain TBA. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
+The foundation, desktop/library, reviewer, fixed assessments, generated practice exams and durable guest progress are implemented locally. Reviewers include optional ungraded self-checks. Assessments support all four question types, exact scoring, an elapsed timer, flags, free navigation or forward-only exam mode, and results review. Practice exams use the same graded engine and saving rules. Current scope is local-only; accounts and cloud sync are deferred. Real subjects remain TBA. See the [app roadmap](docs/DESIGN.md#app-roadmap) for delivery order and the [static mockup](mockup/index.html) for the visual reference.
 
 Use Node 24.14.1 from `.nvmrc`, then:
 
@@ -19,7 +19,7 @@ npm run check:release
 npm run preview
 ```
 
-To try an assessment: choose a year → sample subject → Assessments → Study routine assessment. Choose optional exam mode, then Start. Next in exam mode requires confirmation and permanently locks the previous answer. Submit confirms unanswered/incomplete questions and reveals scores, answers, explanations and sources. Continue studying reopens the active session, including after closing its window or switching years. Only one assessment can be active at once.
+To try an assessment: choose a year → sample subject → Assessments → Study routine assessment. Choose optional exam mode, then Start. Next in exam mode requires confirmation and permanently locks the previous answer. Submit confirms unanswered/incomplete questions and reveals scores, answers, explanations and sources. Start → Continue studying reopens the active session, including after closing its window or switching years. Only one assessment can be active at once.
 
 Drag an app's title bar to move it. Escape cancels a drag. Restore a maximized window before dragging. Manual layouts survive minimize/close and maximize/restore in the current year workspace; reloading or switching years resets them. Windows stay above the taskbar, and layout changes keep study answers intact.
 

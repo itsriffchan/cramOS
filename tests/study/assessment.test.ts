@@ -93,7 +93,8 @@ test('forward-only cancel preserves editability; confirmed Next, close, Back and
   await user.click(screen.getByRole('button', { name: 'Open Start launcher' }));
   await user.click(screen.getByRole('link', { name: 'Switch year' }));
   await user.click(await screen.findByRole('button', { name: /Second Year/ }));
-  await user.click(within(await screen.findByRole('navigation', { name: 'Desktop apps' })).getByRole('link', { name: 'Continue studying' }));
+  await user.click(await screen.findByRole('button', { name: 'Open Start launcher' }));
+  await user.click(screen.getByRole('link', { name: /^Continue studying/ }));
   await user.click(await screen.findByRole('link', { name: 'Resume active assessment' }));
   const question = await screen.findByRole('heading', { name: 'Question 2' });
   const frame = question.closest('.window');
