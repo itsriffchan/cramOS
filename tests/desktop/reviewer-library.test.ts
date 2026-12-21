@@ -182,6 +182,9 @@ test('the decorative keyboard mirrors held search keys and clears when the field
   const search = await screen.findByRole('searchbox', { name: 'Search books' }) as HTMLInputElement;
   const keyboard = search.closest('.catalog-workstation')?.querySelector('.catalog-keyboard[aria-hidden="true"]');
   assert(keyboard);
+  assert(keyboard.querySelector('.catalog-keyboard-functions [data-key="F12"]'));
+  assert(keyboard.querySelector('.catalog-keyboard-nav [data-key="ArrowUp"]'));
+  assert(keyboard.querySelector('.catalog-keyboard-numpad [data-key="NumpadEnter"]'));
   assert.equal(keyboard.querySelector('a, button, input, [tabindex]'), null);
   search.focus();
   await user.keyboard('[ShiftLeft>][KeyR>]');

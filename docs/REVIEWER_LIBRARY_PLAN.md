@@ -54,7 +54,7 @@ Desk prompt
 
 ## OPAC keyboard experiment
 
-The `test/opac-keyboard` branch shows a decorative beige keyboard beneath the terminal. Its keycaps follow physical key presses and releases while the search field has focus. The browser’s search field handles typing and shortcuts. The visual keyboard hides in short windows to give the results room.
+The `test/opac-keyboard` branch shows a full-width beige keyboard on the tabletop beneath the terminal. The function row, navigation cluster and number pad are separate sections. Its keycaps follow physical key presses and releases while the search field has focus. The browser’s search field handles typing and shortcuts. The visual keyboard hides in short windows to give the results room.
 
 The [reference computer cutout](../src/assets/reviewer-reference-computer.webp) is a 972 × 583 WebP edited from the user’s attachment with the built-in ImageGen tool. The library shelf uses the full assembly on the existing desk. The open terminal uses the tower from the same cutout.
 
