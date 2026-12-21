@@ -31,7 +31,7 @@ The implemented reader sanitizes by converting allowlisted tokens directly to es
 
 ## Subject
 
-Required: common header, `kind: "subject"`, `yearLevels` (nonempty unique array of 1/2/3), `topics` (nonempty array of Topic). Optional common `description`, `tags`, and `courseCode` (2–8 uppercase ASCII letters followed by four digits, for example `GED0001`). The course code labels the library cover and is searchable in the OPAC. The subject ID remains the navigation and reference key. Topic requires `id`, `title`; optional `description` (empty default). Subject membership derives from each content document's `subjectId`; the library’s module preview reads reviewer titles from the manifest. Built-in icons are chosen by content type, including the cover-art placeholder.
+Required: common header, `kind: "subject"`, `yearLevels` (nonempty unique array of 1/2/3), `topics` (nonempty array of Topic). Optional common `description`, `tags`, and `courseCode` (2–8 uppercase ASCII letters followed by four digits, for example `GED0001`). The course code appears on the library cover and in the searchable OPAC table. The subject ID remains the navigation and reference key. Topic requires `id`, `title`; optional `description` (empty default). Subject membership derives from each content document's `subjectId`. The library uses manifest reviewer titles for previews and counts the reviewers for each OPAC row. Built-in icons are chosen by content type, including the cover-art placeholder.
 
 ```json
 {

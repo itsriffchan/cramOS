@@ -108,30 +108,44 @@ test('cover hover and focus show separate module and description cards using onl
   assert.deepEqual(data.requested, ['content/manifest.json']);
 });
 
-test('the computer opens spine search directly and back restores query and focus', async () => {
+test('the computer opens the catalog table and back restores query and focus', async () => {
   const { data, user } = await mount('#/year/2/app/reviewers', data => {
     data.manifest.subjects.find(subject => subject.id === 'test-timetable')!.yearLevels = [1];
   });
   const frame = await screen.findByRole('region', { name: 'Reviewers' });
   const computer = await within(frame).findByRole('link', { name: 'Library catalog (OPAC)' });
+  const deskTower = computer.querySelector('.catalog-tower[aria-hidden="true"]');
+  assert(deskTower);
   computer.focus();
   await user.keyboard('{Enter}');
   const catalog = await within(frame).findByRole('region', { name: 'Library catalog' });
+  const station = catalog.closest('.catalog-workstation');
+  const tower = catalog.closest('.catalog-terminal-frame')?.nextElementSibling;
+  assert(tower && tower.matches('.catalog-tower[aria-hidden="true"]'));
+  assert(tower.isEqualNode(deskTower));
+  assert.equal(tower.querySelector('a, button, [tabindex]'), null);
+  const backdrop = station?.previousElementSibling;
+  assert(backdrop && backdrop.matches('img.library-room-art[alt=""]'));
+  assert.match(backdrop.getAttribute('src') ?? '', /\/src\/assets\/reviewer-library-room\.webp$/);
   assert.equal(within(frame).queryByRole('navigation', { name: 'Reviewer library' }), null);
   assert(within(catalog).getByText('Second Year'));
   const searchPanel = within(catalog).getByRole('search', { name: 'Library catalog' });
   const search = within(searchPanel).getByRole('searchbox', { name: 'Search books' });
   assert(search.closest('.reviewer-library-single-page'));
-  const spines = within(frame).getByRole('list', { name: 'Catalog books' });
-  const otherBook = within(spines).getByRole('link', { name: /Reading data/ });
+  const table = within(frame).getByRole('table', { name: 'Catalog results' });
+  assert.deepEqual(within(table).getAllByRole('columnheader').map(cell => cell.textContent), ['Course code', 'Subject', 'Modules']);
+  assert(within(table).getByRole('link', { name: 'Reading data' }));
+  assert.equal(within(table).getAllByRole('row').length, 3);
   assert.equal(document.activeElement, search);
   await user.type(search, 'ged0000 subject retrieval sample');
-  const result = within(frame).getByRole('link', { name: /^Sample subject/, description: /Fictional fixture/ });
-  assert.equal(result.getAttribute('data-match'), 'yes');
-  assert.equal(otherBook.getAttribute('data-match'), 'no');
-  assert.equal(spines.children.length, 2);
-  assert.equal(within(frame).getByRole('status').textContent, '1 book found');
-  await user.click(result);
+  const result = within(table).getByRole('link', { name: /^Sample subject/, description: /Fictional fixture/ });
+  assert.equal(within(table).queryByRole('link', { name: 'Reading data' }), null);
+  assert.equal(within(table).getAllByRole('row').length, 2);
+  assert(within(table).getByRole('cell', { name: 'GED0000' }));
+  assert(within(table).getByRole('cell', { name: '2' }));
+  assert.equal(within(frame).getByRole('status').textContent, '1 result');
+  result.focus();
+  await user.keyboard('{Enter}');
   const material = await within(frame).findByRole('link', { name: /^A small study routine/ });
   await user.click(material);
   await screen.findByRole('heading', { name: 'Inside this reviewer' }, { timeout: 3000 });
@@ -148,12 +162,14 @@ test('the computer opens spine search directly and back restores query and focus
   assert.equal(restoredSearch.value, 'ged0000 subject retrieval sample');
   await user.clear(restoredSearch);
   await user.type(restoredSearch, 'timetable');
-  assert.equal(within(frame).getByRole('status').textContent, 'No matching books');
-  assert.equal(frame.querySelectorAll('.catalog-spine[data-match="no"]').length, 2);
+  assert.equal(within(frame).getByRole('status').textContent, '0 results');
+  const restoredTable = within(frame).getByRole('table', { name: 'Catalog results' });
+  assert(within(restoredTable).getByRole('cell', { name: 'No matching subjects.' }));
+  assert.equal(within(restoredTable).queryAllByRole('link').length, 0);
   await user.click(within(frame).getByRole('button', { name: 'Clear search' }));
   assert.equal(document.activeElement, restoredSearch);
   assert.equal(restoredSearch.value, '');
-  assert.equal(frame.querySelectorAll('.catalog-spine[data-match]').length, 0);
+  assert.equal(within(restoredTable).getAllByRole('link').length, 2);
   await user.click(within(frame).getByRole('link', { name: 'Back to shelves' }));
   assert.equal(document.activeElement, within(frame).getByRole('link', { name: 'Library catalog (OPAC)' }));
   assert.equal(location.hash, '#/year/2/app/reviewers');
@@ -163,21 +179,25 @@ test('the computer opens spine search directly and back restores query and focus
 
 test('catalog bookmark opens within the guarded reviewer mode', async () => {
   assert.equal(parseRoute('#/year/1/app/assessments/catalog').type, 'invalid');
-  await mount(reviewerCatalogUrl(3));
+  await mount(reviewerCatalogUrl(3), ({ manifest }) => {
+    delete manifest.subjects.find(subject => subject.id === 'test-table-reading')!.courseCode;
+  });
   assert(await screen.findByRole('searchbox', { name: 'Search books' }));
   assert(screen.getByRole('link', { name: 'Back to shelves' }));
-  assert(await screen.findByRole('list', { name: 'Catalog books' }));
+  const table = await screen.findByRole('table', { name: 'Catalog results' });
+  assert(within(table).getByRole('cell', { name: 'TBA' }));
 });
 
-test('larger libraries page the books and search can reveal a match on a later page', async () => {
+test('larger collections page the shelves and filtered catalog results independently', async () => {
   const { user } = await mount('#/year/1/app/reviewers', ({ manifest }) => {
     const subject = manifest.subjects[0]!;
-    for (const [id, title] of [['extra-archive', 'Archive studies'], ['extra-zoology', 'Zoology studies']] as const) {
+    for (const [id, title] of [['extra-archive', 'Archive studies'], ['extra-field', 'Field studies'], ['extra-museum', 'Museum studies'], ['extra-zoology', 'Zoology studies']] as const) {
       addBook(manifest, { ...subject, id, title });
     }
   });
   const shelf = await screen.findByRole('list', { name: 'Reviewer subjects' });
   assert.equal(shelf.children.length, 3);
+  await user.click(screen.getByRole('button', { name: 'Next shelf page' }));
   await user.click(screen.getByRole('button', { name: 'Next shelf page' }));
   const zoology = within(shelf).getByRole('link', { name: /^Zoology studies/ });
   await user.click(zoology);
@@ -186,10 +206,22 @@ test('larger libraries page the books and search can reveal a match on a later p
 
   await user.click(screen.getByRole('link', { name: 'Library catalog (OPAC)' }));
   const search = await screen.findByRole('searchbox', { name: 'Search books' });
-  assert.equal(screen.getByRole('list', { name: 'Catalog books' }).children.length, 4);
-  await user.type(search, 'zoology');
-  assert.equal(screen.getByRole('link', { name: /^Zoology studies/ }).getAttribute('data-match'), 'yes');
-  assert.equal(within(screen.getByRole('region', { name: 'Library catalog' })).getByRole('status').textContent, '1 book found');
+  const catalog = screen.getByRole('region', { name: 'Library catalog' });
+  const table = within(catalog).getByRole('table', { name: 'Catalog results' });
+  assert.equal(within(table).getAllByRole('link').length, 3);
+  await user.click(within(catalog).getByRole('button', { name: 'Next results page' }));
+  await user.type(search, 'studies');
+  assert.equal(within(catalog).getByRole('status').textContent, '4 results');
+  assert(within(table).getByRole('link', { name: 'Archive studies' }));
+  await user.click(within(catalog).getByRole('button', { name: 'Next results page' }));
+  assert.deepEqual(within(table).getAllByRole('link').map(link => link.textContent), ['Zoology studies']);
+  await user.click(within(table).getByRole('link', { name: 'Zoology studies' }));
+  await user.click(await screen.findByRole('link', { name: 'Back to catalog' }));
+  const restoredCatalog = screen.getByRole('region', { name: 'Library catalog' });
+  assert.equal(document.activeElement, within(restoredCatalog).getByRole('link', { name: 'Zoology studies' }));
+  assert.equal((within(restoredCatalog).getByRole('searchbox', { name: 'Search books' }) as HTMLInputElement).value, 'studies');
+  await user.click(within(restoredCatalog).getByRole('link', { name: 'Back to shelves' }));
+  assert(within(screen.getByRole('list', { name: 'Reviewer subjects' })).getByRole('link', { name: /^Zoology studies/ }));
 });
 
 test('legacy reviewer collection bookmarks use the redesigned material list', async () => {

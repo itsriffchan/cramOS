@@ -34,6 +34,16 @@ The Reviewer library again uses the beige CRT with a green OPAC display, set on 
 
 The OPAC opens a green catalog terminal with a labeled search field above the spines. The result count, paging and return link sit below them. All 128 tests and the production release gate passed, with 51,756 bytes of initial JavaScript, 45,817 bytes of deferred JavaScript and 13,636 bytes of initial CSS after gzip. Static token checks put terminal text at 5.75:1 or higher and the checked control border at 3.42:1 against its hover background. Browser access was unavailable for rendered verification.
 
+The OPAC now shows a paged subject table with course codes and module counts. The 128 tests cover live filtering, empty results, keyboard activation, and restoration of the query, page and focus. The production release gate passed with 51,755 bytes of initial JavaScript, 45,816 bytes of deferred JavaScript and 13,469 bytes of initial CSS after gzip. Static table-text checks ranged from 5.38:1 to 7.85:1 for the tested headings and hovered row, and the focus outline measured 8.33:1 against the hovered row. Browser access was unavailable for rendered verification.
+
+The larger tabletop computer opens a centered CRT terminal with the library backdrop visible around it. The five Reviewer library tests and production release gate passed, with 51,769 bytes of initial JavaScript and 13,746 bytes of initial CSS after gzip. The browser access host was unavailable for inspection of the new proportions.
+
+The tabletop computer returns to its original size with larger OPAC lettering. The open catalog places the CRT and a decorative tower on a shared wooden surface. The five Reviewer library tests and production release gate passed, with 51,826 bytes of initial JavaScript and 14,164 bytes of initial CSS after gzip. Browser access was unavailable for visual inspection.
+
+Both OPAC views use the same tower illustration and casing colors. The Reviewer library tests verify the shared markup and passed alongside the production release gate. Rendered appearance remains pending browser access.
+
+The open OPAC sizes its tower to 90 percent of the CRT frame height. The production release gate passed after the sizing change. Browser access was unavailable for visual inspection.
+
 ## Repeatable commands
 
 The sample catalog offers six reviewers, seven fixed assessments and six generated practice exams across three subjects in every year. The release gate verified all 25 catalog documents. A local-preview check loaded every reviewer self-check, resolved each fixed paper's question list and drew the default number of distinct questions for every practice exam.

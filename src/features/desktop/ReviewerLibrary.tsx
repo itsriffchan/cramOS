@@ -9,7 +9,7 @@ import { yearTitle } from './YearChooser';
 type ShelfSubject = { subject: Subject; modules: ContentResource[]; description: string };
 const modulePreviewLimit = 3;
 const coverPageSize = 3;
-const spinePageSize = 4;
+const catalogPageSize = 3;
 const libraryRoomArt = new URL('../../assets/reviewer-library-room.webp', import.meta.url).href;
 const catalogTableArt = new URL('../../assets/reviewer-catalog-table.webp', import.meta.url).href;
 
@@ -38,13 +38,20 @@ const subjectHref = (year: YearLevel, id: string) => modeUrl(year, 'reviewers', 
 const pagesFor = (count: number, pageSize: number) => Math.max(1, Math.ceil(count / pageSize));
 const pageItems = <T,>(items: T[], page: number, pageSize: number) => items.slice(page * pageSize, (page + 1) * pageSize);
 
-function ShelfPager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
-  if (pages < 2) return null;
-  return <div class="shelf-pager" aria-label="Shelf pages" role="group">
-    <button type="button" aria-label="Previous shelf page" disabled={page === 0} onClick={() => onPage(page - 1)}>‹</button>
-    <span aria-live="polite">{page + 1} / {pages}</span>
-    <button type="button" aria-label="Next shelf page" disabled={page + 1 === pages} onClick={() => onPage(page + 1)}>›</button>
+function PageControls({ label, page, pages, onPage }: { label: 'Shelf' | 'Results'; page: number; pages: number; onPage: (page: number) => void }) {
+  return <div class="library-pager" aria-label={`${label} pages`} role="group">
+    {pages > 1 && <button type="button" aria-label={`Previous ${label.toLowerCase()} page`} disabled={page === 0} onClick={() => onPage(page - 1)}>‹</button>}
+    <span aria-live="polite"><span class="sr-only">Page </span>{page + 1} / {pages}</span>
+    {pages > 1 && <button type="button" aria-label={`Next ${label.toLowerCase()} page`} disabled={page + 1 === pages} onClick={() => onPage(page + 1)}>›</button>}
   </div>;
+}
+
+function CatalogTower() {
+  return <span class="catalog-tower" aria-hidden="true">
+    <span class="catalog-tower-drives"><span /><span /></span>
+    <span class="catalog-tower-vents" />
+    <span class="catalog-tower-power" />
+  </span>;
 }
 
 function CatalogComputer({ year }: { year: YearLevel }) {
@@ -53,7 +60,7 @@ function CatalogComputer({ year }: { year: YearLevel }) {
       <span class="library-computer-art" aria-hidden="true">
         <span class="library-crt">
           <span class="library-crt-monitor"><span class="library-crt-screen">OPAC</span></span>
-          <span class="library-crt-tower" />
+          <CatalogTower />
           <span class="library-crt-keyboard" />
         </span>
         <span class="library-desk-art"><img src={catalogTableArt} alt="" width={600} height={512} /></span>
@@ -116,7 +123,7 @@ function SubjectShelves({ subjects, year, browse, onBrowse }: {
     <section class="reviewer-shelf" aria-labelledby="reviewer-shelf-label">
       <header class="reviewer-shelf-sign">
         <h3 id="reviewer-shelf-label">Subjects</h3>
-        <ShelfPager page={page} pages={pages} onPage={shelfPage => { setHovered(null); setFocused(null); onBrowse(previous => ({ ...previous, shelfPage })); }} />
+        {pages > 1 && <PageControls label="Shelf" page={page} pages={pages} onPage={shelfPage => { setHovered(null); setFocused(null); onBrowse(previous => ({ ...previous, shelfPage })); }} />}
         {range && <span class="shelf-range" aria-hidden="true">{range}</span>}
       </header>
       {covers.length ? <ul class="subject-bookshelf" aria-label="Reviewer subjects">
@@ -156,8 +163,7 @@ function SubjectShelves({ subjects, year, browse, onBrowse }: {
   </div>;
 }
 
-function bookMatches(subject: Subject, query: string) {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+function bookMatches(subject: Subject, words: string[]) {
   const text = [subject.title, subject.courseCode, ...subject.topics.map(topic => topic.title), ...(subject.tags ?? [])].join(' ').toLowerCase();
   return words.every(word => text.includes(word));
 }
@@ -167,18 +173,13 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
 }) {
   const search = useRef<HTMLInputElement>(null);
   const { query } = browse;
-  const hasQuery = Boolean(query.trim());
-  const pages = pagesFor(subjects.length, spinePageSize);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const results = words.length ? subjects.filter(({ subject }) => bookMatches(subject, words)) : subjects;
+  const pages = pagesFor(results.length, catalogPageSize);
   const page = Math.min(browse.catalogPage, pages - 1);
-  const visible = pageItems(subjects, page, spinePageSize);
-  const matchCount = subjects.filter(({ subject }) => bookMatches(subject, query)).length;
+  const visible = pageItems(results, page, catalogPageSize);
 
-  const changeQuery = (value: string) => {
-    const firstMatch = value.trim() ? subjects.findIndex(({ subject }) => bookMatches(subject, value)) : -1;
-    const matchOnPage = visible.some(({ subject }) => bookMatches(subject, value));
-    const catalogPage = firstMatch >= 0 && !matchOnPage ? Math.floor(firstMatch / spinePageSize) : page;
-    onBrowse(previous => ({ ...previous, query: value, catalogPage }));
-  };
+  const changeQuery = (value: string) => onBrowse(previous => ({ ...previous, query: value, catalogPage: 0 }));
 
   return <section class="reviewer-catalog" aria-labelledby="reviewer-catalog-heading">
     <div class="catalog-console">
@@ -194,25 +195,28 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
         </div>
       </div>
     </div>
-    <div class="catalog-shelf">
-      {visible.length ? <ul class="catalog-spines" role="list" aria-label="Catalog books">
-        {visible.map(({ subject, modules, description }) => {
-          const match = bookMatches(subject, query);
-          return <li key={subject.id}>
-            <a class="catalog-spine" id={`reviewer-result-${subject.id}`} href={subjectHref(year, subject.id)}
-              data-match={hasQuery ? (match ? 'yes' : 'no') : undefined}
-              aria-labelledby={`catalog-title-${subject.id}`} aria-describedby={`catalog-book-details-${subject.id}`}>
-              <small>{subject.courseCode ?? 'Code TBA'}</small><strong id={`catalog-title-${subject.id}`}>{subject.title}</strong>
-              <span id={`catalog-book-details-${subject.id}`} class="sr-only">{description} {moduleCount(modules.length)}.{hasQuery && !match && ' Outside the search results.'}</span>
-            </a>
-          </li>;
-        })}
-      </ul> : <p class="catalog-empty">No books for this year yet.</p>}
+    <div class="catalog-results">
+      <table class="catalog-table" aria-label="Catalog results">
+        <thead><tr><th scope="col">Course code</th><th scope="col">Subject</th><th scope="col">Modules</th></tr></thead>
+        <tbody>
+          {visible.map(({ subject, modules, description }) => <tr key={subject.id}>
+            <td class="catalog-course-code">{subject.courseCode ?? 'TBA'}</td>
+            <td>
+              <a class="catalog-entry" id={`reviewer-result-${subject.id}`} href={subjectHref(year, subject.id)} aria-describedby={`catalog-details-${subject.id}`}>
+                {subject.title}
+              </a>
+              <span id={`catalog-details-${subject.id}`} class="sr-only">{description} {moduleCount(modules.length)}.</span>
+            </td>
+            <td class="catalog-module-count">{modules.length}<Icon name="chevron" /></td>
+          </tr>)}
+          {!visible.length && <tr><td class="catalog-empty" colSpan={3}>{subjects.length ? 'No matching subjects.' : 'No subjects for this year yet.'}</td></tr>}
+        </tbody>
+      </table>
     </div>
-    <footer class="catalog-shelf-footer">
+    <footer class="catalog-footer">
       <a class="catalog-back" href={modeUrl(year, 'reviewers')}><Icon name="arrow" />Back to shelves</a>
-      <p role="status">{hasQuery ? (matchCount ? `${matchCount} ${matchCount === 1 ? 'book' : 'books'} found` : 'No matching books') : `${subjects.length} ${subjects.length === 1 ? 'book' : 'books'}`}</p>
-      <ShelfPager page={page} pages={pages} onPage={catalogPage => onBrowse(previous => ({ ...previous, catalogPage }))} />
+      <p role="status">{results.length} {results.length === 1 ? 'result' : 'results'}</p>
+      {results.length > 0 && <PageControls label="Results" page={page} pages={pages} onPage={catalogPage => onBrowse(previous => ({ ...previous, catalogPage }))} />}
     </footer>
   </section>;
 }
@@ -233,11 +237,14 @@ export function ReviewerLibrary({ manifest, year, subjectId, recent, catalog, br
       {subject && <a href={backHref ?? shelvesHref}><Icon name="arrow" />{backHref === catalogHref ? 'Back to catalog' : 'All subjects'}</a>}
     </nav>}
     <div class={`reviewer-library-body${showShelves ? ' reviewer-library-browse' : catalog ? ' reviewer-library-catalog' : ''}`}>
-      {catalog ? <ReviewerCatalog year={year} subjects={subjects} browse={browse} onBrowse={onBrowse} />
+      {(showShelves || catalog) && <img class="library-room-art" src={libraryRoomArt} alt="" width={1280} height={720} />}
+      {catalog ? <div class="catalog-workstation">
+        <div class="catalog-terminal-frame"><ReviewerCatalog year={year} subjects={subjects} browse={browse} onBrowse={onBrowse} /></div>
+        <CatalogTower />
+      </div>
         : subject ? <section class="reviewer-library-materials"><ModeMaterials key={subject.id} manifest={manifest} year={year} collection="reviewers" subject={subject} recent={recent} /></section>
         : subjectId ? <div class="empty-state"><h3>No reviewers yet</h3><p>Materials for this subject are still to come.</p></div>
         : <>
-          <img class="library-room-art" src={libraryRoomArt} alt="" width={1280} height={720} />
           <SubjectShelves key={year} year={year} subjects={subjects} browse={browse} onBrowse={onBrowse} />
           <CatalogComputer year={year} />
         </>}
