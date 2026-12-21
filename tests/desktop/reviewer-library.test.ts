@@ -58,7 +58,7 @@ test('cover hover and focus show separate module and description cards using onl
   }
   const table = screen.getByRole('link', { name: 'Library catalog (OPAC)' });
   assert.equal(table.closest('.library-table-side')?.previousElementSibling, cabinet);
-  const deskArt = table.querySelector('.library-computer-art[aria-hidden="true"] img');
+  const deskArt = table.querySelector('.library-desk-art img');
   assert.match(deskArt?.getAttribute('src') ?? '', /\/src\/assets\/reviewer-catalog-table\.webp$/);
   assert.equal(table.querySelector('.library-crt-screen')?.textContent, 'OPAC');
   const library = cabinet.closest('.reviewer-library-single-page');
@@ -114,15 +114,15 @@ test('the computer opens the catalog table and back restores query and focus', a
   });
   const frame = await screen.findByRole('region', { name: 'Reviewers' });
   const computer = await within(frame).findByRole('link', { name: 'Library catalog (OPAC)' });
-  const deskTower = computer.querySelector('.catalog-tower[aria-hidden="true"]');
-  assert(deskTower);
+  const computerArt = computer.querySelector('.library-reference-computer img')?.getAttribute('src');
+  assert.match(computerArt ?? '', /\/src\/assets\/reviewer-reference-computer\.webp$/);
   computer.focus();
   await user.keyboard('{Enter}');
   const catalog = await within(frame).findByRole('region', { name: 'Library catalog' });
   const station = catalog.closest('.catalog-workstation');
   const tower = catalog.closest('.catalog-terminal-frame')?.nextElementSibling;
   assert(tower && tower.matches('.catalog-tower[aria-hidden="true"]'));
-  assert(tower.isEqualNode(deskTower));
+  assert.equal(tower.querySelector('img')?.getAttribute('src'), computerArt);
   assert.equal(tower.querySelector('a, button, [tabindex]'), null);
   const backdrop = station?.previousElementSibling;
   assert(backdrop && backdrop.matches('img.library-room-art[alt=""]'));
@@ -175,6 +175,24 @@ test('the computer opens the catalog table and back restores query and focus', a
   assert.equal(location.hash, '#/year/2/app/reviewers');
   assert.equal(data.requested.length, 3);
   assert.match(data.requested[2]!, /^content\/sample-bank\./);
+});
+
+test('the decorative keyboard mirrors held search keys and clears when the field loses focus', async () => {
+  const { user } = await mount(reviewerCatalogUrl(1));
+  const search = await screen.findByRole('searchbox', { name: 'Search books' }) as HTMLInputElement;
+  const keyboard = search.closest('.catalog-workstation')?.querySelector('.catalog-keyboard[aria-hidden="true"]');
+  assert(keyboard);
+  assert.equal(keyboard.querySelector('a, button, input, [tabindex]'), null);
+  search.focus();
+  await user.keyboard('[ShiftLeft>][KeyR>]');
+  assert.equal(search.value.toLowerCase(), 'r');
+  const heldCodes = () => Array.from(keyboard.querySelectorAll('[data-pressed]'), key => key.getAttribute('data-key'));
+  assert.deepEqual(heldCodes(), ['KeyR', 'ShiftLeft']);
+  await user.keyboard('[/KeyR]');
+  assert.deepEqual(heldCodes(), ['ShiftLeft']);
+  screen.getByRole('link', { name: 'Back to shelves' }).focus();
+  await waitFor(() => assert.deepEqual(heldCodes(), []));
+  await user.keyboard('[/ShiftLeft]');
 });
 
 test('catalog bookmark opens within the guarded reviewer mode', async () => {

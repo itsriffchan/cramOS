@@ -51,3 +51,11 @@ Room prompt
 Desk prompt
 
 > Use case: product-mockup. Asset: an original furniture and computer cutout for the CramOS Reviewer library. Show a complete vintage dark honey-oak library table with a real, thick worn tabletop, modest drawer and visible legs down to the feet. Set a recognizable beige mid-1990s CRT monitor, compact PC tower and wired keyboard physically on the tabletop with convincing contact shadows. The CRT glass glows softly green with a blank screen. View nearly straight on with a gentle look down so the desktop surface and tabletop depth are visible. Warm diffuse light from the upper right, tactile wood and plastic. Center the tightly framed whole object on a genuinely transparent alpha background, including transparent space between the legs. No surrounding room, floor plane, people, branding, text, or watermark.
+
+## OPAC keyboard experiment
+
+The `test/opac-keyboard` branch shows a decorative beige keyboard beneath the terminal. Its keycaps follow physical key presses and releases while the search field has focus. The browser’s search field handles typing and shortcuts. The visual keyboard hides in short windows to give the results room.
+
+The [reference computer cutout](../src/assets/reviewer-reference-computer.webp) is a 972 × 583 WebP edited from the user’s attachment with the built-in ImageGen tool. The library shelf uses the full assembly on the existing desk. The open terminal uses the tower from the same cutout.
+
+> Use case: background-extraction. Edit the exact vintage beige desktop computer photograph attached to the last user message. Remove only its pure white studio background and the empty white margins, replacing all those pixels with genuine transparency. Preserve the actual reference objects, proportions, front-facing composition, cream/olive color, CRT with blank dark screen, original tower bays, keyboard, cables and mouse, all at exactly their original relative positions and geometry. Keep the whole computer ensemble visible from top edge to keyboard and mouse. Trim excess blank space to a small uniform transparent margin. No floor, table, cast shadow outside the objects, added text, glow, logos, redraw, or new equipment. This is a transparent cutout to place on an existing wooden table in a library UI.

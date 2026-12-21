@@ -44,6 +44,8 @@ Both OPAC views use the same tower illustration and casing colors. The Reviewer 
 
 The open OPAC sizes its tower to 90 percent of the CRT frame height. The production release gate passed after the sizing change. Browser access was unavailable for visual inspection.
 
+On `test/opac-keyboard`, the catalog mirrors held search keys on a decorative keyboard, and the shelf computer and open tower use the same user-supplied reference cutout. All 129 tests and the production release gate passed. The release includes the 62,950-byte WebP, with 52,595 bytes of initial JavaScript and 13,988 bytes of initial CSS after gzip. Browser access was unavailable for visual inspection.
+
 ## Repeatable commands
 
 The sample catalog offers six reviewers, seven fixed assessments and six generated practice exams across three subjects in every year. The release gate verified all 25 catalog documents. A local-preview check loaded every reviewer self-check, resolved each fixed paper's question list and drew the default number of distinct questions for every practice exam.
