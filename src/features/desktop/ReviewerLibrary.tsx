@@ -182,7 +182,7 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
       <div class="catalog-search" role="search" aria-label="Library catalog">
         <label for={reviewerCatalogSearchId}>Search books</label>
         <div class="catalog-query">
-          <input id={reviewerCatalogSearchId} ref={search} type="search" value={query} onInput={event => changeQuery(event.currentTarget.value)} placeholder="Title, course code, topic or tag" />
+          <input id={reviewerCatalogSearchId} ref={search} type="search" value={query} onInput={event => changeQuery(event.currentTarget.value)} placeholder="Title, code, topic or tag" />
           <button type="button" onClick={() => { changeQuery(''); search.current?.focus(); }} disabled={!query}>Clear search</button>
         </div>
       </div>
