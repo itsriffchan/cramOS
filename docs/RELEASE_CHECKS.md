@@ -48,6 +48,8 @@ On `test/opac-keyboard`, the catalog mirrors held search keys on a decorative ke
 
 The test branch now gives the keyboard more width and height and adds a function row, navigation cluster and number pad. All six Reviewer library tests and the production release gate passed. Port 5174 served the updated stylesheet. Browser access was unavailable for visual inspection.
 
+The test branch removes the on-screen keyboard and reclaims its space for the catalog. The reference computer cutout still serves from port 5174. The five Reviewer library tests and the production release gate passed.
+
 ## Repeatable commands
 
 The sample catalog offers six reviewers, seven fixed assessments and six generated practice exams across three subjects in every year. The release gate verified all 25 catalog documents. A local-preview check loaded every reviewer self-check, resolved each fixed paper's question list and drew the default number of distinct questions for every practice exam.

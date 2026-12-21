@@ -3,7 +3,6 @@ import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { ContentManifest, ContentResource, Subject, YearLevel } from '../../types/content';
 import { modeUrl, reviewerCatalogUrl } from '../../app/routes';
 import { Icon } from '../../ui/Icon';
-import { CatalogKeyboard } from './CatalogKeyboard';
 import { ModeMaterials } from './ModeApp';
 import { yearTitle } from './YearChooser';
 
@@ -165,7 +164,6 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
   subjects: ShelfSubject[]; year: YearLevel; browse: ReviewerBrowse; onBrowse: Dispatch<StateUpdater<ReviewerBrowse>>;
 }) {
   const search = useRef<HTMLInputElement>(null);
-  const [pressed, setPressed] = useState<ReadonlySet<string>>(() => new Set());
   const { query } = browse;
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const results = words.length ? subjects.filter(({ subject }) => bookMatches(subject, words)) : subjects;
@@ -174,16 +172,6 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
   const visible = pageItems(results, page, catalogPageSize);
 
   const changeQuery = (value: string) => onBrowse(previous => ({ ...previous, query: value, catalogPage: 0 }));
-  const setKey = (code: string, down: boolean) => {
-    if (!code || code === 'Unidentified') return;
-    setPressed(previous => {
-      if (previous.has(code) === down) return previous;
-      const next = new Set(previous);
-      if (down) next.add(code);
-      else next.delete(code);
-      return next;
-    });
-  };
 
   const panel = <section class="reviewer-catalog" aria-labelledby="reviewer-catalog-heading">
     <div class="catalog-console">
@@ -194,9 +182,7 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
       <div class="catalog-search" role="search" aria-label="Library catalog">
         <label for={reviewerCatalogSearchId}>Search books</label>
         <div class="catalog-query">
-          <input id={reviewerCatalogSearchId} ref={search} type="search" value={query} placeholder="Title, course code, topic or tag"
-            onInput={event => changeQuery(event.currentTarget.value)} onKeyDown={event => setKey(event.code, true)}
-            onKeyUp={event => setKey(event.code, false)} onBlur={() => setPressed(previous => previous.size ? new Set() : previous)} />
+          <input id={reviewerCatalogSearchId} ref={search} type="search" value={query} onInput={event => changeQuery(event.currentTarget.value)} placeholder="Title, course code, topic or tag" />
           <button type="button" onClick={() => { changeQuery(''); search.current?.focus(); }} disabled={!query}>Clear search</button>
         </div>
       </div>
@@ -229,7 +215,6 @@ function ReviewerCatalog({ subjects, year, browse, onBrowse }: {
   return <div class="catalog-workstation">
     <div class="catalog-terminal-frame">{panel}</div>
     <span class="catalog-tower" aria-hidden="true"><img src={catalogComputerArt} alt="" width={972} height={583} /></span>
-    <CatalogKeyboard pressed={pressed} />
   </div>;
 }
 

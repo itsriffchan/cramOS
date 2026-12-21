@@ -300,21 +300,18 @@
   container: catalog-room / size;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: clamp(.45rem, 1.25cqi, .9rem) clamp(.55rem, 4cqi, 2rem);
+  padding: clamp(.4rem, 1.8cqi, 1rem) clamp(.55rem, 4cqi, 2rem);
   background: #30271d;
 }
 .reviewer-library-catalog .library-room-art { opacity: .76; }
 .catalog-workstation {
-  --keyboard-height: clamp(5.65rem, 21cqh, 9rem);
-  --table-depth: calc(var(--keyboard-height) + .65rem);
-  --monitor-height-limit: max(0px, calc(100cqh - var(--table-depth)));
+  --monitor-height-limit: max(0px, calc(100cqh - .65rem));
   --monitor-width: clamp(24rem, var(--monitor-height-limit), 34rem);
   --workstation-gap: clamp(.55rem, 2cqi, 1.1rem);
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .54fr);
-  grid-template-rows: auto var(--table-depth);
   align-items: end;
   column-gap: var(--workstation-gap);
   width: min(100%, calc(var(--monitor-width) * 1.54 + var(--workstation-gap)));
@@ -322,12 +319,10 @@
 .catalog-workstation::after {
   content: '';
   grid-column: 1 / -1;
-  grid-row: 2;
-  align-self: stretch;
+  height: .65rem;
   border-block-start: 1px solid #c9a477;
-  border-block-end: .42rem solid #53331e;
   border-radius: .12rem .12rem .25rem .25rem;
-  background: linear-gradient(#37200f96, #6f492949 40%, #3e241e3b), url('../assets/reviewer-oak.webp') center / 28rem auto, #785036;
+  background: linear-gradient(#58382332, #2b190e9e), url('../assets/reviewer-oak.webp') center / 28rem auto, #785036;
   box-shadow: 0 .35rem .75rem #1d110db5;
 }
 .catalog-terminal-frame {
@@ -351,64 +346,6 @@
   overflow: clip;
 }
 .catalog-tower img { position: absolute; inset: -16.57% auto auto -244.44%; width: 382.98%; height: auto; }
-.catalog-keyboard {
-  position: relative;
-  z-index: 1;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  align-self: start;
-  justify-self: center;
-  display: grid;
-  grid-template-columns: minmax(0, 15fr) minmax(0, 3fr) minmax(0, 4fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 5.35fr);
-  gap: clamp(.25rem, .9cqh, .5rem) clamp(.3rem, 1.5cqh, .85rem);
-  width: min(calc(100% - .75rem), calc(var(--keyboard-height) * 4.85), 40rem);
-  height: var(--keyboard-height);
-  padding: .42rem .65rem .5rem;
-  border: 1px solid var(--crt-edge);
-  border-block-end-width: .3rem;
-  border-radius: .28rem .28rem .5rem .5rem;
-  background: linear-gradient(155deg, var(--crt-light), var(--crt-shade) 78%, var(--crt-light));
-  box-shadow: inset 0 1px #fff7, 0 2px 5px #211207ad;
-  font: 700 clamp(.4rem, 1.5cqh, .63rem)/1 ui-monospace, monospace;
-  user-select: none;
-  pointer-events: none;
-}
-.catalog-keyboard-functions { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 4fr)); gap: 5%; }
-.catalog-keyboard-main, .catalog-keyboard-nav, .catalog-keyboard-numpad { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 2px; }
-.catalog-keyboard-nav, .catalog-keyboard-system { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-.catalog-keyboard-numpad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.catalog-keyboard-nav [data-key='ArrowUp'] { grid-area: 4 / 2; }
-.catalog-keyboard-nav [data-key='ArrowLeft'] { grid-area: 5 / 1; }
-.catalog-keyboard-nav [data-key='ArrowDown'] { grid-area: 5 / 2; }
-.catalog-keyboard-nav [data-key='ArrowRight'] { grid-area: 5 / 3; }
-.catalog-keyboard-numpad :is([data-key='NumpadAdd'], [data-key='NumpadEnter']) { grid-row: span 2; }
-.catalog-keyboard-numpad [data-key='Numpad0'] { grid-column: span 2; }
-.catalog-keyboard-indicators { display: flex; align-items: center; justify-content: center; gap: 12%; background: #6f5c4433; border-radius: .15rem; }
-.catalog-keyboard-indicators span { width: 12%; height: 18%; border-radius: 2px; background: #605e42; box-shadow: 0 1px #fff5; }
-.catalog-keyboard-row { display: flex; min-width: 0; min-height: 0; gap: 2px; }
-.catalog-keycap {
-  display: grid;
-  flex-basis: 0;
-  place-items: center;
-  min-width: 0;
-  overflow: clip;
-  padding-block-end: 1px;
-  border-radius: .18rem .18rem .12rem .12rem;
-  color: #332e24;
-  background: linear-gradient(#fff4dc, #ddcfae 79%, #b09b75 81%);
-  box-shadow: inset 1px 0 #fff6, inset -1px 0 #6d58383b, 0 1px #5c4a34;
-}
-.catalog-keyboard :is(.catalog-keyboard-functions, .catalog-keyboard-system, .catalog-keyboard-nav) .catalog-keycap,
-.catalog-keycap:is([data-key='Backspace'], [data-key='Tab'], [data-key='Enter'], [data-key='CapsLock'], [data-key^='Shift'], [data-key^='Control'], [data-key^='Alt'], [data-key='MetaLeft'], [data-key='ContextMenu'], [data-key='NumLock']) {
-  background: linear-gradient(#d7cdb4, #b6a889 79%, #96805b 81%);
-}
-.catalog-keyboard .catalog-keycap[data-pressed] {
-  transform: translateY(1.5px);
-  color: #15261a;
-  background: linear-gradient(#b3cc99, #839c6c);
-  box-shadow: inset 0 2px 3px #233218ad;
-}
 .reviewer-catalog {
   --catalog-text: #e0f4db;
   --catalog-muted: #aed1b6;
@@ -486,14 +423,10 @@
 .catalog-footer p { flex: 1; margin: 0; color: var(--catalog-muted); font-size: .8rem; text-align: end; }
 .catalog-footer .library-pager { color: var(--catalog-muted); }
 .catalog-footer .library-pager button { padding: 0; font-size: 1.15rem; }
-@container catalog-room (max-height: 470px) {
+@container catalog-room (max-height: 395px) {
   .reviewer-catalog { gap: .35rem; padding: .85rem .65rem .4rem; }
   .reviewer-catalog .catalog-heading h3 { font-size: 1.25rem; }
   .catalog-footer { column-gap: .35rem; }
-}
-@container catalog-room (max-height: 430px) {
-  .catalog-workstation { --keyboard-height: 0px; }
-  .catalog-keyboard { display: none; }
 }
 @container catalog-room (max-width: 540px) {
   .catalog-workstation { grid-template-columns: minmax(0, 1fr); width: min(100%, var(--monitor-width)); }

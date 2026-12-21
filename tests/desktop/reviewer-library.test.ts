@@ -177,27 +177,6 @@ test('the computer opens the catalog table and back restores query and focus', a
   assert.match(data.requested[2]!, /^content\/sample-bank\./);
 });
 
-test('the decorative keyboard mirrors held search keys and clears when the field loses focus', async () => {
-  const { user } = await mount(reviewerCatalogUrl(1));
-  const search = await screen.findByRole('searchbox', { name: 'Search books' }) as HTMLInputElement;
-  const keyboard = search.closest('.catalog-workstation')?.querySelector('.catalog-keyboard[aria-hidden="true"]');
-  assert(keyboard);
-  assert(keyboard.querySelector('.catalog-keyboard-functions [data-key="F12"]'));
-  assert(keyboard.querySelector('.catalog-keyboard-nav [data-key="ArrowUp"]'));
-  assert(keyboard.querySelector('.catalog-keyboard-numpad [data-key="NumpadEnter"]'));
-  assert.equal(keyboard.querySelector('a, button, input, [tabindex]'), null);
-  search.focus();
-  await user.keyboard('[ShiftLeft>][KeyR>]');
-  assert.equal(search.value.toLowerCase(), 'r');
-  const heldCodes = () => Array.from(keyboard.querySelectorAll('[data-pressed]'), key => key.getAttribute('data-key'));
-  assert.deepEqual(heldCodes(), ['KeyR', 'ShiftLeft']);
-  await user.keyboard('[/KeyR]');
-  assert.deepEqual(heldCodes(), ['ShiftLeft']);
-  screen.getByRole('link', { name: 'Back to shelves' }).focus();
-  await waitFor(() => assert.deepEqual(heldCodes(), []));
-  await user.keyboard('[/ShiftLeft]');
-});
-
 test('catalog bookmark opens within the guarded reviewer mode', async () => {
   assert.equal(parseRoute('#/year/1/app/assessments/catalog').type, 'invalid');
   await mount(reviewerCatalogUrl(3), ({ manifest }) => {

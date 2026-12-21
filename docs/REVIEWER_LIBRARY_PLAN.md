@@ -52,9 +52,7 @@ Desk prompt
 
 > Use case: product-mockup. Asset: an original furniture and computer cutout for the CramOS Reviewer library. Show a complete vintage dark honey-oak library table with a real, thick worn tabletop, modest drawer and visible legs down to the feet. Set a recognizable beige mid-1990s CRT monitor, compact PC tower and wired keyboard physically on the tabletop with convincing contact shadows. The CRT glass glows softly green with a blank screen. View nearly straight on with a gentle look down so the desktop surface and tabletop depth are visible. Warm diffuse light from the upper right, tactile wood and plastic. Center the tightly framed whole object on a genuinely transparent alpha background, including transparent space between the legs. No surrounding room, floor plane, people, branding, text, or watermark.
 
-## OPAC keyboard experiment
-
-The `test/opac-keyboard` branch shows a full-width beige keyboard on the tabletop beneath the terminal. The function row, navigation cluster and number pad are separate sections. Its keycaps follow physical key presses and releases while the search field has focus. The browser’s search field handles typing and shortcuts. The visual keyboard hides in short windows to give the results room.
+## Reference computer cutout
 
 The [reference computer cutout](../src/assets/reviewer-reference-computer.webp) is a 972 × 583 WebP edited from the user’s attachment with the built-in ImageGen tool. The library shelf uses the full assembly on the existing desk. The open terminal uses the tower from the same cutout.
 
