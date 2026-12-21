@@ -481,3 +481,33 @@
 .study-handbook p { line-height: 1.55; }
 :root[data-theme='dark'] .studio-assessments { --ink: #edc1a4; --wash: #342c2a; }
 :root[data-theme='dark'] .studio-practice { --ink: #d7c8fc; --wash: #302b42; }
+
+/* Assessment desk and examination cover. */
+.assessment-desk { min-height:100%; padding:16px 20px; color:#392c24; background:linear-gradient(#52240055,#52240055),url('../assets/reviewer-oak.webp') center/500px; }
+.assessment-desk-home { min-height:100%; }
+.assessment-plaque { width:fit-content; margin:0 auto 32px; padding:8px 30px; text-align:center; color:#fff0ce; background:linear-gradient(#56372a,#301b14); border:4px double #c6a477; border-radius:5px; box-shadow:0 3px 9px #30160980; }
+.assessment-plaque h3 { font:700 26px Georgia,serif; margin:2px 0; }
+.assessment-plaque small { font:700 12px Consolas,monospace; text-transform:uppercase; letter-spacing:1px; }
+.assessment-folders { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px 14px; padding:0 0 8px; }
+.assessment-folder { position:relative; min-height:152px; padding:12px 8px; border-radius:3px 7px 6px 6px; color:#423229; background:linear-gradient(110deg,#f7d899,#d9a65d); box-shadow:inset 2px 2px #fff2,0 4px 5px #36170066; text-decoration:none; }
+.assessment-folder-tab { position:absolute; bottom:100%; left:0; max-width:100%; padding:4px 8px; background:#f2cf91; border-radius:5px 7px 0 0; font:700 11px Consolas,monospace; overflow-wrap:anywhere; }
+.assessment-folder-label { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:10px 3px; background:#fff7df; box-shadow:inset 0 0 0 3px #e7d3ad; }
+.assessment-folder-label strong { font:700 17px Georgia,serif; overflow-wrap:anywhere; }
+.assessment-folder-label svg { width:34px; height:34px; color:#8a4027; }
+.assessment-folder-label small { font:700 11px Consolas,monospace; text-transform:uppercase; }
+.assessment-folder:hover { filter:brightness(1.06); }
+.assessment-papers { background:#fff9e9; color:#392c24; padding:20px; box-shadow:3px 4px #dfcba1,0 8px 15px #32150060; }
+.assessment-papers .subject-app-list-head { grid-template-columns:1fr; }
+.assessment-papers input,.assessment-papers select,.assessment-papers .file-row { background:#fffbed; color:#392c24; border-color:#a99778; }
+.assessment-papers .file-row { border-radius:0; border-width:0 0 1px; }
+.assessment-papers .file-row small { color:#655442; }
+.assessment-cover { margin:24px; padding:24px; background:var(--panel); border-top:4px solid #9c583d; box-shadow:3px 4px #bda989; }
+.assessment-cover h3 { font-family:Georgia,serif; }
+:root[data-theme='dark'] .assessment-desk { background-image:linear-gradient(#1f110a99,#1f110a99),url('../assets/reviewer-oak.webp'); }
+:root[data-theme='dark'] .assessment-papers { background:#302a25; color:#fff0d5; }
+:root[data-theme='dark'] .assessment-papers input,:root[data-theme='dark'] .assessment-papers select,:root[data-theme='dark'] .assessment-papers .file-row { background:#302a25; color:#fff0d5; }
+:root[data-theme='dark'] .assessment-papers .file-row small { color:#e1cfb8; }
+@container (max-width:580px) { .assessment-folders { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.assessment-desk { container-type:inline-size; }
+.study-setup.assessment-cover { padding:24px; background:var(--panel); }
+:root:not([data-theme='dark']) .study-setup.assessment-cover { background:#fff9e9; color:#392c24; }

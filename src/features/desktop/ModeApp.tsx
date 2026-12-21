@@ -1,3 +1,4 @@
+import { AssessmentDesk } from './AssessmentDesk';
 import { useState } from 'preact/hooks';
 import type { ContentManifest, Subject, YearLevel } from '../../types/content';
 import { modeUrl, type Collection } from '../../app/routes';
@@ -29,10 +30,11 @@ export function ModeMaterials({ manifest, year, collection, subject, recent }: M
 }
 
 export function ModeApp({ manifest, year, collection, subjectId, recent }: ModeContext & { collection: Exclude<Collection, 'reviewers'>; subjectId: string | null }) {
+  if (collection === 'assessments') return <AssessmentDesk manifest={manifest} year={year} subjectId={subjectId} recent={recent} />;
   const info = collectionInfo[collection];
   const subjects = manifest.subjects.filter(subject => subject.yearLevels.includes(year) && manifest.resources.some(resource => resource.subjectId === subject.id && resource.kind === info.kind));
   const subject = subjects.find(item => item.id === subjectId);
-  const isAssessment = collection === 'assessments';
+  const isAssessment = false;
 
   return <div class={`mode-app studio-${collection}`}>
     <header class="mode-app-header"><Icon name={info.icon} /><div><p class="mode-app-name">{isAssessment ? 'Test papers' : 'Practice builder'}</p></div></header>
