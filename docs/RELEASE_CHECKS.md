@@ -161,3 +161,39 @@ Earlier in-app spot checks covered the library, both themes, self-check reset, w
 Assessment desk implementation is recorded in [Assessment plan](ASSESSMENTS_PLAN.md). All 129 aggregate tests passed. Native-browser spot checks covered the three-subject sample desk, paper list and cover setup. The broader acceptance checklist remains open.
 
 Assessment demo fidelity verification passed the 129-test aggregate suite, followed by all 12 desktop tests including the new eight-subject/count/year-isolation check. Final release sizes are 52,231 bytes initial JS, 45,820 bytes deferred JS and 15,386 bytes CSS gzip. In-app browser checks at 1280 × 800 completed a real fixed assessment with a 2/2 score, inspected its stamped result in light and dark appearances, and checked folder proportions at 1440 × 900. The final dark stamp border was brightened after inspection. Screen-reader, zoom and remaining release acceptance stay open.
+
+Dark assessment follow-up inspected folders, subject list, setup, actual question submission/cancel and stamped results in the in-app browser. Fixed a near-invisible dialog heading caused by light-paper tokens inherited onto the dark modal. The modal now uses explicit dark paper tokens. Unified the search field surface and added dark ruled-paper backing/edges to the subject list. Browser reinspection confirmed readable heading and search field. The production release gate passed. This is visual spot-check evidence, not a complete contrast or accessibility audit.
+
+Dark paper visual revision uses neutral charcoal, faint ruling, muted cream text and gray sheet edges. In-app browser inspection covered the paper list and original stamped result. The production release gate passed with 15,823 bytes initial CSS gzip. Shared setup/question surfaces inherit the same palette.
+
+Appearance preference updated to cream stationery in both themes, with dark ink and a dimmed oak desk in dark mode. Paper fields, notices, score stamps and confirmation surfaces follow the cream palette. Browser inspection confirmed paper list and stamped result. Paper links use dark blue for cream-surface contrast.
+
+Final assessment appearance preference keeps the same oak desk and cream paper in both themes. Window chrome and the surrounding desktop continue to follow the selected theme.
+
+Current dark-paper trial uses deep navy stationery, ivory text and faint ruling while retaining the original oak desk. Browser inspection covered the subject paper list. Production release checks passed. This replaces the previous cream-in-both-themes appearance preference for the current trial.
+
+Dark assessment background trial now uses muted forest-green writing felt with fine CSS texture and darkened edges. Navy paper remains unchanged. Browser inspection confirmed the paper list, and production release checks passed. Light appearance retains oak.
+
+Leather mat integration replaces the background trials. Oak surrounds a rounded stitched bottle-green mat with cream stationery. Browser checks covered the subject paper list and resumed question in both themes, plus the original stamped result. All 130 aggregate tests passed. Final release gate passed at 52,269 bytes initial JS, 45,823 deferred JS and 15,937 CSS gzip. Screen-reader and zoom acceptance remain open.
+
+Themed mat revision passed all 130 tests and the production release gate (52,273 bytes initial JS, 45,830 deferred JS, 16,433 CSS gzip). Browser inspection covered light brown/cream and dark green/navy paper lists and the navy stamped result. Folder view measured 482px client/scroll height with a 448px mat, confirming a full border without overflow in the standard window. Longer documents extend the mat. Appearance follows the existing theme toggle, with no additional setting.
+
+Two-paper browser checks inspected navy score and review sheets at normal window width and cream overview/instruction sheets at maximized width. Start stays on the instruction sheet. Existing active-attempt protection remained visible when a retake conflicted with another running session. The first implementation iteration passed all 130 tests; final verification after splitting StudyOptions is recorded below.
+
+Final two-paper verification passed all 130 tests and release checks. Gzip sizes were 52,277 bytes initial JS, 46,039 deferred JS and 16,668 CSS. No dependency changes. Full screen-reader and zoom acceptance remain pending.
+
+No-scroll assessment browser measurements confirmed 482px viewport and 482px scroll height for compact setup and both sample answer-review pages, including light and dark results. Verified Previous/Next switches the visible question. Longer content and expanded sources retain a scroll fallback. Updated assessment integration coverage for one visible explanation, page navigation, boundary state and missed/flagged filters.
+
+Final compact/paged assessment verification passed all 130 tests and the production release gate. Gzip sizes are 52,274 bytes initial JS, 46,188 deferred JS and 17,244 CSS. No scrolling is claimed only for the measured sample pages at normal text size, with long content and expanded details remaining scrollable.
+
+Full-screen paper refinement passed all 9 assessment integration tests and release checks. Browser inspection at 1440 × 900 confirmed equal-height setup sheets fitting the viewport. At 1280 × 800, setup measured 698px client/scroll height. Results retain one-question review and were adjusted to share the header row between review title and filter. Small windows now stack papers with normal scrolling instead of shrinking text.
+
+Active-sheet browser inspection confirmed folder tab expansion and Escape close at full screen. At 1280 × 800 the short fill-answer question measured 698px window client/scroll height and 299px question-body client/scroll height. Full screen uses prompt/answer columns and keeps action buttons outside the scrollable question body. Existing 130 tests passed before the new keyboard-folder regression; all 10 assessment tests including that regression passed before the final column wrapper. Final verification follows.
+
+Final active-sheet verification passed all 131 tests and the production release gate. Gzip sizes were 52,276 bytes initial JS, 46,640 deferred JS and 18,143 CSS. Keyboard-folder coverage exercises open, Escape, focus return and question selection. Browser measurements cover the short fill-answer sample. Full assistive-technology and zoom acceptance remain open.
+
+Centered-paper browser inspection confirmed the fixed 760px question sheet, right-hand folder and pin persistence across question navigation. The mat inscription, runner metadata and direct assessment snapshot button were removed. Pin state is visit-only. The export regression now uses the taskbar progress menu and validates the same committed snapshot.
+
+Final centered/pinned assessment verification passed all 131 tests and release checks. Gzip sizes are 52,271 bytes initial JS, 46,732 deferred JS and 18,539 CSS. Export regression confirms committed answers via taskbar progress export; fixed assessments no longer mount the visible timer. Timing/scoring restore checks pass.
+
+Connected-tab verification passed all 131 tests and the release gate. Browser geometry at 1440 × 900 measured a zero-pixel join from main paper to numbered sheet and numbered sheet to tab, with 95px mat-edge clearance. Immediate click hold/release was rechecked after the hover-delay refinement and returned true/false as intended. No header or pushpin remains.

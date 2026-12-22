@@ -1,4 +1,4 @@
-/* Approved assessment demo materials, isolated from practice and reviewer views. */
+
 .assessment-desk { --desk-paper:#fffbee; --desk-text:#42362d; }
 .assessment-desk-home { display:flex;flex-direction:column;min-height:444px;gap:14px; }
 .assessment-plaque { margin:0 auto 10px; }
@@ -28,15 +28,325 @@
 .assessment-file .result-question h4 { font-family:Georgia,serif; }
 .assessment-file .visit-export { padding:16px;color:#fff5db;background:#432719;border-radius:4px; }
 .assessment-file .visit-export small { color:#fff5db; }
-:root[data-theme='dark'] .assessment-file { background-image:linear-gradient(#1d100899,#1d100899),url('../assets/reviewer-oak.webp'); }
-:root[data-theme='dark'] .assessment-file .study-setup,:root[data-theme='dark'] .assessment-file .assessment-runner,:root[data-theme='dark'] .assessment-file .study-results { --panel:#302a25;--muted:#deceb8;--line:#93816e;color:#ffefd5;background:repeating-linear-gradient(transparent 0 27px,#a0b4d51c 27px 28px),#302a25;box-shadow:3px 4px #77634e,6px 7px #ab9272,6px 13px 20px #130a0077; }
-:root[data-theme='dark'] .assessment-file button,:root[data-theme='dark'] .assessment-file input,:root[data-theme='dark'] .assessment-file select,:root[data-theme='dark'] .assessment-file .answer-option { color:#ffefd5;background:#3e342b; }
-:root[data-theme='dark'] .assessment-file .answer-option:has(:checked) { background:#374b70;border-color:#b0c7ff; }
-:root[data-theme='dark'] .assessment-file .memory-notice { background:#3e342b; }
-:root[data-theme='dark'] .assessment-file .eyebrow,:root[data-theme='dark'] .assessment-file .study-mode,:root[data-theme='dark'] .assessment-file .score-summary { color:#efb49b; }
-:root[data-theme='dark'] .assessment-file button.primary { background:#a85032;color:#fff; }
 @media(prefers-reduced-motion:reduce) { .assessment-folder { transition:none; }.assessment-folder:hover,.assessment-folder:focus-visible { translate:none; } }
 @container (max-width:580px) { .assessment-file .study-setup,.assessment-file .assessment-runner,.assessment-file .study-results { padding:20px; }.assessment-folder-label strong{font-size:17px;} }
 .assessment-folders { grid-template-rows:repeat(2,minmax(158px,1fr)); }
-:root[data-theme='dark'] .assessment-file .score-summary { border-color:#efb49b; }
 @container (max-width:580px) { .assessment-folders { grid-template-rows:none; } }
+.assessment-desk-home { min-height:0;height:100%; }
+.assessment-desk:has(.assessment-desk-home) { height:100%;min-height:0; }
+.assessment-folders { flex:1;min-height:0;grid-template-rows:repeat(2,minmax(140px,1fr));grid-auto-rows:minmax(140px,1fr); }
+.assessment-plaque { flex:none; }
+.assessment-papers { max-width:650px;margin:10px auto 24px;padding:26px 32px;background:repeating-linear-gradient(transparent 0 27px,#6889b625 27px 28px),#fffbee;border-radius:4px;box-shadow:3px 4px #e6d8bb,6px 7px #f4ead5,6px 13px 20px #2f130077; }
+.assessment-papers .subject-app-list-head { display:flex;flex-wrap:wrap;gap:12px;padding:16px 0;border-bottom:2px solid #953f25; }
+.assessment-papers .subject-app-list-head>div { width:100%; }
+.assessment-papers h3 { font:700 28px/1.25 Georgia,serif; }
+.assessment-papers .file-row { min-height:72px;padding:14px 0;border-bottom:1px dotted #998969;background:transparent; }
+.assessment-papers .file-row>svg:first-child { display:none; }
+.assessment-papers .file-row strong { font:700 21px/1.4 Georgia,serif; }
+.assessment-papers .file-row small { margin-top:5px; }
+.assessment-papers .search-box { border:1px solid #a99778;border-radius:4px; }
+.assessment-papers .search-box input { border:0;background:transparent; }
+@container (max-width:580px) { .assessment-desk:has(.assessment-desk-home) { height:auto;min-height:100%; }.assessment-folders { grid-template-rows:none;grid-auto-rows:minmax(158px,auto); }.assessment-papers{padding:20px;} }
+/* Oak, stitched leather and cream stationery stay consistent in both themes. */
+.assessment-desk,.assessment-file { --ink:#392c29;--text:#392c29;--muted:#655b50;--line:#bcaf96;--panel:#fffbee; }
+.assessment-writing-mat {
+  position:relative;isolation:isolate;min-width:0;padding:26px 28px 34px;border-radius:15px;
+  background:radial-gradient(ellipse at 38% 25%,#37534655,transparent 70%),repeating-linear-gradient(25deg,#fff1 0 .2px,transparent .4px 6px),#193c31;
+  box-shadow:inset 0 2px 3px #91a08b55,inset 0 -4px 8px #061d16aa,0 8px 13px #1d100c88;
+}
+.assessment-writing-mat::before { content:"";position:absolute;inset:9px;border:1px dashed #9fa48277;border-radius:9px;pointer-events:none;z-index:-1; }
+.assessment-writing-mat::after { content:"CRAMOS · EXAMINATION DESK";position:absolute;bottom:12px;left:0;right:0;text-align:center;font:10px Georgia,serif;letter-spacing:2px;color:#bac099aa;pointer-events:none; }
+.assessment-writing-mat>.back-link { color:#fff5db;background:#17362b;border:1px solid #7d8a6d;border-radius:4px;margin-bottom:16px; }
+.assessment-writing-mat .study-setup,.assessment-writing-mat .assessment-runner,.assessment-writing-mat .study-results,
+.assessment-writing-mat .assessment-papers { margin:0 auto 12px;background:repeating-linear-gradient(transparent 0 27px,#718ba51c 27px 28px),#fff9e9;color:#3e352b; }
+.assessment-writing-mat .assessment-papers { position:relative; }
+.assessment-writing-mat .study-setup::before,.assessment-writing-mat .assessment-papers::before { content:"";position:absolute;top:-9px;right:30px;width:16px;height:40px;border:3px ridge #cbb581;border-radius:13px;transform:rotate(5deg);box-shadow:2px 2px 2px #32271344;pointer-events:none; }
+.assessment-writing-mat .visit-export { margin-bottom:0;background:#143024;color:#fff5db; }
+.assessment-writing-mat .visit-export small { color:#fff5db; }
+.assessment-writing-mat a { color:#354e86; }
+.assessment-writing-mat .file-row { color:#392c29; }
+.assessment-writing-mat dialog { --ink:#392c29;--text:#392c29;--panel:#fffbee;--muted:#655b50;color:#392c29;background:#fffbee; }
+.assessment-writing-mat dialog h2 { color:#392c29; }
+.assessment-file { padding:24px; }
+.assessment-papers .search-box { background:#fffaf0; }
+@container (max-width:580px) { .assessment-file{padding:14px;}.assessment-writing-mat{padding:24px 18px 32px;} }
+.assessment-writing-mat .assessment-papers .subject-app-list-head { margin:12px 0;padding:10px 0; }
+.assessment-writing-mat .assessment-papers .subject-app-list-head h3 { margin:8px 0; }
+/* The mat fills short views and grows with document content. */
+.window-content:has(>.assessment-file),.window-content:has(>.assessment-desk) { display:flex;flex-direction:column; }
+.assessment-file,.assessment-desk { flex:1;display:flex;flex-direction:column;min-height:100%;height:auto; }
+.assessment-desk:has(.assessment-desk-home) { height:auto;min-height:100%; }
+.assessment-writing-mat { flex:1;min-height:100%;background:radial-gradient(ellipse at 38% 25%,#ac795455,transparent 70%),repeating-linear-gradient(25deg,#fff1 0 .2px,transparent .4px 6px),#614331; }
+.assessment-writing-mat>.back-link { align-self:flex-start;background:#4a3225; }
+.assessment-file>.assessment-writing-mat,.assessment-desk>.assessment-writing-mat { display:flex;flex-direction:column; }
+.assessment-writing-mat .study-setup,.assessment-writing-mat .assessment-runner,.assessment-writing-mat .study-results,.assessment-writing-mat .assessment-papers { width:100%;flex:none; }
+.assessment-writing-mat .visit-export { background:#4a3225; }
+.assessment-writing-mat::after { color:#e0c7a5aa; }
+:root[data-theme='dark'] .assessment-desk,:root[data-theme='dark'] .assessment-file { background:linear-gradient(#180e0a99,#180e0a99),url('../assets/reviewer-oak.webp') center/500px; }
+:root[data-theme='dark'] .assessment-writing-mat { background:radial-gradient(ellipse at 38% 25%,#37534655,transparent 70%),repeating-linear-gradient(25deg,#fff1 0 .2px,transparent .4px 6px),#193c31; }
+:root[data-theme='dark'] .assessment-writing-mat>.back-link,:root[data-theme='dark'] .assessment-writing-mat .visit-export { background:#17362b;color:#e9e7e1; }
+:root[data-theme='dark'] .assessment-writing-mat .study-setup,
+:root[data-theme='dark'] .assessment-writing-mat .assessment-runner,
+:root[data-theme='dark'] .assessment-writing-mat .study-results,
+:root[data-theme='dark'] .assessment-writing-mat .assessment-papers {
+  --ink:#ede9de;--text:#ede9de;--muted:#cabb9f;--line:#647187;--panel:#242d3d;
+  color:#ede9de;background:repeating-linear-gradient(transparent 0 27px,#dce5ff09 27px 28px),#242d3d;
+  box-shadow:3px 4px #414b5a,6px 7px #626d7e,4px 13px 16px #071a1480;
+}
+:root[data-theme='dark'] .assessment-writing-mat h3,:root[data-theme='dark'] .assessment-writing-mat .subject-app-list-head { border-color:#c5aa8c; }
+:root[data-theme='dark'] .assessment-writing-mat .answer-option,
+:root[data-theme='dark'] .assessment-writing-mat button,
+:root[data-theme='dark'] .assessment-writing-mat input,
+:root[data-theme='dark'] .assessment-writing-mat select,
+:root[data-theme='dark'] .assessment-writing-mat .search-box { background:#2e394b;color:#ede9de;border-color:#647187; }
+:root[data-theme='dark'] .assessment-writing-mat .search-box input { background:transparent;border:0; }
+:root[data-theme='dark'] .assessment-writing-mat .answer-option:has(:checked) { background:#3b4b5e;border-color:#b6cdf6; }
+:root[data-theme='dark'] .assessment-writing-mat .file-row { background:transparent;color:#ede9de; }
+:root[data-theme='dark'] .assessment-writing-mat .file-row small,:root[data-theme='dark'] .assessment-writing-mat .eyebrow,:root[data-theme='dark'] .assessment-writing-mat .study-mode { color:#cabb9f; }
+:root[data-theme='dark'] .assessment-writing-mat button.primary { background:#985136;color:#fff; }
+:root[data-theme='dark'] .assessment-writing-mat .memory-notice { background:#2e394b;color:#ede9de;border-color:#647187; }
+:root[data-theme='dark'] .assessment-writing-mat .score-summary { color:#e7bfa2;border-color:#e7bfa2;background:transparent; }
+:root[data-theme='dark'] .assessment-writing-mat a { color:#b6cdf6; }
+:root[data-theme='dark'] .assessment-writing-mat dialog { --ink:#ede9de;--text:#ede9de;--muted:#cabb9f;--panel:#242d3d;color:#ede9de;background:#242d3d; }
+:root[data-theme='dark'] .assessment-writing-mat dialog h2 { color:#ede9de; }
+/* Reserve room for the mat border and plaque in the normal window. */
+.assessment-desk-home.assessment-writing-mat { min-height:0;height:auto;padding:18px 20px 30px;gap:10px; }
+.assessment-desk-home .assessment-plaque { margin-bottom:5px;padding:5px 22px; }
+.assessment-desk-home .assessment-folders { grid-template-rows:repeat(2,minmax(128px,1fr));grid-auto-rows:minmax(128px,1fr);gap:28px 14px;padding:14px 0 0; }
+.assessment-desk-home .assessment-folder { min-height:128px; }
+.assessment-desk-home .assessment-folder-label strong { font-size:17px; }
+.assessment-desk-home .assessment-folder-label svg { height:36px;width:50px; }
+.assessment-desk-home .assessment-folder-label { gap:4px; }
+.assessment-writing-mat .assessment-folder { color:#42362d; }
+@container (max-width:580px) { .assessment-desk-home .assessment-folders { grid-template-rows:none;grid-auto-rows:minmax(150px,auto); } }
+.assessment-desk-home .assessment-folders { flex:0 0 auto;grid-template-rows:repeat(2,128px);grid-auto-rows:128px; }
+.assessment-desk-home .assessment-folder { min-height:0; }
+.assessment-desk-home .assessment-folder-label { min-height:0; }
+:root[data-theme='dark'] .assessment-writing-mat .assessment-folder { color:#42362d; }
+@container (max-width:580px) { .assessment-desk-home .assessment-folders { grid-template-rows:none;grid-auto-rows:160px; } }
+/* Two sheets share the mat and stack when the window cannot fit both. */
+.assessment-file { container-type:inline-size; }
+.assessment-paper-spread { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start;width:100%; }
+.assessment-writing-mat .assessment-paper-spread .study-setup { padding:22px; }
+.assessment-writing-mat .assessment-paper-spread h3 { font-size:25px;overflow-wrap:anywhere; }
+.assessment-paper-spread .file-facts>div { display:block; }
+.assessment-paper-spread .file-facts dd { margin:4px 0 0; }
+.assessment-writing-mat .study-results.assessment-result-spread { max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:0;background:none;box-shadow:none;color:inherit; }
+.assessment-result-spread .result-summary-sheet,.assessment-result-spread .result-review-sheet {
+  min-width:0;padding:24px;background:repeating-linear-gradient(transparent 0 27px,#718ba51c 27px 28px),#fff9e9;color:#3e352b;border-radius:3px;box-shadow:3px 4px #e6d8bb,6px 7px #f4ead5,4px 13px 16px #071a1480;
+}
+.assessment-result-spread .score-summary { font-size:19px;overflow-wrap:anywhere; }
+.assessment-result-spread .review-filter { flex-wrap:wrap;margin:18px 0; }
+.review-sheet-title { font:700 24px Georgia,serif;margin:0 0 18px; }
+:root[data-theme='dark'] .assessment-writing-mat .study-results.assessment-result-spread { background:none;box-shadow:none; }
+:root[data-theme='dark'] .assessment-result-spread .result-summary-sheet,:root[data-theme='dark'] .assessment-result-spread .result-review-sheet {
+  color:#ede9de;background:repeating-linear-gradient(transparent 0 27px,#dce5ff09 27px 28px),#242d3d;box-shadow:3px 4px #414b5a,6px 7px #626d7e,4px 13px 16px #071a1480;
+}
+@container (max-width:590px) { .assessment-paper-spread,.assessment-writing-mat .study-results.assessment-result-spread { grid-template-columns:minmax(0,1fr); } }
+
+/* Full-screen paper spreads use available space with comfortable reading sizes. */
+.assessment-file { padding:24px; }
+.assessment-file>.assessment-writing-mat { padding:24px 28px 38px; }
+.assessment-writing-mat>.back-link { margin-bottom:20px;align-self:flex-start; }
+.assessment-paper-spread,.assessment-writing-mat .study-results.assessment-result-spread {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:stretch;flex:1;
+}
+.assessment-writing-mat .assessment-paper-spread .study-setup,
+.assessment-result-spread .result-summary-sheet,.assessment-result-spread .result-review-sheet {
+  padding:32px 36px;line-height:1.6;display:flex;flex-direction:column;min-width:0;align-self:stretch;
+}
+.assessment-paper-spread .eyebrow { margin:0 0 12px;font-size:12px; }
+.assessment-writing-mat .assessment-paper-spread h3,.assessment-result-spread h3 {
+  font-size:clamp(26px,2.4cqi,36px);margin:0 0 20px;padding-bottom:14px;line-height:1.2;
+}
+.assessment-paper-spread .study-setup>p:not(.eyebrow) { font-size:16px;line-height:1.6;margin:0 0 20px; }
+.assessment-paper-spread .file-facts { margin:0;font-size:15px; }
+.assessment-paper-spread .file-facts>div { display:grid;grid-template-columns:125px minmax(0,1fr);gap:18px;padding:13px 0;line-height:1.5; }
+.assessment-paper-spread .file-facts dt { width:auto;white-space:normal;font-size:14px; }
+.assessment-paper-spread .file-facts dd { margin:0;font-size:15px; }
+.assessment-paper-spread .study-setting { padding:18px 0;font-size:16px; }
+.assessment-paper-spread .study-setting small { font-size:14px;line-height:1.5; }
+.assessment-paper-spread .memory-notice { padding:20px;font-size:15px;margin:22px 0; }
+.assessment-paper-spread .muted { font-size:14px; }
+.assessment-paper-spread .study-setup>.primary { margin-top:auto;align-self:flex-start;min-height:48px;padding:12px 28px; }
+.assessment-result-spread .score-summary { font-size:clamp(20px,2cqi,28px);margin:16px 0 30px;padding:12px; }
+.assessment-result-spread .memory-notice { padding:18px;font-size:14px;margin:20px 0; }
+.assessment-result-spread .result-summary-sheet>button { margin-top:auto;align-self:flex-start; }
+.assessment-result-spread .review-sheet-title { font-size:28px;margin:0 0 16px; }
+.assessment-result-spread .review-filter { margin:0 0 20px;font-size:14px;gap:12px;display:flex;flex-wrap:wrap; }
+.assessment-result-spread .review-filter select { min-height:44px;max-width:100%; }
+.assessment-result-spread .result-question { padding:18px 0 0; }
+.assessment-result-spread .result-question h4 { font-size:17px;margin:0 0 16px;line-height:1.5; }
+.assessment-result-spread .result-question h5 { font-size:14px;margin:18px 0 6px; }
+.assessment-result-spread .result-question p,.assessment-result-spread .result-question ul { font-size:15px;line-height:1.65;margin:8px 0; }
+.assessment-result-spread .review-answer-pair { display:grid;grid-template-columns:1fr 1fr;gap:22px; }
+.review-answer-pair ul { padding-left:20px; }
+.review-sources { font-size:14px;margin-top:16px; }
+.review-sources summary { cursor:pointer;min-height:44px;display:flex;align-items:center; }
+.review-pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px; }
+.review-pagination button { padding:8px 16px;font-size:14px; }
+.review-pagination span { font-size:13px;white-space:nowrap; }
+.assessment-writing-mat .visit-export { display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0 0;border:0;background:transparent;margin:0; }
+.assessment-writing-mat .visit-export small { font-size:13px;margin:0; }
+@container (max-width:900px) {
+  .assessment-paper-spread,.assessment-writing-mat .study-results.assessment-result-spread { grid-template-columns:minmax(0,1fr);gap:26px; }
+  .assessment-writing-mat .assessment-paper-spread .study-setup,.assessment-result-spread .result-summary-sheet,.assessment-result-spread .result-review-sheet { padding:26px; }
+  .assessment-paper-spread .study-setup>.primary,.assessment-result-spread .result-summary-sheet>button { margin-top:24px; }
+  .review-pagination { margin-top:20px; }
+}
+@media (max-height:820px) {
+  @container (min-width:901px) {
+    .assessment-writing-mat .assessment-paper-spread .study-setup,
+    .assessment-result-spread .result-summary-sheet,.assessment-result-spread .result-review-sheet { padding:24px 30px; }
+    .assessment-paper-spread .file-facts>div { padding:9px 0; }
+    .assessment-paper-spread .memory-notice { margin:14px 0;padding:16px; }
+    .assessment-paper-spread .study-setting { padding:12px 0; }
+    .assessment-result-spread .score-summary { margin:10px 0 20px; }
+    .assessment-result-spread .memory-notice { margin:12px 0;padding:14px; }
+    .assessment-result-spread .review-filter { margin-bottom:10px; }
+    .assessment-result-spread .result-question { padding-top:10px; }
+    .assessment-result-spread .result-question h5 { margin-top:10px; }
+    .review-pagination { padding-top:12px; }
+  }
+}
+@container (min-width:901px) {
+  .assessment-writing-mat:has(.assessment-result-spread) .visit-export { position:absolute;top:24px;right:28px;padding:0;background:transparent; }
+  .assessment-writing-mat:has(.assessment-result-spread) .visit-export small { display:none; }
+  .assessment-result-spread .review-sheet-title { float:left;font-size:26px;line-height:44px;margin:0 16px 12px 0; }
+  .assessment-result-spread .review-filter { display:flex;justify-content:flex-end;min-height:44px;margin:0 0 12px; }
+  .assessment-result-spread .result-question { clear:both; }
+}
+@container (min-width:901px) {
+  .assessment-result-spread .review-sheet-title { float:none;max-width:calc(100% - 180px);min-height:44px; }
+  .assessment-result-spread .review-filter { align-self:flex-end;max-width:165px;margin-top:-56px;margin-bottom:12px; }
+}
+/* A folder index sits beside the live examination sheet. */
+.assessment-writing-mat .assessment-active-sheet {
+  width:calc(100% - 80px);max-width:1080px;flex:1;display:flex;flex-direction:column;margin-left:70px;
+  padding:30px 42px;min-height:0;
+}
+.assessment-active-sheet .study-topline { align-items:center;gap:20px; }
+.assessment-active-sheet .elapsed-time strong { font-size:22px; }
+.assessment-active-sheet .elapsed-time small { font-size:12px; }
+.runner-save-note { margin:10px 0 20px;color:var(--muted);font-size:13px; }
+.assessment-active-sheet .runner-question-body { flex:1;min-height:0; }
+.assessment-file .assessment-active-sheet #assessment-stem { font:600 23px/1.6 Georgia,serif; }
+.assessment-active-sheet .question-fields { margin:20px 0 12px; }
+.assessment-active-sheet .answer-option { min-height:52px;padding:10px 16px;margin:10px 0;font-size:16px; }
+.assessment-active-sheet .answer-field { margin:12px 0; }
+.assessment-active-sheet .flag-button { margin-top:12px; }
+.assessment-active-sheet>.study-actions { margin-top:24px;padding-top:16px;border-top:1px solid var(--line); }
+.question-folder { position:absolute;top:110px;left:-66px;z-index:3;display:flex;align-items:flex-start;filter:drop-shadow(0 5px 7px #10201955); }
+.assessment-file .question-folder-tab { width:66px;min-height:116px;padding:12px 5px;border:1px solid #ae8f5e;border-radius:9px 0 0 9px;background:#d5b67d;color:#3d3024;font-size:11px;display:flex;flex-direction:column;justify-content:center;gap:12px; }
+.question-folder-tab strong { font:700 16px Consolas,monospace; }
+.question-folder-panel { display:none;width:260px;padding:18px;background:#efddb6;color:#3d3024;border:1px solid #ae8f5e;border-radius:0 7px 7px 7px; }
+.question-folder[data-open] .question-folder-panel { display:block; }
+.question-folder-heading { font:700 21px Georgia,serif;margin:0 0 14px; }
+.question-folder .question-navigator { display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 14px; }
+.assessment-file .question-folder .question-navigator button,.assessment-file .question-index-pages button { background:#fff5dd;color:#3d3024;border-color:#a68c63;min-width:0;padding:4px;font-size:12px; }
+.question-index-pages { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0; }
+.question-index-pages button { min-width:44px; }
+.question-folder small { font-size:12px; }
+:root[data-theme='dark'] .assessment-writing-mat .question-folder-tab { background:#927651;color:#fff1d5; }
+:root[data-theme='dark'] .assessment-writing-mat .question-folder-panel { background:#d7c49b;color:#30271d; }
+:root[data-theme='dark'] .assessment-writing-mat .question-folder button:not(.question-folder-tab) { background:#f9eacb;color:#30271d;border-color:#947d57; }
+.assessment-writing-mat:has(.assessment-active-sheet) .visit-export { position:absolute;top:24px;right:28px;padding:0;background:transparent; }
+.assessment-writing-mat:has(.assessment-active-sheet) .visit-export small { display:none; }
+@container (max-width:900px) {
+  .assessment-writing-mat .assessment-active-sheet { width:calc(100% - 50px);margin-left:50px;padding:24px; }
+  .question-folder { left:-50px; }
+  .assessment-file .question-folder-tab { width:50px;font-size:10px; }
+  .assessment-file .assessment-active-sheet #assessment-stem { font-size:20px; }
+}
+@media(prefers-reduced-motion:reduce) { .question-folder { transition:none; } }
+@media (max-height:820px) {
+  @container (min-width:901px) {
+    .assessment-writing-mat .assessment-active-sheet { padding:20px 32px; }
+    .assessment-active-sheet .runner-save-note { margin:5px 0 12px; }
+    .assessment-file .assessment-active-sheet h3 { margin:0 0 8px;padding-bottom:8px; }
+    .assessment-file .assessment-active-sheet #assessment-stem { font-size:21px;line-height:1.4; }
+    .assessment-active-sheet .question-fields { margin:10px 0; }
+    .assessment-active-sheet .flag-button { margin-top:6px; }
+    .assessment-active-sheet>.study-actions { margin-top:12px;padding-top:12px; }
+    .assessment-active-sheet .answer-option { min-height:48px;margin:7px 0;padding:8px 14px; }
+  }
+}
+@container (min-width:901px) {
+  .assessment-writing-mat .assessment-active-sheet { height:calc(100dvh - 260px);min-height:430px;flex:none; }
+  .assessment-active-sheet .runner-question-body { overflow:auto;overscroll-behavior:contain;padding:0 6px 0 0;scrollbar-gutter:stable; }
+  .assessment-active-sheet>.study-actions { flex:none;align-items:center; }
+  .assessment-active-sheet>.study-actions .flag-button { margin:0 auto 0 0; }
+}
+@container (min-width:901px) {
+  .assessment-writing-mat .assessment-active-sheet { height:calc(100dvh - 290px); }
+  .runner-question-columns { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start; }
+  .runner-question-columns .runner-answer { min-width:0;padding-left:28px;border-left:1px solid var(--line); }
+  .assessment-active-sheet .runner-question-columns .question-fields { margin-top:0; }
+}
+/* Centered stationery with a right-hand pinboard folder. */
+.assessment-writing-mat::after { content:none; }
+.assessment-writing-mat .assessment-active-sheet {
+  width:min(760px,calc(100% - 100px));max-width:760px;margin:0 auto 12px;
+  height:calc(100dvh - 290px);min-height:430px;padding:30px 34px;
+}
+.assessment-active-sheet .runner-question-columns { grid-template-columns:minmax(0,1fr);gap:16px; }
+.assessment-active-sheet .runner-question-columns .runner-answer { padding:0;border:0; }
+.assessment-active-sheet .runner-question-body { overflow:auto;min-height:0; }
+.assessment-active-sheet .question-folder { left:auto;right:-66px;top:66px;flex-direction:row-reverse; }
+.assessment-file .question-folder-tab { border-radius:0 9px 9px 0; }
+.assessment-active-sheet .question-folder-panel { border-radius:7px 0 7px 7px; }
+.assessment-writing-mat .study-setup:not(.assessment-paper-spread .study-setup) { width:min(760px,100%);margin:0 auto 12px; }
+.assessment-writing-mat .primary:link,.assessment-writing-mat .primary:visited { color:white; }
+@container (max-width:900px) {
+  .assessment-writing-mat .assessment-active-sheet { width:calc(100% - 60px);margin:0 auto 12px;padding:24px;min-height:430px;height:auto; }
+  .assessment-active-sheet .question-folder { right:-50px;left:auto; }
+}
+@container (min-width:1200px) {
+  .assessment-active-sheet .question-folder { width:66px; }
+  .assessment-active-sheet .question-folder-panel { position:absolute;left:66px;top:0;border-radius:0 7px 7px 7px; }
+}
+/* One numbered paper and its trapezoidal tab pull out as a single piece. */
+.assessment-sheet-stage {
+  position:relative;isolation:isolate;align-self:center;
+  width:min(760px,calc(100% - 420px));height:calc(100dvh - 290px);min-height:430px;margin:0 auto 12px;
+}
+.assessment-writing-mat .assessment-sheet-stage>.assessment-active-sheet {
+  position:relative;z-index:2;width:100%;max-width:none;height:100%;margin:0;min-height:0;
+}
+.assessment-sheet-stage>.question-folder {
+  --pull-width:174px;position:absolute;z-index:1;left:calc(100% - var(--pull-width));right:auto;top:70px;
+  width:208px;min-height:148px;display:block;filter:drop-shadow(2px 5px 5px #05110f55);
+  transform:translateX(0);transition:transform 280ms cubic-bezier(.2,.7,.25,1);
+}
+.assessment-sheet-stage>.question-folder[data-open] { transform:translateX(var(--pull-width)); }
+.assessment-sheet-stage .question-folder-panel {
+  display:block;position:relative;left:auto;right:auto;top:auto;width:174px;min-height:148px;
+  padding:18px 12px;border:0;border-radius:0;background:linear-gradient(100deg,#d6bc89,#eddbb4);color:#493820;
+  visibility:hidden;transition:visibility 280ms;box-shadow:inset 0 1px #fff7;
+}
+.assessment-sheet-stage .question-folder[data-open] .question-folder-panel { visibility:visible; }
+.assessment-file .assessment-sheet-stage .question-folder-tab {
+  position:absolute;top:0;left:174px;width:34px;height:148px;min-height:148px;
+  padding:15px 4px;border:0;border-radius:0;clip-path:polygon(0 0,100% 12%,100% 88%,0 100%);
+  background:linear-gradient(90deg,#eddbb4,#e1c38c 55%,#c7a165);color:#493820;
+  display:flex;align-items:center;justify-content:center;box-shadow:inset -2px 0 #9f7a45;
+}
+.question-folder-tab span { writing-mode:vertical-rl;text-transform:uppercase;letter-spacing:2px;font:700 11px/1 Consolas,monospace; }
+.assessment-file .assessment-sheet-stage .question-folder-tab[aria-pressed=true] { background:linear-gradient(90deg,#eddbb4,#cda86a); }
+.assessment-sheet-stage .question-folder .question-navigator { grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0; }
+.assessment-sheet-stage .question-index-pages { margin:10px 0 0;font-size:11px;gap:4px; }
+:root[data-theme='dark'] .assessment-writing-mat .assessment-sheet-stage .question-folder-panel { background:linear-gradient(100deg,#cbb58c,#e1cda6); }
+:root[data-theme='dark'] .assessment-writing-mat .assessment-sheet-stage .question-folder-tab { color:#493820;background:linear-gradient(90deg,#e1cda6,#c9aa75); }
+@container (max-width:900px) {
+  .assessment-sheet-stage { width:calc(100% - 44px);height:auto;min-height:430px; }
+  .assessment-writing-mat .assessment-sheet-stage>.assessment-active-sheet { height:auto;min-height:430px; }
+  .assessment-sheet-stage>.question-folder { z-index:3;clip-path:inset(-10px -10px -10px 174px); }
+  .assessment-sheet-stage>.question-folder[data-open] { transform:translateX(0);clip-path:inset(-10px -10px -10px 0); }
+}
+@media(prefers-reduced-motion:reduce) { .assessment-sheet-stage>.question-folder,.assessment-sheet-stage .question-folder-panel { transition:none; } }
+.assessment-sheet-stage>.question-folder { transition-delay:140ms; }
+.assessment-sheet-stage>.question-folder[data-pinned] { transition-delay:0ms; }
+@media(prefers-reduced-motion:reduce) { .assessment-sheet-stage>.question-folder { transition-delay:0ms; } }
+/* The backing sheet stays physically present under the main paper during travel. */
+.assessment-sheet-stage .question-folder-panel { visibility:visible;transition:none; }
+.assessment-sheet-stage .question-folder-panel[inert] { pointer-events:none; }

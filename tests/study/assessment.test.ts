@@ -67,11 +67,17 @@ test('four controls, free navigation, flags and post-submit review produce an ex
   await submit(user);
   assert(within(screen.getByRole('region', { name: 'Assessment results' })).getByRole('status').textContent?.includes('3 / 4 points · 75.0% · Passed'));
   assert.equal(document.activeElement, screen.getByRole('heading', { name: 'Assessment complete' }));
-  assert.equal(screen.getAllByRole('heading', { name: 'Explanation' }).length, 4);
+  assert.equal(screen.getAllByRole('heading', { name: 'Explanation' }).length, 1);
+  assert((screen.getByRole('button', { name: 'Previous question' }) as HTMLButtonElement).disabled);
+  await user.click(screen.getByRole('button', { name: 'Next question' }));
+  assert(screen.getByRole('heading', { name: /Question 2 · Correct/ }));
+  await user.click(screen.getByRole('button', { name: 'Previous question' }));
+  assert(screen.getByRole('heading', { name: /Question 1 · Correct/ }));
   assert.equal(screen.queryByRole('radio'), null);
   await user.selectOptions(screen.getByRole('combobox', { name: 'Review questions' }), 'missed');
   assert(screen.getByRole('heading', { name: /Question 4 · Incorrect/ })); assert.equal(screen.getAllByRole('heading', { name: 'Correct answer' }).length, 1);
   await user.selectOptions(screen.getByRole('combobox', { name: 'Review questions' }), 'flagged'); assert(screen.getByRole('heading', { name: /Question 2 · Correct.*Flagged/ }));
+  await user.click(screen.getByText('Sources and attribution', { selector: 'summary' }));
   assert(screen.getByText('CramOS sample routine')); assert(!JSON.stringify(Object.values(localStorage)).includes('sample-q-'));
   await user.click(screen.getByRole('button', { name: 'Dark mode' })); assert.equal(document.documentElement.dataset.theme, 'dark');
 });
@@ -174,7 +180,7 @@ test('closing during bank loading aborts startup and cannot create a late active
   route('#/year/1/assessment/sample-assessment'); await screen.findByRole('button', { name: 'Start assessment' });
 });
 
-test('closing the study window clears its timer interval; download captures the current locked snapshot', async () => {
+test('assessment omits the visible timer; progress export captures the locked snapshot', async () => {
   const tracked = new Set<ReturnType<typeof setInterval>>();
   const originalSet = globalThis.setInterval, originalClear = globalThis.clearInterval;
   const set = mock.method(globalThis, 'setInterval', (...args: Parameters<typeof setInterval>) => { const id = originalSet(...args); if (args[1] === 1000) tracked.add(id); return id; });
@@ -187,10 +193,34 @@ test('closing the study window clears its timer interval; download captures the 
     await mount(); const user = await start(true);
     await user.click(screen.getByRole('radio', { name: 'Recall its main idea' }));
     await user.click(screen.getByRole('button', { name: 'Commit and next' })); await user.click(screen.getByRole('button', { name: 'Lock and continue' }));
-    await user.click(screen.getByRole('button', { name: 'Download session snapshot' }));
+    await user.click(within(screen.getByRole('complementary', { name: 'Progress saving' })).getByRole('status'));
+    await user.click(screen.getByRole('button', { name: 'Export progress' }));
     const exported = JSON.parse(await blob!.text()) as { format: string; attempts: { attempt: { committedCount: number; responses: object; questions: unknown[] } }[] };
-    assert(clicked); assert(download.startsWith('cramos-recovery-')); assert.equal(exported.format, 'cramos-recovery'); assert.equal(exported.attempts[0]!.attempt.committedCount, 1); assert.equal(exported.attempts[0]!.attempt.questions.length, 4); assert.equal(Object.keys(exported.attempts[0]!.attempt.responses).length, 1);
-    assert.equal(tracked.size, 1);
+    assert(clicked); assert.equal(download, 'cramos-recovery.json'); assert.equal(exported.format, 'cramos-recovery'); assert.equal(exported.attempts[0]!.attempt.committedCount, 1); assert.equal(exported.attempts[0]!.attempt.questions.length, 4); assert.equal(Object.keys(exported.attempts[0]!.attempt.responses).length, 1);
+    assert.equal(tracked.size, 0);
     await user.click(screen.getByRole('button', { name: 'Close Study routine assessment' })); assert.equal(tracked.size, 0);
   } finally { set.mock.restore(); clear.mock.restore(); create.mock.restore(); revoke.mock.restore(); click.mock.restore(); }
+});
+
+test('question folder supports keyboard open, Escape close and guarded navigation', async () => {
+  await mount(); const user = await start();
+  const tab = screen.getByRole('button', { name: /^Questions/ });
+  await user.click(tab);
+  assert.equal(tab.getAttribute('aria-expanded'), 'true');
+  assert.equal(tab.getAttribute('aria-pressed'), 'true');
+  await user.keyboard('{Escape}');
+  assert.equal(tab.getAttribute('aria-expanded'), 'true');
+  await user.click(tab);
+  assert.equal(tab.getAttribute('aria-pressed'), 'false');
+  await user.keyboard('{Escape}');
+  assert.equal(tab.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.activeElement, tab);
+  await user.keyboard('{Enter}');
+  assert.equal(tab.getAttribute('aria-expanded'), 'true');
+  await user.click(tab);
+  fireEvent.mouseEnter(tab.closest('aside')!);
+  await user.click(screen.getByRole('button', { name: /^Question 2,/ }));
+  assert(await screen.findByRole('heading', { name: 'Question 2' }));
+  assert.match(tab.getAttribute('aria-label') ?? '', /2 of 4/);
+  assert.equal(tab.getAttribute('aria-expanded'), 'false');
 });

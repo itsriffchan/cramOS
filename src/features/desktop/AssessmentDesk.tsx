@@ -9,11 +9,11 @@ export function AssessmentDesk({ manifest, year, subjectId, recent }: {
     manifest.resources.some(resource => resource.subjectId === subject.id && resource.kind === 'assessment'));
   const subject = subjects.find(subject => subject.id === subjectId);
   return <div class="assessment-desk">
-    {subject ? <section class="assessment-papers">
+    {subject ? <div class="assessment-writing-mat"><section class="assessment-papers">
       <a class="back-link" href={modeUrl(year, 'assessments')}>All subjects</a>
       <ModeMaterials manifest={manifest} year={year} collection="assessments" subject={subject} recent={recent} />
-    </section> : subjectId ? <section class="assessment-papers"><h3>Subject unavailable</h3><p>This subject has no assessment papers for this year.</p><a href={modeUrl(year, 'assessments')}>All subjects</a></section>
-      : <section class="assessment-desk-home" aria-label="Assessment subjects">
+    </section></div> : subjectId ? <section class="assessment-papers"><h3>Subject unavailable</h3><p>This subject has no assessment papers for this year.</p><a href={modeUrl(year, 'assessments')}>All subjects</a></section>
+      : <section class="assessment-desk-home assessment-writing-mat" aria-label="Assessment subjects">
         <header class="assessment-plaque"><small>{['First', 'Second', 'Third'][year - 1]} Year</small><h3>Examination papers</h3></header>
         {subjects.length ? <div class="assessment-folders">{subjects.map(subject => {
           const count = manifest.resources.filter(resource => resource.subjectId === subject.id && resource.kind === 'assessment').length;

@@ -57,13 +57,21 @@ export function StudyWindow({ client, resource, manifest, year, sessions, attemp
     {abandon && <ConfirmDialog title="Abandon the active session?" confirm="Abandon session" onCancel={() => setAbandon(false)} onConfirm={() => { setAbandon(false); void sessions.commit(active.id, { type: 'abandon' }); }}><p>Its answers will not produce a submitted result. This cannot be undone.</p></ConfirmDialog>}
   </section>;
   if (showAttempt) return <>{latest.status === 'active' ? <AssessmentView attempt={latest} sessions={sessions} client={client} /> : latest.status === 'submitted' ? <Results key={latest.id} attempt={latest} client={client} onRetake={retake} /> : <section class="study-results"><h3>Session abandoned</h3><p>This session has no submitted result. Its saved snapshot is kept in your history.</p><button onClick={retake}>Retake {latest.kind === 'practice-exam' ? 'practice exam' : 'assessment'}</button></section>}
-    <div class="visit-export"><button onClick={download}>Download session snapshot</button><small>Keep a recovery copy. Import it from Continue studying when browser saving is available.</small></div></>;
-  return <section class={resource.kind === 'assessment' ? 'study-setup assessment-cover' : 'study-setup'}><p class="eyebrow">{resource.kind === 'practice-exam' ? 'Practice exam' : 'Assessment'} · setup</p><h3>{definition?.title ?? resource.title}</h3>
-    {definition ? <><p>{definition.description}</p>{definition.kind === 'practice-exam' ? <PracticeSetup key={definition.id + '@' + definition.revision} definition={definition} client={client} manifest={manifest} starting={starting} enabled={sessions.canEdit()} examMode={examMode} onExamMode={setExamMode} onStart={(pool, request) => void start({ pool, request })} {...(latest?.practice ? { previous: latest.practice } : {})} /> : <>
+    {latest.kind === 'practice-exam' && <div class="visit-export"><button onClick={download}>Download session snapshot</button><small>Import from Continue studying when browser saving is available.</small></div>}</>;
+  if (definition?.kind === 'assessment') return <div class="assessment-paper-spread">
+    <section class="study-setup assessment-cover"><p class="eyebrow">Assessment · overview</p><h3>{definition.title}</h3><p>{definition.description}</p>
       <dl class="file-facts"><div><dt>Questions</dt><dd>{definition.selection.questionIds.length} fixed questions</dd></div></dl>
-      <StudyOptions settings={definition.settings} examMode={examMode} onExamMode={setExamMode} disabled={!sessions.canEdit() || starting} />
+      <StudyOptions part="facts" settings={definition.settings} examMode={examMode} onExamMode={setExamMode} disabled={!sessions.canEdit() || starting} />
+
+    </section>
+    <section class="study-setup assessment-cover" aria-label="Assessment instructions"><p class="eyebrow">Before you begin</p><h3>Instructions</h3>
+      <StudyOptions part="controls" settings={definition.settings} examMode={examMode} onExamMode={setExamMode} disabled={!sessions.canEdit() || starting} />
       <button class="primary" disabled={!sessions.canEdit() || starting} onClick={() => void start()}>{starting ? 'Preparing questions…' : 'Start assessment'}</button>
-    </>}</> : !error && <p role="status">Opening study setup…</p>}
+      {error && <div role="alert"><p>{error}</p><button disabled={starting} onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload assessment</button></div>}
+    </section>
+  </div>;
+  return <section class={resource.kind === 'assessment' ? 'study-setup assessment-cover' : 'study-setup'}><p class="eyebrow">{resource.kind === 'practice-exam' ? 'Practice exam' : 'Assessment'} · setup</p><h3>{definition?.title ?? resource.title}</h3>
+    {definition ? <><p>{definition.description}</p>{definition.kind === 'practice-exam' ? <PracticeSetup key={definition.id + '@' + definition.revision} definition={definition} client={client} manifest={manifest} starting={starting} enabled={sessions.canEdit()} examMode={examMode} onExamMode={setExamMode} onStart={(pool, request) => void start({ pool, request })} {...(latest?.practice ? { previous: latest.practice } : {})} /> : null}</> : !error && <p role="status">Opening study setup…</p>}
     {error && <div role="alert"><p>{error}</p><button disabled={starting} onClick={() => { client.clear(); setRetry(value => value + 1); }}>Reload {resource.kind === 'practice-exam' ? 'practice exam' : 'assessment'}</button></div>}
   </section>;
 }

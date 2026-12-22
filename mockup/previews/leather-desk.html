@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CramOS · Green leather desk preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at bottom right,#30475b,#131b2c);font:14px "Segoe UI",sans-serif;color:#ece9e0;padding:24px}
+main{width:min(920px,96vw);border:1px solid #536076;border-radius:10px;overflow:hidden;box-shadow:0 25px 70px #0007}
+header{height:42px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#202c42;font-size:13px}header span{margin-left:auto;color:#b4bdcd}
+.desk{padding:32px;background:linear-gradient(#2a14005c,#1f0e006b),url('../../src/assets/reviewer-oak.webp') center/520px;box-shadow:inset 0 0 40px #190b0066}
+.mat{position:relative;border-radius:15px;background:radial-gradient(ellipse at 38% 25%,#37534655,transparent 70%),repeating-linear-gradient(25deg,#fff2 0 .2px,transparent .4px 6px),#193c31;padding:35px 55px;box-shadow:inset 0 2px 3px #91a08b55,inset 0 -4px 8px #061d16aa,0 8px 13px #1d100ccc}
+.mat:before{content:"";position:absolute;inset:9px;border:1px dashed #9fa48277;border-radius:9px;pointer-events:none}
+.mat:after{content:"CRAMOS · EXAMINATION DESK";position:absolute;bottom:15px;left:0;right:0;text-align:center;font:10px Georgia,serif;letter-spacing:2.5px;color:#bac09988}
+.paper{position:relative;max-width:640px;margin:0 auto 8px;padding:28px 34px;color:#3e352b;border-radius:2px;background:repeating-linear-gradient(transparent 0 27px,#718ba51c 27px 28px),#fff9e9;box-shadow:3px 4px #dfd4b8,6px 7px #f2e7c9,4px 13px 16px #071a1480}
+.clip{position:absolute;top:-10px;right:38px;width:22px;height:54px;border:4px ridge #cbb581;border-radius:13px;transform:rotate(5deg);box-shadow:2px 2px 2px #32271344}
+small{font:700 11px Consolas,monospace;text-transform:uppercase;letter-spacing:1.6px;color:#82573f}
+h1{font:700 28px Georgia,serif;letter-spacing:-.5px;padding-bottom:12px;border-bottom:2px solid #94684d;margin:10px 0 18px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:#786b58;font-size:12px}
+h2{font:700 20px/1.4 Georgia,serif;margin:10px 0 18px}label{display:flex;gap:12px;align-items:center;min-height:47px;margin:8px 0;padding:8px 13px;border:1px solid #bcaf95;border-radius:3px;background:#fffcf2;cursor:pointer}
+input{accent-color:#49634f;width:17px;height:17px}
+label:has(:checked){background:#eef0e3;border-color:#64806a}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+button{font:600 13px "Segoe UI",sans-serif;min-height:44px;padding:0 18px;border:1px solid #b5a689;border-radius:4px;background:#fff9e9;color:#483a2d;cursor:pointer}
+button.next{background:#8a4930;border-color:#8a4930;color:#fff}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid #3f65b1;outline-offset:3px}
+footer{background:#202c42;padding:13px 18px;display:flex;justify-content:space-between;gap:15px;font-size:12px;color:#c3c9d4}
+body.navy .paper{color:#ede9de;background:repeating-linear-gradient(transparent 0 27px,#dce5ff09 27px 28px),#242d3d;box-shadow:3px 4px #414b5a,6px 7px #626d7e,4px 13px 16px #071a1480}
+body.navy label,body.navy .paper button{background:#2e394b;color:#ede9de;border-color:#647187}
+body.navy small,body.navy .meta{color:#cabb9f}body.navy h1{border-color:#c5aa8c}body.navy label:has(:checked){background:#3b4b5e}
+body.navy .paper .next{background:#985136;color:#fff}
+@media(max-width:650px){.desk{padding:14px}.mat{padding:25px 18px 32px}.paper{padding:22px}h1{font-size:24px}footer{flex-wrap:wrap}.mat:after{font-size:8px}}
+</style>
+<main>
+<header>▣ &nbsp; Assessments <span>Material study · visual preview</span></header>
+<section class="desk"><div class="mat"><article class="paper"><span class="clip" aria-hidden="true"></span>
+<small>First year · Mathematics</small><h1>Linear equations</h1>
+<div class="meta"><span>Question 1 of 8</span><span>Elapsed &nbsp; 00:02:34</span></div>
+<h2>Solve for x in the equation<br>2x + 3 = 11.</h2>
+<label><input type="radio" name="answer">x = 3</label>
+<label><input type="radio" name="answer" checked>x = 4</label>
+<label><input type="radio" name="answer">x = 7</label>
+<div class="actions"><button>⚑ Flag question</button><button class="next">Next question →</button></div>
+</article></div></section>
+<footer><span>Oak desk · stitched green leather · brass clip</span><button id="switch">Compare navy paper</button></footer>
+</main>
+<script>document.getElementById('switch').onclick=()=>{const dark=document.body.classList.toggle('navy');document.getElementById('switch').textContent=dark?'Compare cream paper':'Compare navy paper'}</script>
+</html>
